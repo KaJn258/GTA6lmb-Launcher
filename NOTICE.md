@@ -1,0 +1,10 @@
+# 来源与修改说明
+
+KaJn 维护的 GTA6lmb 可视化启动器 v1.2.1 源码发布于 2026-12-17。项目附带 GNU General Public License 第 3 版全文。保留原始文件中已有的许可和署名。
+
+- [larp-more-better](https://github.com/larp-more-better/larp-more-better) v0.6.3 提供兼容层和选项定义。启动器通过配置和启动脚本与其交互。上游 Rust 工作区标明 GPL-3.0-or-later。
+- 模组管理文件 `src/Library.cs` 基于 Mousse v0.6.2 随附的 `Mousse/source/Library.cs`。该发行版根目录附有 GPL v3。KaJn 对模组管理及备份逻辑进行了调整，保留了原命名空间。感谢 Mousse 的中文键位、模组管理和界面设计参考。
+- `src/Heap.rs` 是 KaJn 对上游 NVIDIA 配置模块的辅助入口，按 GPL-3.0-or-later 提供。构建所需的上游模块来自使用者提供的 LMB 源码。
+- 感谢 Frontier、Vodka、VULauncher、Menyoo 和 WorldSmith 项目。相应第三方程序、资源包、插画和游戏文件均未随源码发布。相关名称与商标归各自权利人所有。
+
+源码发布版增加了独立构建、缺少背景图时的渐变背景、无运行环境时的界面预览和离线测试。引擎层汉化和渲染修改不在本仓库的发布范围内。

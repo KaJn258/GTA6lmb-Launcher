@@ -1,0 +1,54 @@
+# GTA6lmb 中文可视化启动器
+
+**KaJn · v1.2.1 · Windows x64 · C# / WPF**
+
+这是一个面向 [larp-more-better v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3) 的社区启动器。可以在桌面管理画质预设、键位、存档、着色器及管线缓存路径，调整模组加载状态，检查兼容层更新。更改会自动保存。
+
+![显示与画面页的离线预览](docs/preview.png)
+
+## 快速构建
+
+在安装了 .NET Framework 4.8 的 Windows x64 上，解压源码并在项目根目录运行 Windows PowerShell。桌面程序使用系统自带的 C# 编译器，无需下载 NuGet 包。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Preview
+```
+
+| 输出 | 用途 |
+| --- | --- |
+| `artifacts/GTA6lmb启动器v1.2.1.exe` | 主程序 |
+| `artifacts/larp-launcher.exe` | 转发到主程序的可选入口 |
+| `artifacts/readme.md` | 启动器内的使用说明 |
+| `artifacts/KaJn/preview/` | 13 个设置页面和着色器堆提示窗的 PNG 预览 |
+
+只构建程序可省略两个参数。`-Test` 运行独立逻辑测试，`-Preview` 在本地生成界面预览。两者都无需安装游戏或 LMB。请使用独立的构建目录，避免把实际运行配置混入测试环境。
+
+## 放入已有运行环境
+
+1. 退出游戏与启动器，备份原入口及配置。把编译出的主程序复制到包含 `BUILD.txt` 和 `bin/launch.ps1` 的 LMB 目录，直接运行主程序即可。若需保留旧入口名称，再复制转发程序。
+2. 将 `src/link.ps1` 放到运行目录的 `KaJn/source/link.ps1`，用于关联已有存档或缓存目录。保留现有的使用说明，或复制生成的 `readme.md`。首页会自动识别可选的 `KaJn/coast.png`。
+3. 在首页选取本地游戏目录，根据设备调整画质和键鼠设置。详见[使用说明](docs/usage.md)。
+
+本仓库仅发布可视化启动器源码。游戏、兼容层引擎、配套中文引擎、按键预设文件、第三方图标及插画、模组、驱动组件和整合安装器均需另备。使用本仓库构建的程序与原整合包在资源和预览处理上有差异。
+
+| 功能 | 运行条件 |
+| --- | --- |
+| AMD 兼容模式、画质推荐和自动保存 | 正常的 LMB 运行目录与配置 |
+| 单独关闭光追、动态纹理偏移 | 匹配的 KaJn 中文引擎和校验清单。实验性关闭光追可能造成光照、反射缺失 |
+| Frontier 和 Vodka 键位预设 | 运行目录中的 `KaJn/input/` 配置 |
+| Menyoo、WorldSmith、旧代理、MFG | 需要各自匹配的本地组件，按界面提示启用 |
+| 着色器堆检测和调整 | 通过 SHA-256 校验的可选辅助程序，见下方说明 |
+
+「检查更新」查询 LMB 上游版本。此仓库的 [Releases](https://github.com/a2754657068/GTA6lmb-Launcher/releases) 提供启动器源码。
+
+## 开发与测试
+
+界面入口在 `src/Program.cs`、`Window.cs` 和 `Theme.xaml`。设置与启动脚本适配见 `Config.cs`，显卡策略见 `Graphics.cs` 和 `Advice.cs`。键位、模组、更新分别由 `Input.cs`、`Library.cs`、`Update.cs` 处理。选项与中文说明放在两个 TSV 文件中。
+
+有完整 KaJn 开发环境时，可用 `.\tests\test.ps1 -Runtime <开发环境目录> -Package <上游通用版ZIP路径>` 进行额外集成测试。该脚本需要 `KaJn/original`、`KaJn/verification/release.json` 和完整扩展组件。它复制到临时目录并在启动游戏前截断脚本。测试会执行本地组件，请只使用可信副本。临时目录可能包含本机路径，请勿公开上传。
+
+可选的 `python build-heap.py <LMB源码目录>` 需要 Python 3.10+、Rust、MSVC 和受信任的 v0.6.3 上游源码。它在临时副本中组合 `src/Heap.rs` 与上游 NVIDIA 配置模块。自行编译时先审查代码和生成物，再将 `src/Graphics.cs` 中的 `pinned` 更新为所审查文件的 SHA-256 并重编启动器。主程序不需要此工具即可编译。
+
+## 许可
+
+项目按 [GNU GPL v3](LICENSE) 发布。上游来源、修改范围和组件归属见 [NOTICE.md](NOTICE.md)。这是独立社区项目，与游戏发行商无隶属关系。

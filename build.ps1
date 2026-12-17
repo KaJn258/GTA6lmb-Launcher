@@ -1,0 +1,38 @@
+﻿param([switch]$Preview, [switch]$Test)
+$ErrorActionPreference = 'Stop'
+$fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+$compiler = Join-Path $fx 'csc.exe'
+if (!(Test-Path -LiteralPath $compiler)) { throw 'Windows x64 and .NET Framework 4.8 are required.' }
+$out = Join-Path $PSScriptRoot 'artifacts'
+$exe = Join-Path $out 'GTA6lmb启动器v1.2.1.exe'
+$previewPath = Join-Path $out 'KaJn\preview'
+New-Item -ItemType Directory -Path $previewPath -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\usage.md') -Destination (Join-Path $out 'readme.md')
+$common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/r:System.Windows.Forms.dll')
+$resources = @('/resource:catalog.tsv,catalog','/resource:options.tsv,options')
+$references = @('/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Web.Extensions.dll','/r:System.Management.dll')
+$wpf = @("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll')
+$model = @('Config.cs','Graphics.cs','Input.cs','Library.cs','Update.cs')
+Push-Location -LiteralPath (Join-Path $PSScriptRoot 'src')
+try {
+    & $compiler @common @wpf @references @resources /target:winexe /resource:Theme.xaml,theme "/out:$exe" @model Window.cs Advice.cs Actions.cs Program.cs
+    if ($LASTEXITCODE) { throw "Launcher compilation failed ($LASTEXITCODE)" }
+    & $compiler @common /target:winexe "/out:$out\larp-launcher.exe" Entry.cs
+    if ($LASTEXITCODE) { throw "Entry compilation failed ($LASTEXITCODE)" }
+    Write-Output $exe
+    if ($Test) {
+        $testExe = Join-Path $out 'LauncherTests.exe'
+        & $compiler @common @references @resources /target:exe "/out:$testExe" @model ..\tests\Smoke.cs
+        if ($LASTEXITCODE) { throw "Test compilation failed ($LASTEXITCODE)" }
+        & $testExe
+        if ($LASTEXITCODE) { throw "Tests failed ($LASTEXITCODE)" }
+    }
+    if ($Preview) {
+        $process = Start-Process -FilePath $exe -ArgumentList '--preview' -PassThru -Wait -WindowStyle Hidden
+        if ($process.ExitCode) { throw "Preview failed. See $out\KaJn\launcher-error.log" }
+        foreach ($page in @((0..12) + 'heap')) {
+            if (!(Test-Path -LiteralPath (Join-Path $previewPath "$page.png"))) { throw "Missing preview $page" }
+        }
+        Write-Output $previewPath
+    }
+} finally { Pop-Location }
