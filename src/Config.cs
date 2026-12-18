@@ -58,7 +58,7 @@ internal class Field {
 internal static class Core {
     public static string Root=AppDomain.CurrentDomain.BaseDirectory;
     public static string P(string sub){return Path.Combine(Root,sub);}
-    public const string Name="GTA6lmb启动器v1.2.4.5";
+    public const string Name="GTA6lmb启动器v1.2.4.6";
     public const string Site="https://github.com/larp-more-better/larp-more-better";
     public const string Proxy="4F0C77856F902FCB704EEE4FCD58327244E3A00B4736A515614806D82C631F86";
     public static string Hash(string file){
@@ -335,7 +335,7 @@ if ($env:KAJN_RT_OFF -eq '1') {
     if ($env:KAJN_AMD -ne '1' -and $kUpscale -eq 'dlss-rr') { $env:LARP_UPSCALER = 'dlss' }
 }
 if ($env:LARP_DLSS_NR -eq '1' -and $kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
-Write-Host ('KaJn v1.2.4.5: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
+Write-Host ('KaJn v1.2.4.6: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
 if ($env:KAJN_XESS_TRACK -eq '1') {
     if ($env:KAJN_XESS_BALANCE -eq '1') {
         $env:LARP_FRAME_CAP = 'auto'

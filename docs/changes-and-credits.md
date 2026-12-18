@@ -1,16 +1,23 @@
-# GTA6lmb 启动器 v1.2.4.5 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.6 改动说明与项目鸣谢
 
 **整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
 [原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.3)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.5 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.6 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+
+## 0.4 v1.2.4.6 直连视角下小游戏鼠标→右摇杆（对齐 VODKA 0.7.6）
+
+- **LookInputBlock 锁定检测**：移植 VODKA `mouselook.rs` 的 `block_look_locked` 与 `TickLock`。`look_pull` 返回后读取 `[block+0x34c]` 计数与 `+0x20/+0x24`、`+0x30/+0x34` 缩放对；同一引擎帧内所有镜头块都禁用镜头输入时判定为锁定，任一正常镜头立即解除。锁定期间不向该块注入鼠标并清空累积移动。
+- **直连视角自动切右摇杆**：`camera_locked_for_minigame()` 在 `LookInputBlock` 锁定时立即返回真（保留镜头空闲 250 ms 兜底），因此即使 `NativeAim = on`，接线、开锁、钓鱼、解密等锁定镜头小游戏也会自动把鼠标转为 360° 位置右摇杆，停下保持角度，退出恢复直连视角并回中。
+- **摇杆模式切换重置**：`pos_mode` 区分武器/电台轮盘、按住 RightStickMouse、锁定镜头小游戏；模式切换时重置位置并丢弃当帧增量（对齐 VODKA `sample`）。
+- 启动器「键鼠与手柄」直连鼠标视角/鼠标模拟右摇杆提示更新。
 
 ## 0.3 v1.2.4.5 鼠标模拟右摇杆（移植自 VODKA 0.7.6）
 
 - **关闭直连鼠标视角后的右摇杆转向**：`NativeAim = off` 时启动器设置 `LARP_MOUSE_CAMERA=stick`，鼠标通过右摇杆驱动镜头；移植 VODKA `mnk.rs::update_look` 的速度平滑与径向死区清除（停止后回中），`Sensitivity` 独立为 `StickLookSensitivity`（默认 0.135）。
 - **360° 位置摇杆**：按住 `right_stick_mouse`、打开武器/电台轮盘，或进入锁定镜头的小游戏（`look_pull` 250 ms 未请求且未暂停）时，鼠标控制 360° 右摇杆位置并保持角度/幅度（移植 VODKA `update_positional_stick`）；松开或退出后回中。直连视角下暂停镜头 hook，改由右摇杆接收。
-- **镜头锁定检测与屏幕状态**：移植 VODKA `mouselook.rs` 的 `camera_locked_for_minigame()` 判定；右摇杆模式下仍保留经校验的屏幕基址用于轮盘/暂停/UI 探测。
+- **镜头锁定检测与屏幕状态**：移植 VODKA `mouselook.rs` 的 `camera_locked_for_minigame()` 判定；右摇杆模式下仍保留经校验的屏幕基址用于轮盘/暂停/UI 探测。v1.2.4.6 起补充 VODKA 的 `LookInputBlock` 锁定标志检测，直连视角下的小游戏也能自动触发。
 - 启动器「键鼠与手柄」新增「摇杆视角灵敏度」，并更新直连鼠标视角与鼠标模拟右摇杆提示。
 
 ## 0.2 v1.2.4.4 驾驶氮气 / 鸣笛键位修复
