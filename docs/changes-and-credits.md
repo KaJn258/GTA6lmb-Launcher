@@ -1,10 +1,17 @@
-# GTA6lmb 启动器 v1.2.4.6 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.7 改动说明与项目鸣谢
 
 **整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
-[原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.6)
+[原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.7)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.6 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.7 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+
+## 0.5 v1.2.4.7 暗角 / 显示模式 / 过场动画设置落地
+
+- **窗口模式迁移**：0.7.0 引擎把 `display_mode` 持久化到 `data/7952987A/menu_style.ini`（`extra.rs` 读 `LARP_DISPLAY_MODE`，仅接受 `windowed` / `borderless`）。启动器新增 `Menu` Ini 句柄读写该文件；「窗口模式（传统）」不再写被引擎忽略的 `settings.ini::borderless`。
+- **Runner 注入策略**：`Core.Runner()` 在 `Set-HdrEnvironment` 之前注入一段策略，读取 `menu_style.ini` 现有选择、按 GUI 的 `display_mode` 决定 `LARP_DISPLAY_MODE` 并回写菜单文件、删除 `settings.ini` 遗留 `borderless` 行、显式设置 `LARP_VIGNETTE` / `LARP_NO_VIGNETTE` / `LARP_HDR_VIGNETTE` 与 `LARP_SKIP_BINK` / `LARP_SKIP_INTRO`，并打印三行 `KaJn display/vignette/movies` 日志。
+- **选项语义**：`options.tsv` 明确「显示模式」「窗口模式（传统）」「画面暗角」「启动影片」标签与说明；`Window.cs` 显示映射、`Advice.cs` 页面提示同步修正。
+- **不覆盖个人配置**：升级补丁把 `options.ini`、`data/7952987A/settings.ini`、`bindings.ini` 列为个人文件，仅用于发布包组装时复用压缩字节，应用时从载荷移除；`Personalize()` 依据本地清单保留其余文件哈希。
 
 ## 0.4 v1.2.4.6 直连视角下小游戏鼠标→右摇杆（对齐 VODKA 0.7.6）
 

@@ -58,7 +58,7 @@ internal class Field {
 internal static class Core {
     public static string Root=AppDomain.CurrentDomain.BaseDirectory;
     public static string P(string sub){return Path.Combine(Root,sub);}
-    public const string Name="GTA6lmb启动器v1.2.4.6";
+    public const string Name="GTA6lmb启动器v1.2.4.7";
     public const string Site="https://github.com/larp-more-better/larp-more-better";
     public const string Proxy="4F0C77856F902FCB704EEE4FCD58327244E3A00B4736A515614806D82C631F86";
     public static string Hash(string file){
@@ -335,7 +335,7 @@ if ($env:KAJN_RT_OFF -eq '1') {
     if ($env:KAJN_AMD -ne '1' -and $kUpscale -eq 'dlss-rr') { $env:LARP_UPSCALER = 'dlss' }
 }
 if ($env:LARP_DLSS_NR -eq '1' -and $kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
-Write-Host ('KaJn v1.2.4.6: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
+Write-Host ('KaJn v1.2.4.7: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
 if ($env:KAJN_XESS_TRACK -eq '1') {
     if ($env:KAJN_XESS_BALANCE -eq '1') {
         $env:LARP_FRAME_CAP = 'auto'
@@ -422,7 +422,62 @@ if ($env:KAJN_PROXY -eq '1') {
     $env:LARP_FRAME_GENERATOR = 'dlss'
     $env:LARP_XESS_FG = 'off'
     $env:LARP_PRESENT_QUEUE = '1'
-}");
+}
+# KaJn window / effects / movie policy: make the launcher's choices win once and for all.
+# The engine accepts only 'windowed' and 'borderless' from LARP_DISPLAY_MODE and keeps its
+# own choice in menu_style.ini (F10, Alt+Enter). settings.ini's legacy `borderless` key is
+# ignored by the engine, but the upstream Get-LaunchDisplayMode above still reads it, so it
+# used to force 'windowed' on every start and lock the in-game menu out of saving changes.
+$kStylePath = Join-Path (Split-Path -Parent $gameIniPath) 'menu_style.ini'
+$kKept = ''
+if (Test-Path -LiteralPath $kStylePath) {
+    foreach ($kl in [IO.File]::ReadAllLines($kStylePath)) {
+        if ($kl -match '^\s*display_mode\s*=\s*([A-Za-z]+)') { $kKept = $Matches[1].ToLowerInvariant() }
+    }
+}
+$kChosen = switch ([string]$opt['display_mode']) {
+    'borderless' { 'borderless' }
+    'fullscreen' { 'borderless' }
+    'windowed'   { 'windowed' }
+    default      { if ($kKept -in @('windowed', 'borderless')) { $kKept } else { '' } }
+}
+if ($kChosen) { $env:LARP_DISPLAY_MODE = $kChosen } else { $env:LARP_DISPLAY_MODE = $null }
+if ($kChosen -and $kChosen -ne $kKept) {
+    $kLines = if (Test-Path -LiteralPath $kStylePath) { @([IO.File]::ReadAllLines($kStylePath)) } else { @() }
+    $kOut = [Collections.Generic.List[string]]::new()
+    $kFound = $false
+    foreach ($kl in $kLines) {
+        if ($kl -match '^\s*display_mode\s*=') { $kOut.Add('display_mode = ' + $kChosen); $kFound = $true }
+        else { $kOut.Add($kl) }
+    }
+    if (-not $kFound) { $kOut.Add('display_mode = ' + $kChosen) }
+    [IO.File]::WriteAllLines($kStylePath, $kOut)
+}
+Write-Host ('KaJn display: ' + $(if ($kChosen) { $kChosen } else { 'game default' }) + ' / menu_style.ini=' + $(if ($kKept) { $kKept } else { 'unset' }))
+$kGameLines = @([IO.File]::ReadAllLines($gameIniPath))
+$kClean = @($kGameLines | Where-Object { $_ -notmatch '^\s*borderless\s*=' })
+if ($kClean.Count -ne $kGameLines.Count) {
+    [IO.File]::WriteAllLines($gameIniPath, [string[]]$kClean)
+    Write-Host 'KaJn display: removed the legacy borderless key from settings.ini'
+}
+if ($opt['vignette'] -eq 'off') {
+    $env:LARP_VIGNETTE = '0'
+    $env:LARP_NO_VIGNETTE = '1'
+    $env:LARP_HDR_VIGNETTE = '0'
+    Write-Host 'KaJn vignette: off (SDR and HDR)'
+} else {
+    $env:LARP_VIGNETTE = '1'
+    $env:LARP_NO_VIGNETTE = $null
+    $env:LARP_HDR_VIGNETTE = $null
+    Write-Host 'KaJn vignette: on (the game''s)'
+}
+switch ([string]$opt['movies']) {
+    'all'   { $env:LARP_SKIP_BINK = 'all'; $env:LARP_SKIP_INTRO = '1' }
+    'once'  { $env:LARP_SKIP_BINK = '1'; $env:LARP_SKIP_INTRO = '1' }
+    'intro' { $env:LARP_SKIP_BINK = $null; $env:LARP_SKIP_INTRO = '1' }
+    default { $env:LARP_SKIP_BINK = $null; $env:LARP_SKIP_INTRO = $null }
+}
+Write-Host ('KaJn movies: ' + $opt['movies'] + ' / skip_bink=' + $(if ($env:LARP_SKIP_BINK) { $env:LARP_SKIP_BINK } else { 'off' }) + ' / skip_intro=' + $(if ($env:LARP_SKIP_INTRO) { $env:LARP_SKIP_INTRO } else { 'off' }))");
     }
     public static string ReadResource(string name) {
         using(var reader=new StreamReader(typeof(Core).Assembly.GetManifestResourceStream(name))){
@@ -444,7 +499,7 @@ if ($env:KAJN_PROXY -eq '1') {
     }
 }
 internal partial class Config {
-    public Ini Opt,Game,Prefs,Keys;
+    public Ini Opt,Game,Prefs,Keys,Style;
     public string GameFolder,Data,Cache,Pipeline,Logs,Tid,Mode,OriginalMode;
     public List<Field> Fields=new List<Field>();
     // 树木与贴图防闪烁开启时覆盖并锁定的游戏选项。
@@ -494,6 +549,9 @@ internal partial class Config {
         Prefs=new Ini(Core.P(@"KaJn\paths.ini"));
         Data=Prefs.Read("data",Core.P("data"));Cache=Prefs.Read("cache","");Pipeline=Prefs.Read("pipeline","");Logs=Prefs.Read("logs",Core.P("logs"));
         Game=new Ini(Path.Combine(Data,Tid,"settings.ini"));
+        // The engine keeps its own start options (window mode, panels, prompts) here.
+        // F10 and Alt+Enter write it; settings.ini's old `borderless` key is no longer read by the engine.
+        Style=new Ini(Path.Combine(Data,Tid,"menu_style.ini"));
         Opt=new Ini(Core.P("options.ini")); Keys=new Ini(Core.P("bindings.ini"));
         string proxy=Core.P(@"bin\version.dll");
         Mode="native";
@@ -518,7 +576,10 @@ internal partial class Config {
         }
         foreach(string line in Core.ReadResource("options").Split('\n').Select(l=>l.Trim()).Where(l=>l.Length>0)){
             var a=line.Split('|'); string v=Opt.Read(a[1],a[3].Split(',')[0]);
-            if(a[1]=="borderless"&&v=="menu"&&Game.Read("borderless")!="default")v=Game.Read("borderless");
+            if(a[1]=="borderless"&&v=="menu"){
+                string kept=Style.Read("display_mode","");
+                if(kept=="borderless")v="on";else if(kept=="windowed")v="off";
+            }
             Fields.Add(new Field(new[]{a[0],"option",a[1],a[2],a[4],a[3]},v));
         }
         ReadInput();
@@ -610,7 +671,7 @@ internal partial class Config {
         bool switchFg=Mode!=OriginalMode || ProxyMismatch() || (legacy && mult!="off" && (Get("frame_generation").Original!=mult||Get("frame_generator").Value!="dlss"));
         if(switchFg&&File.Exists(proxy)&&Core.Hash(proxy)!=Core.Proxy)throw new IOException("发现其他 version.dll，已停止切换以免覆盖。");
         var backup=Core.Backup("settings");
-        var files=new List<string>{Opt.PathName,Game.PathName};
+        var files=new List<string>{Opt.PathName,Game.PathName,Style.PathName};
 
         if(switchFg)files.AddRange(new[]{proxy,Core.P(@"bin\dlssg_sm86.ini"),Core.P(@"fg-switch\state.json"),Core.P("env.ini")});
         foreach(var path in files)Core.SaveCopy(path,backup);
@@ -632,7 +693,12 @@ internal partial class Config {
                 if(f.Section=="bind")continue;
                 else if(f.Section=="option"){
                     if(f.Key=="borderless"){
-                        Opt.Set(f.Key,"menu");Game.Set(f.Key,f.Value=="menu"?"default":f.Value,"picture");
+                        // The engine moved the window mode from settings.ini to menu_style.ini.
+                        // Writing the legacy key back only made the launch script force windowed.
+                        Opt.Set(f.Key,"menu");
+                        string mode=f.Value=="on"||f.Value=="borderless"?"borderless":
+                                    f.Value=="off"||f.Value=="windowed"?"windowed":"";
+                        if(mode=="")Style.Remove("display_mode");else Style.Set("display_mode",mode);
                     }else Opt.Set(f.Key,f.Value);
                 }
                 else {
@@ -648,7 +714,7 @@ internal partial class Config {
             if(switchFg)Game.Set("frame_generation",mult,"picture");
             Game.Set("language","zh-CN","untested");
             Opt.Set("launcher_language","zh-CN");
-            Game.Save();Opt.Save();if(changedKeys.Count>0)SaveBindings(changedKeys);
+            Game.Save();Opt.Save();Style.Save();if(changedKeys.Count>0)SaveBindings(changedKeys);
             if(savePrefs){Prefs.Save();persistPrefs=false;}
             AcceptChanges();
         }catch{

@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.6")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.6")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.7")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.7")]
 [assembly: AssemblyCompany("KaJn")]
-[assembly: AssemblyVersion("1.2.4.6")]
-[assembly: AssemblyFileVersion("1.2.4.6")]
+[assembly: AssemblyVersion("1.2.4.7")]
+[assembly: AssemblyFileVersion("1.2.4.7")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.6   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.7   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -350,7 +350,10 @@ internal partial class MainWindow:Window {
                 if(amd&&f.Key=="frame_generator")vals.RemoveAll(v=>v!=f.Value&&(v=="dlss"||v=="skodar"));
                 if(amd&&f.Key=="frame_generation"&&c.Get("frame_generator").Value=="fsr")vals.RemoveAll(v=>v!=f.Value&&v!="default"&&v!="off"&&v!="2x");
                 if(amd&&f.Key=="upscaler")vals.RemoveAll(v=>v!=f.Value&&(v=="dlss"||v=="dlss-rr"));
-                var combo=ListBoxFor(vals.Select(Display).ToArray(),vals.IndexOf(f.Value),i=>{
+                string[] labels=vals.Select(Display).ToArray();
+                if(f.Key=="movies")labels=vals.Select(v=>v=="off"?"全部播放（游戏默认）":v=="intro"?"仅跳过片头":v=="once"?"跳过标志与片头":"跳过所有影片（含过场）").ToArray();
+                if(f.Key=="display_mode")labels=vals.Select(v=>v=="default"?"跟随游戏菜单":v=="fullscreen"?"独占全屏（按无边框全屏）":Display(v)).ToArray();
+                var combo=ListBoxFor(labels,vals.IndexOf(f.Value),i=>{
                     if(!CommitBinding(true))return;
                     f.Value=vals[i];AutoSave(f.Key=="dlss_nr_build"||f.Key=="dlss_nr"||(amd&&(f.Key=="frame_generator"||f.Key=="frame_generation")));
                 });

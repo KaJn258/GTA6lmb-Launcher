@@ -139,6 +139,7 @@ internal partial class MainWindow {
            String.IsNullOrEmpty(Environment.GetEnvironmentVariable("LARP_XESS_PATH"))&&new Ini(Core.P("env.ini")).Read("LARP_XESS_PATH","")=="")
             content.Children.Add(Item("未找到 XeSS 超分运行库","超分可能回退到游戏自带方案。可改用 "+(hardware.Rtx?"DLSS":"FSR")+"。CUDA XeSS 旧代理插帧不依赖此文件。",Link("选择超分  ›",()=>Render(2))));
         Hint("更改后重新启动游戏。仍有闪烁时，可先关闭帧生成，在同一路段对比。");
+        Hint("「显示模式」「画面暗角」「影片与过场动画」在每次启动时写入游戏内菜单与引擎开关，不必进游戏再手动设置。窗口模式仍可用 Alt+Enter 临时切换；要让剧情过场动画自动跳过，请在「影片与过场动画」选「跳过所有影片」。");
     }
     void HardwareOptions(){
         Section("硬件与稳定性");

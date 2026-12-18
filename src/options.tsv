@@ -1,5 +1,5 @@
-显示与画面|display_mode|显示模式|default,borderless,fullscreen,windowed|选择无边框全屏、独占全屏或窗口化（0.7 新增三态模式）。选择默认时跟随下方窗口模式。
-显示与画面|borderless|窗口模式（传统）|menu,on,off|开启使用无边框全屏，关闭使用普通窗口。选择跟随菜单可在游戏内调整。
+显示与画面|display_mode|显示模式|default,borderless,fullscreen,windowed|窗口化或无边框全屏，启动即生效并写入游戏内菜单的窗口模式。引擎只有这两种状态，独占全屏按无边框全屏处理。选择默认时跟随 F10 / Alt+Enter 的选择并自动记住。
+显示与画面|borderless|窗口模式（传统）|menu,on,off|开启使用无边框全屏，关闭使用普通窗口；与「显示模式」写入同一处，F10 / Alt+Enter 可随时再改。选择跟随菜单时不覆盖。
 显示与画面|monitor|输出显示器|primary,1,2,3,4|多屏时指定目标显示器。编号以 Windows 显示设置为准。
 显示与画面|vsync|垂直同步|default,on,off|与屏幕刷新同步可减少撕裂，可能增加输入延迟。
 显示与画面|no_tearing|禁止画面撕裂|default,on,off|驱动不支持可变刷新率时可试用，可能影响独占全屏的帧率。
@@ -7,8 +7,8 @@
 显示与画面|pacing_fps|目标输出帧率|auto,30,40,45,60,72,90,100,120,144,165,180,240|控制输出节奏。自动匹配当前帧率策略，手动设置时建议参考刷新率。
 显示与画面|background_fps|后台帧率|default,off,10,15,20,30,60|窗口失去焦点时降低负载。
 显示与画面|depth_of_field|景深效果|on,off|开启场景背景与近景对焦虚化效果。关闭后同时停用过场与游玩景深。
-显示与画面|vignette|画面暗角|on,off|开启屏幕四周边缘压暗效果。关闭可提亮画面四角边缘。
-显示与画面|movies|启动影片|intro,off,once,all|选择是否播放开场动画。
+显示与画面|vignette|画面暗角|on,off|关闭后 SDR 与 HDR 的屏幕暗角一并停用，F10 的 HDR 暗角行随之固定。瞄准与速度暗角由游戏控制，不在此项范围内。
+显示与画面|movies|影片与过场动画|off,intro,once,all|选择要跳过的影片：仅跳过片头不会跳过剧情过场动画；想过场动画自动跳过请选「跳过所有影片」，该档还会停用循环菜单背景视频。
 超分与帧生成|streamline|帧生成后端|auto,on,off|自动按当前帧生成器选择后端；开启时通过 NVIDIA Streamline 驱动插帧，关闭使用原生后端。旧代理下锁定关闭。
 超分与帧生成|dlss_preset|DLSS 超分模型|default,j,k,l,m|选择 DLSS 超分模型，和光线重建预设分别保存。自动由运行库选择。
 超分与帧生成|sharpen_mode|超分锐化算法|nis,cas|选择超分后画面的锐化滤镜算法：NVIDIA NIS 或 FidelityFX CAS。

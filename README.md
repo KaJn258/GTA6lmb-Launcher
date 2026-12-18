@@ -1,6 +1,6 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.4.6 · Windows x64 · C# / WPF**
+**KaJn · v1.2.4.7 · Windows x64 · C# / WPF**
 
 这是一个面向 [larp-more-better v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) 的社区启动器。官方通用与 Zen 5 引擎来自上游最新 hotfix1；中文适配引擎仍由同系列的 v0.7.0-experimental 源码重新编译（上游尚未公开 hotfix1 源码），继续保留桌面中文界面、画质预设、键位、存档、缓存路径和模组管理。更改会自动保存。
 
@@ -10,11 +10,18 @@
 
 ## 下载与升级
 
-[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.6) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.6/GTA6lmb-1.2.4.6-setup.exe) · [1.2.4.3 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.6/GTA6lmb-1.2.4.6-patch.exe)
+[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.7) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.7/GTA6lmb-1.2.4.7-setup.exe) · [1.2.4.6 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.7/GTA6lmb-1.2.4.7-patch.exe)
 
-- 已有启动器 v1.2.4.3 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
-- 仍在使用 v1.2.4.2 或更早版本时，请先按发布说明升级到 v1.2.4.3（例如先运行 [v1.2.4.3 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.3/GTA6lmb-1.2.4.3-patch.exe)），再按上一条升级，或在空目录全新安装。
-- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.6。
+- 已有启动器 v1.2.4.6 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
+- 仍在使用 v1.2.4.3 或更早版本时，请先按发布说明升级到 v1.2.4.6（例如先运行 [v1.2.4.6 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.6/GTA6lmb-1.2.4.6-patch.exe)），再按上一条升级，或在空目录全新安装。
+- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.7。
+
+## v1.2.4.7 的改动
+
+- 修复「画面暗角」「显示模式 / 全屏」「影片与过场动画跳过」三个选项长期不生效：0.7.0 引擎已把窗口模式迁到 `data/7952987A/menu_style.ini` 的 `display_mode`，上游启动脚本仍优先读 `settings.ini` 里被引擎忽略的旧 `borderless` 键，每次启动强制窗口化并锁住 F10 / Alt+Enter 的保存；`options.ini` 的 `vignette` 也从未被正确保存和落地。现在启动器直接读写 `menu_style.ini`，在点「开始游戏」时按 GUI 选择显式设置 `LARP_DISPLAY_MODE`、`LARP_VIGNETTE` / `LARP_NO_VIGNETTE` / `LARP_HDR_VIGNETTE`、`LARP_SKIP_BINK` / `LARP_SKIP_INTRO`，并清理遗留的 `borderless` 行。
+- 「启动影片」各档语义明确：跳过全部影片与过场、只跳过首次播放、仅跳过片头、全部播放；「显示模式」新增跟随游戏菜单 / 无边框全屏 / 独占全屏 / 窗口化三态映射。
+- 启动日志新增 `KaJn display:` / `KaJn vignette:` / `KaJn movies:` 三行，方便确认实际生效的环境变量。
+- 升级补丁不覆盖个人键位、画质设置和 `menu_style.ini` 中的游戏内选择；完整安装包附带修正后的默认配置。
 
 ## v1.2.4.6 的改动
 
