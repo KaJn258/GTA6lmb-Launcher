@@ -18,7 +18,7 @@ using System.Threading;
 
 internal static class Upgrade {
     internal const string Mid="GTA6lmb启动器v1.2.2.exe", Old="GTA6lmb启动器v1.2.3.exe", Current="GTA6lmb启动器v1.2.3.exe";
-    const string Retired="KaJn/zeXPro/zeXPro-v1.0.7.bin", Active="KaJn/zeXPro/zeXPro-v1.0.8.bin";
+    const string Retired="KaJn/zeXPro/zeXPro-v1.0.7.bin", Previous="KaJn/zeXPro/zeXPro-v1.0.8.bin";
     const string Manifest="KaJn/SHA256SUMS.txt";
     static readonly Encoding Utf=new UTF8Encoding(false,true);
     static string Hash(byte[] data){
@@ -69,11 +69,14 @@ internal static class Upgrade {
         string alias=FileAt(root,"larp-launcher.exe");
         if(File.Exists(alias)&&Digest(alias)!=Build.AliasHash)
             throw new IOException("入口程序与 v1.2.3.4 不符，已停止更新。");
-        string oldAddon=FileAt(root,Retired),newAddon=FileAt(root,Active);
+        string oldAddon=FileAt(root,Retired),previousAddon=FileAt(root,Previous);
         if(File.Exists(oldAddon)&&Digest(oldAddon)!=Build.OldAddon)
             throw new IOException("原插件已被手动修改，未覆盖。请先备份并还原原版插件。");
-        if(File.Exists(newAddon)&&Digest(newAddon)!=Build.NewAddon)
+        if(File.Exists(previousAddon)&&Digest(previousAddon)!=Build.PreviousAddon)
             throw new IOException("检测到其他来源的同名 v1.0.8 文件，已停止更新。");
+        string previousProxy=FileAt(root,"KaJn/zeXPro/ReShade64.bin");
+        if(File.Exists(previousProxy)&&Digest(previousProxy)!=Build.PreviousProxy)
+            throw new IOException("原 ReShade 组件已被手动修改，未移除。请先备份并还原。");
         return root;
     }
     static void CheckClosed(string root){
@@ -123,7 +126,7 @@ internal static class Upgrade {
             }
             }
         }
-        if(Hash(data[Current])!=Build.NewHash||Hash(data[Active])!=Build.NewAddon)throw new InvalidDataException("启动器文件不完整。");
+        if(Hash(data[Current])!=Build.NewHash)throw new InvalidDataException("启动器文件不完整。");
         return data;
     }
     static string Decode(byte[] data){

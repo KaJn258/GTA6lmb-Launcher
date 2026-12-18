@@ -4,11 +4,11 @@
 
 [原版 LMB v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.0)
 
-这份说明对比的是原版 LMB v0.7.0-experimental 发布包和 KaJn 的 v1.2.4.0 完整安装包。**v0.7.0-experimental 是上游预发布的兼容层版本，v1.2.4.0 是启动器整合版版本。** 下文列出从第一版到现在的累计改动。最近一次从 v1.2.3.4 升级，把兼容层引擎与运行库换到 0.7.0-experimental，并按同版本源码重新适配中文引擎，继续由 GTA6lmb 管理传统配置与传统启动脚本。
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0-experimental，提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.0 是启动器版本，v0.7.0-experimental 是兼容层版本。**
 
 ## 一、保留了哪些原版功能
 
-游戏能够在 Windows 上运行，依靠的是 LMB 及上游社区完成的 Xbox Series 兼容层、D3D12 渲染、着色器转换、音频、输入和存储支持。原版已有简体中文资源、画质预设、HDR、DLSS、FSR、原生帧生成、F9 性能监控和 F10 菜单。0.7.0-experimental 还包含原生画质设置面板、新的 F10 快捷面板、DLSS 光线重建闪烁修复、DLSS 5 神经渲染支持（需自备模型）等预发布功能。
+游戏能够在 Windows 上运行，依靠的是 LMB 及上游社区完成的 Xbox Series 兼容层、D3D12 渲染、着色器转换、音频、输入和存储支持。原版已有简体中文资源、画质预设、HDR、DLSS、FSR、原生帧生成、F9 性能监控和 F10 菜单。0.7.0-experimental 还包含原生画质设置面板、新的 F10 快捷面板、DLSS 光线重建闪烁修复、DLSS 5 神经渲染支持（上游原包需自备模型）等预发布功能。
 
 本版保留了原版通用和 Zen 5 两套引擎，另外从 0.7.0-experimental 源码重新编译了两套中文适配引擎。启动器负责设置和组件管理，中文引擎还改动了游戏运行时的部分渲染、音频和统计逻辑。完整安装包不含游戏本体、个人存档或个人缓存。
 
@@ -17,7 +17,7 @@
 | 功能 | 本版的改动 |
 | --- | --- |
 | 中文启动器 | 用中文桌面界面集中管理显示、HDR、超分、光影、纹理、键位等选项。可以按名称、说明和配置键搜索。修改后自动保存，内置使用说明。 |
-| 游戏内中文 | 补充 F10 快捷面板、Shift + F10 完整菜单、动态提示和快捷键说明。外置词典可独立维护。0.7 新增界面的部分文本仍可能为英文，部分驱动消息、日志及第三方界面也会保留英文。 |
+| 游戏内中文 | 在上游语言资源基础上，补充 F10、Shift + F10、原生暂停菜单设置、成就、预热进度、异常提示和快捷键说明。驱动消息、日志及第三方界面可能保留英文。 |
 | 画质推荐 | 提供六套预设。显存 16 GB 及以上推荐 PS5 Pro，12～15 GB 推荐 XSX，11 GB 及以下推荐 XSS。一般由玩家确认应用。系统内存低于 16 GB 时，首次检测会提示、备份并自动应用超低画质。 |
 | 存档和缓存 | 存档、着色器缓存、管线缓存和日志可分别指定目录，直接读写已有文件。另有文件夹或 ZIP 存档导入，整组替换前先备份。更换显卡、驱动或引擎后，旧缓存可能需要重建。 |
 | 键鼠驾驶 | 提供 Frontier 和 Vodka 两套预设，默认选 Frontier。普通驾驶用 W 加速、S 刹车或倒车、A/D 转向、左键射击。同步写入基础键位和 F10 覆盖项，避免旧配置盖掉修改。独立键盘驾驶依赖 LMB 识别游戏版本 1.0.2.1。 |
@@ -31,7 +31,7 @@
 
 **光追与 AMD 兼容模式。** 配套中文引擎增加关闭硬件光追的选项，AMD 也可使用。关掉后部分反射和间接光照会变化。AMD 兼容模式限制分辨率和基础帧率，暂停模组及部分异步队列。具备硬件光追能力的显卡可重新开启光追，使用额外的几何检查和分批处理，并同时选择 FSR 2× 帧生成。兼容模式会优先尝试 FSR 3.1，运行库不可用时回退。
 
-**0.7.0 选项适配。** 启动器新增 0.7 的「光追全局光照超高」「光线重建混合」「热浪扭曲效果」以及处理器调度的「禁用低功耗核心」。0.7 引擎的原生 DLSS 5 神经渲染配置面板未在本启动器界面中提供；原有 zeXPro 方案和 CUDA XeSS 旧代理等可选组件仍随包保留，但在 0.7.0-experimental 下的兼容性需要自行验证。
+**0.7.0 选项适配。** 将上游的光追全局光照超高、光线重建混合、热浪扭曲、三种窗口模式、锐化算法、HDR 亮度、处理器调度、手柄快捷键和性能监控纳入中文设置。神经渲染单独成页。
 
 **爆音防护。** 增加音频解码预读和输出缓冲，对支持的空间音频格式过滤异常值、限制峰值，并在声音恢复时短暂渐入。加强档可能增加延迟，无法补回已经丢失的声音。
 
@@ -43,16 +43,16 @@
 | --- | --- |
 | LMB 原生 | 默认保留原生路径。RTX 20、30、40 系列选择原生 DLSS 多倍帧生成时，可自动加载 MFG Unlocker v1.7.3。实际可用倍率取决于显卡、驱动和运行库。 |
 | CUDA XeSS 旧代理 | 可选择 2×、3×、4×，通过 DLSS 接口工作，与 XeSS 超分分开设置。切换到该模式会停用原生 MFG 解锁插件。「流畅优先」根据刷新率和基础帧预算降低倍率或暂停插帧。 |
-| zeXPro 神经渲染 | 「DLSS 5 神经渲染」是第三方插件选项，默认关闭，搭配 RTX 显卡及 LMB 原生模式使用。按需部署 ReShade 和对应运行库，可进游戏后按 Home 手动开启。退出后收回托管组件。这是 v1.2.3.4 保留的可选整合；0.7 官方引擎也提供内置 DLSS 5 支持，但需要模型文件，本启动器未将其接入界面。 |
+| 原生 DLSS 5 神经渲染 | 通过上游 0.7 的 NGX 接口接入两套 NVIDIA 运行库。支持自动选择精度，提供强度、结构、色调、肤色、风格、网络和自动遮罩设置。升级后默认关闭，旧版 ReShade 和 zeXPro 插件不再随包部署。 |
 
-针对白屏等待，本版调整了插件加载时机，默认跳过 ReShade 启动时的联网检查。模型初始化和管线预热仍需时间。
+针对 LMB 0.7.0 在菜单中暂停帧生成后可能无法恢复的问题，启动器会给本次游戏进程设置 LARP_MENU_FG_PAUSE=0。可以在 launch.log 搜索这个值。无需编辑 lmb.toml，此设置也不会打开原本已关闭的帧生成。
 
 针对「帧数高但不流畅」的反馈，中文引擎会分别记录 CUDA XeSS 的基础帧、生成帧、成功提交、跳过、迟到和提交间隔。退出后可在「性能与诊断」查看。**成功提交的帧数不能证明显示器实际显示了每一帧，也不能证明每帧画面都不同。**
 
 ## 五、哪些项目做了合并，哪些只借用了配置
 
 - **源码改编。** 在 LMB v0.7.0-experimental 源码上重新制作中文适配引擎，保留光追关闭、纹理稳定、音频防护、FSR 3.1、XeSS 统计和树木防闪烁等改动，并基于 Mousse 的 `Library.cs` 调整模组管理与备份逻辑。启动器界面和更新流程由 KaJn 维护。
-- **随包组件。** 引入 VULauncher 的 `fg-switch`、MFG Unlocker、Menyoo DX12、WorldSmith 配置及 zeXPro 的 DX12 方案 A。各组件按需启用，未将这些项目全部编入 LMB 引擎。
+- **随包组件。** 引入 VULauncher 的 `fg-switch`、MFG Unlocker、Menyoo DX12、WorldSmith 配置及两套 NVIDIA 神经渲染运行库，按需启用。
 - **键位移植。** 将 Frontier 和 UltimateVodka 中可对应的驾驶、鼠标、手柄和飞行动作转换为 LMB 配置。部分特殊操作仍由 LMB 处理。没有合并 Frontier 的完整引擎，也没有合并 Vodka v0.7.7 的渲染或性能改动。
 - **单机附加内容。** 终极版、罪恶城内容包、GTA+ 单机权益和完整菜单分别调用 WorldSmith 本地配置，默认关闭。相关资源需在本地已有，开关不会更改在线账号权益。
 
@@ -79,7 +79,7 @@
 | [Vodka](https://github.com/skuza-oss/vodka) 与 UltimateVodka 0.7.6 | 感谢 skuza-oss、Vodka 贡献者和 UltimateVodka 整理者提供另一套键鼠配置参考。 |
 | [Menyoo DX12 v4.3.1](https://github.com/joeplenty/menyoo-dx12/releases/tag/v4.3.1) | 感谢 joeplenty、合作模式贡献者和中文译者。本版使用原包 `bins/both` 中的修改器与故事模式联机组合，沿用自带简体中文。 |
 | [WorldSmith](https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI) | **worldsmith by worldsmithh**。感谢全体贡献者，特别感谢 Cavs 的美术和测试、GCSC666 的简体中文和第一人称快捷键、sysrootix 与 KingAlcatraz 的翻译，以及 Z-ROX plus5 的手柄输入处理。 |
-| [zeXPro](https://space.bilibili.com/1761239) | 感谢 zeXPro 提供 DX12 部署方案和神经渲染插件。整合采用部署器 v4.0.5 的方案 A，插件版本为 v1.0.8。 |
+| [zeXPro](https://space.bilibili.com/1761239) | 感谢 zeXPro 提供早期版本的 DX12 部署方案和插件。本次保留原有 NVIDIA 运行库，已改为由 LMB 原生加载。 |
 | [ReShade](https://github.com/crosire/reshade)、[RenoDX](https://github.com/clshortfuse/renodx)、[openNR](https://github.com/clshortfuse/openNR) 及 GITC Uplift | 感谢 Patrick Mours（crosire）、Carlos Lopez Jr.（ShortFuse）、GhostInTheCamera、Hussain Abdullah 及相关贡献者。也感谢 zeXPro 原工具列名的 Lecram 和汉化者 byDriver。 |
 
 同时感谢 Microsoft、NVIDIA、AMD、Intel 及各开源依赖项目的开发者。各项目许可和详细署名请参阅完整安装包内的 `LICENSE`、`THIRD-PARTY.md`、`THIRD-PARTY.txt`、`THIRD-PARTY-launcher.txt`、`KaJn/Menyoo/LICENSE`、`KaJn/licenses/worldsmith/NOTICE.md` 和 `fg-switch/dlssg_sm86/THIRD_PARTY_NOTICES.txt`。

@@ -128,10 +128,10 @@ internal partial class MainWindow {
     }
     void ImportMod(string f){
         if(f==null)return;
-        var msg=Library.Import(f);Render(8,true);Status(msg);
+        var msg=Library.Import(f);Render(9,true);Status(msg);
     }
     void Mods(){
-        if(c.AmdSafe(hardware))content.Children.Add(Item("已暂停加载模组","保留已选的 Menyoo、WorldSmith 和外部模组。关闭 AMD 兼容模式后会重新加载。",Link("调整  ›",()=>Render(4))));
+        if(c.AmdSafe(hardware))content.Children.Add(Item("已暂停加载模组","保留已选的 Menyoo、WorldSmith 和外部模组。关闭 AMD 兼容模式后会重新加载。",Link("调整  ›",()=>Render(5))));
         bool trainer=File.Exists(Core.P(@"bin\mods\MenyooDX12.dll"));
         int mask=Library.Profile();
         var cols=new UniformGrid{Columns=2,Margin=new Thickness(0,0,-12,0)};
@@ -139,15 +139,15 @@ internal partial class MainWindow {
         a.VerticalAlignment=b.VerticalAlignment=VerticalAlignment.Top;
         a.Margin=b.Margin=new Thickness(0,0,12,0);
         a.Children.Add(Item("Menyoo DX12  4.3.1","中文修改器与联机工具   ·   F5",Toggle(trainer,()=>{
-            Library.SetTrainer(!trainer);Render(8,true);Status(trainer?"Menyoo 已关闭":c.AmdSafe(hardware)?"已保存，关闭兼容模式后加载 Menyoo。":"Menyoo 已启用，游戏内按 F5。");
+            Library.SetTrainer(!trainer);Render(9,true);Status(trainer?"Menyoo 已关闭":c.AmdSafe(hardware)?"已保存，关闭兼容模式后加载 Menyoo。":"Menyoo 已启用，游戏内按 F5。");
         })));
         a.Children.Add(Item("载具与武器","Menyoo 离线图鉴",Link("查看图鉴  ›",()=>Open(Core.P(@"bin\Menyoo 离线图鉴.html")))));
-        a.Children.Add(Item("故事模式联机","F5 进入联机合作菜单，手动创建或加入房间。",Link("联机说明  ›",()=>Render(12))));
+        a.Children.Add(Item("故事模式联机","F5 进入联机合作菜单，手动创建或加入房间。",Link("联机说明  ›",()=>Render(13))));
         a.Children.Add(Item("外部模组","支持插件和配套资源。",Link("模组目录  ›",()=>Folder(Core.P("mods")))));
         int bit=1;
         foreach(var name in new[]{"终极版","罪恶城内容包","GTA+ 单机权益","WorldSmith 中文菜单"}){
             int value=bit;bit*=2;
-            var button=Toggle(mask>0&&(mask&value)!=0,()=>{Library.Select(mask^value);Render(8,true);Status("额外内容已保存，重新启动游戏后生效。");});
+            var button=Toggle(mask>0&&(mask&value)!=0,()=>{Library.Select(mask^value);Render(9,true);Status("额外内容已保存，重新启动游戏后生效。");});
             button.IsEnabled=mask>=0;
             b.Children.Add(Item(name,value==8?"完整菜单   ·   F8":"仅供本地单机使用",button));
         }
@@ -160,7 +160,7 @@ internal partial class MainWindow {
         if(entries.Length==0)content.Children.Add(Box(Txt("暂无外部模组。导入后可在这里启用或停用。",14,muted)));
         foreach(var n in entries){
             bool enabled=!n.EndsWith(".off",StringComparison.OrdinalIgnoreCase);
-            content.Children.Add(Item(enabled?n:n.Substring(0,n.Length-4),enabled?"已启用":"已停用",Row(Link("移出",()=>{if(Yes("将同组插件移入 Mousse 下的独立备份目录，保留配套资源。继续吗？")){Library.ArchiveMod(n);Render(8,true);}}),Gap(),Toggle(enabled,()=>{Library.Toggle(n);Render(8,true);}))));
+            content.Children.Add(Item(enabled?n:n.Substring(0,n.Length-4),enabled?"已启用":"已停用",Row(Link("移出",()=>{if(Yes("将同组插件移入 Mousse 下的独立备份目录，保留配套资源。继续吗？")){Library.ArchiveMod(n);Render(9,true);}}),Gap(),Toggle(enabled,()=>{Library.Toggle(n);Render(9,true);}))));
         }
     }
     void Adapt(){
@@ -188,7 +188,7 @@ internal partial class MainWindow {
         checkingLauncher=true;
         launcherText="正在检查启动器版本…";
         launcherPlan=null;launcherPackage=null;
-        if(tab==11)Render(11,true);
+        if(tab==12)Render(12,true);
         try{
             var plan=await Task.Run(()=>LauncherUpdate.Check());
             if(!IsLoaded)return;
@@ -205,8 +205,8 @@ internal partial class MainWindow {
             if(manual&&!busy&&IsLoaded)Status(launcherText+" "+ex.GetBaseException().Message);
         }finally{
             checkingLauncher=false;
-            if(tab==11&&!busy&&IsLoaded)Render(11,true);
-            if(launcherNav!=null)launcherNav.Text=tabs[11]+(launcherPlan==null?"":"  •");
+            if(tab==12&&!busy&&IsLoaded)Render(12,true);
+            if(launcherNav!=null)launcherNav.Text=tabs[12]+(launcherPlan==null?"":"  •");
         }
     }
     async void UpgradeLauncher(){
@@ -244,11 +244,11 @@ internal partial class MainWindow {
         content.Children.Add(Item("LMB  v"+Core.VersionName(Core.Root),updateText,Btn(checking?"正在检查…":"立即检查",()=>Check(true),true)));
         if(available!=null)content.Children.Add(Item("新版本  "+available.tag_name,"将备份当前引擎并替换为上游官方版本。",Btn("下载安装",()=>Install(available),true)));
         content.Children.Add(Item("启动时自动检查","优先 GitHub，连接失败后重试上游备用站。仅在你确认后下载。",
-            Toggle(c.Prefs.Read("auto","on")=="on",()=>{c.Prefs.Set("auto",c.Prefs.Read("auto","on")=="on"?"off":"on");c.Prefs.Save();Render(11);})));
+            Toggle(c.Prefs.Read("auto","on")=="on",()=>{c.Prefs.Set("auto",c.Prefs.Read("auto","on")=="on"?"off":"on");c.Prefs.Save();Render(12);})));
         Section("外置汉化");
         bool ready=Core.Localized();
         content.Children.Add(Item("使用外部中文包",ready?"已匹配当前引擎。关闭后使用上游内置中文完整菜单。":"当前版本尚无匹配的中文程序，将使用上游内置中文完整菜单。",Toggle(c.Prefs.Read("external","on")=="on",()=>{
-            c.Prefs.Set("external",c.Prefs.Read("external","on")=="on"?"off":"on");c.Prefs.Save();heap=null;Render(11,true);
+            c.Prefs.Set("external",c.Prefs.Read("external","on")=="on"?"off":"on");c.Prefs.Save();heap=null;Render(12,true);
         })));
         content.Children.Add(Item("按当前版本重新适配","保留原版程序并复用外置词典。新版接口有变化时可能需要人工适配。",
             Row(Link("词典目录",()=>Folder(Core.LanguageFolder)),Gap(),Btn("重新适配",Adapt))));
@@ -260,7 +260,7 @@ internal partial class MainWindow {
     }
     async void Check(bool manual){
         if(checking||busy)return;
-        checking=true;updateText="正在检查更新…";if(tab==11)Render(11,true);
+        checking=true;updateText="正在检查更新…";if(tab==12)Render(12,true);
         try{
             var r=await Task.Run(()=>Update.Check());
             if(!IsLoaded)return;
@@ -272,7 +272,7 @@ internal partial class MainWindow {
             if(!IsLoaded)return;
             if(manual)Manual(ex.GetBaseException().Message);
             else if(!busy&&launcherPlan==null)Status("连接失败，可到「检查更新」导入安装包。项目地址 "+Core.Site);
-        }finally{checking=false;if(IsLoaded&&tab==11)Render(11,true);}
+        }finally{checking=false;if(IsLoaded&&tab==12)Render(12,true);}
     }
     const string warning="更新将备份当前引擎，保留启动器、词典、存档和模组。若新版尚未适配，将优先使用原版中文完整菜单。";
     void Install(Release r){
@@ -280,7 +280,7 @@ internal partial class MainWindow {
         Save();Work("准备下载…",()=>Update.Fetch(r,Status),"已安装 LMB "+r.tag_name,true);
     }
     void Manual(string reason){
-        Render(11);
+        Render(12);
         if(Yes(reason+"\n\n项目地址\n"+Core.Site+"/releases\n\n手动下载通用版 ZIP 或全部分卷。现在选择本地安装包吗？"))Try(ManualFile);
     }
     void ManualFile(){

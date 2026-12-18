@@ -46,7 +46,7 @@ internal partial class MainWindow {
         if(hardware.Amd||c.AmdSafe(hardware)||c.RayMode=="off"){
             string ray=c.WantsRayOff(hardware)?(c.RaySupported?"光追关闭 · 实验":"光追关闭不可用，请检查中文引擎"):"光追按引擎设置";
             string effect=c.AmdSafe(hardware)?c.SafeSummary(hardware):c.FsrRequested(hardware)?"已选 FSR 2×。":"";
-            content.Children.Add(Item(c.AmdSafe(hardware)?"AMD 兼容模式生效":"显卡与光追",ray+"。"+effect,Link("调整  ›",()=>Render(4))));
+            content.Children.Add(Item(c.AmdSafe(hardware)?"AMD 兼容模式生效":"显卡与光追",ray+"。"+effect,Link("调整  ›",()=>Render(5))));
         }
     }
     void ChooseGraphics(string name,bool recommended){
@@ -79,7 +79,7 @@ internal partial class MainWindow {
         });
     }
     void FsrOptions(){
-        Section("AMD 帧生成",Link("设置光追  ›",()=>Render(4)));
+        Section("AMD 帧生成",Link("设置光追  ›",()=>Render(5)));
         string[] modes={"auto","on","off"},versions={"auto","3.1","runtime"};
         bool active=c.FsrRequested(hardware),ready=Config.FsrReady(),supportsVersion=c.Feature("kajn_fsr31");
         string state=!ready?"组件不完整":active?"已选 2×":c.FsrMode=="off"?"已停用":"跟随设置";
@@ -104,7 +104,7 @@ internal partial class MainWindow {
     }
     void RayOptions(){
         bool safe=c.AmdSafe(hardware),supported=c.RaySupported;
-        Section("显卡兼容性",Link("查看运行日志  ›",()=>Render(10)));
+        Section("显卡兼容性",Link("查看运行日志  ›",()=>Render(11)));
         string[] keys={"auto","on","off"};
         content.Children.Add(Item("AMD 兼容模式"+(safe?"    ·    生效中":""),
             "自动仅对 AMD 显卡生效。使用 1080p，限制基础帧率并暂停模组，启用 GPU 故障记录。可同时使用光追和 FSR 2×。",
@@ -125,7 +125,7 @@ internal partial class MainWindow {
         Hint("更改自动保存，重启游戏后生效。首次切换光追会重新编译部分着色器。");
     }
     void VisualOptions(){
-        Section("画面修正",Link("查看硬件建议  ›",()=>Render(10)));
+        Section("画面修正",Link("查看硬件建议  ›",()=>Render(11)));
         bool cn=c.UseChinese;
         var modes=new[]{"off","balanced","strong"};
         var pick=ListBoxFor(new[]{"关闭","均衡","加强"},Array.IndexOf(modes,c.Moire),i=>SetVisual("moire",modes[i]));
@@ -143,9 +143,9 @@ internal partial class MainWindow {
     void HardwareOptions(){
         Section("硬件与稳定性");
         AudioOptions();
-        content.Children.Add(Item("AMD 兼容模式与光追",c.AmdSafe(hardware)?"已启用兼容模式。发生闪退时，请保留本次的 launch.log 和 play.log。":"可手动切换兼容模式，或单独关闭光追。",Link("调整  ›",()=>Render(4))));
+        content.Children.Add(Item("AMD 兼容模式与光追",c.AmdSafe(hardware)?"已启用兼容模式。发生闪退时，请保留本次的 launch.log 和 play.log。":"可手动切换兼容模式，或单独关闭光追。",Link("调整  ›",()=>Render(5))));
         content.Children.Add(Item("画质建议    ·    "+Config.Label(hardware.Suggested),hardware.Summary,
-            Row(Link("重新检测",()=>{hardware=Hardware.Read();heap=ShaderHeap.Read(c,hardware);Render(10,true);}),Gap(),Btn("超低画质",()=>ChooseGraphics("Ultra Low",true)))));
+            Row(Link("重新检测",()=>{hardware=Hardware.Read();heap=ShaderHeap.Read(c,hardware);Render(11,true);}),Gap(),Btn("超低画质",()=>ChooseGraphics("Ultra Low",true)))));
         if(hardware.HeapMB>0){
             if(heap==null)heap=ShaderHeap.Read(c,hardware);
             string headline=heap.Have==0?"未读到驱动设置":heap.Needed?"低于建议值":"已达到建议值";

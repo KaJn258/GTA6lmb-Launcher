@@ -70,7 +70,7 @@ internal partial class MainWindow:Window {
         var d=new Microsoft.Win32.OpenFileDialog{Filter=filter,CheckFileExists=true};return d.ShowDialog(this)==true?d.FileName:null;
     }
     static string Display(string v){
-        string raw="default 默认|auto 自动|off 关闭|on 开启|high 高|ultra 超高|ultra+ 极高|medium 中|low 低|quality 质量|balanced 均衡|performance 性能|native 原生|unlimited 不限|monitor 跟随显示器|display 跟随显示器|quick 快捷侧栏|classic 完整菜单|game 游戏原生|none 无|primary 主显示器|screen edges 屏幕边缘|centered 居中|full 完整|1 level down 降低一级|2 levels down 降低两级|boost 增强|ultra quality 超高质量|ultra performance 超级性能|menu 跟随游戏菜单|cap 限制帧率|smooth 平滑|static 固定|intro 开场动画|once 仅首次|all 全部|dlss-rr DLSS 光线重建|xess XeSS|crisp 清晰|raw 原始|rr 光线重建|bypass 绕过|stripped 精简|pairs 成对|title 游戏默认|fast 高性能核心|no-lpe 禁用低功耗核心|free 自由调度|max 最高|keys 键盘鼠标|playstation PlayStation|xbox Xbox|red 红色|amber 琥珀色|magenta 品红|white 白色|weak 弱|strong 强|split 分区|map 地图|skodar Skodar|renodx RenoDX|renodrt RenoDRT|dittosr DittoSR|ditto Ditto|reinhard Reinhard";
+        string raw="borderless 无边框全屏|fullscreen 独占全屏|windowed 窗口化|nis NVIDIA NIS|cas FidelityFX CAS|standard 标准 (RTX 50)|fp16 FP16 (RTX 20–40)|stick_clicks 双摇杆按下 (L3+R3)|steam_grip Steam 右背键|vibration 震动反馈|wall 阻尼墙|compact 精简|full 完整|default 默认|auto 自动|off 关闭|on 开启|high 高|ultra 超高|ultra+ 极高|medium 中|low 低|quality 质量|balanced 均衡|performance 性能|native 原生|unlimited 不限|monitor 跟随显示器|display 跟随显示器|quick 快捷侧栏|classic 完整菜单|game 游戏原生|none 无|primary 主显示器|screen edges 屏幕边缘|centered 居中|full 完整|1 level down 降低一级|2 levels down 降低两级|boost 增强|ultra quality 超高质量|ultra performance 超级性能|menu 跟随游戏菜单|cap 限制帧率|smooth 平滑|static 固定|intro 开场动画|once 仅首次|all 全部|dlss-rr DLSS 光线重建|xess XeSS|crisp 清晰|raw 原始|rr 光线重建|bypass 绕过|stripped 精简|pairs 成对|title 游戏默认|fast 高性能核心|no-lpe 禁用低功耗核心|free 自由调度|max 最高|keys 键盘鼠标|playstation PlayStation|xbox Xbox|red 红色|amber 琥珀色|magenta 品红|white 白色|weak 弱|strong 强|split 分区|map 地图|skodar Skodar|renodx RenoDX|renodrt RenoDRT|dittosr DittoSR|ditto Ditto|reinhard Reinhard";
         foreach(var x in raw.Split('|'))if(x.StartsWith(v+" ",StringComparison.Ordinal))return x.Substring(v.Length+1);
         return v.Length==2&&v.EndsWith("x")?v[0]+"×":v.Contains("x")&&Char.IsDigit(v[0])?v.Replace("x"," × "):v.ToUpperInvariant();
     }
@@ -101,8 +101,8 @@ internal partial class MainWindow:Window {
             Child=new Border{Width=17,Height=17,Background=C(active?"#102834":"#D7E2EF"),CornerRadius=new CornerRadius(10),Margin=new Thickness(4,0,4,0),HorizontalAlignment=active?HorizontalAlignment.Right:HorizontalAlignment.Left}};
         b.ToolTip=active?"点击关闭":"点击开启";return b;
     }
-    string[] tabs={"开始游戏","显示与画面","超分与帧生成","HDR 调校","光影与反射","纹理与细节","进阶画质","键鼠与手柄","额外内容","存档与目录","性能与诊断","检查更新","使用说明"};
-    string[] glyphs={"\uE80F","\uE7F4","\uE81E","\uE706","\uE793","\uE8B1","\uE713","\uE765","\uE74C","\uE8B7","\uE9D9","\uE895","\uE897"};
+    string[] tabs={"开始游戏","显示与画面","超分与帧生成","神经渲染","HDR 调校","光影与反射","纹理与细节","进阶画质","键鼠与手柄","额外内容","存档与目录","性能与诊断","检查更新","使用说明"};
+    string[] glyphs={"\uE80F","\uE7F4","\uE81E","\uE950","\uE706","\uE793","\uE8B1","\uE713","\uE765","\uE74C","\uE8B7","\uE9D9","\uE895","\uE897"};
     Config c;
     int tab;
     StackPanel content=new StackPanel(),menu=new StackPanel();
@@ -219,14 +219,14 @@ internal partial class MainWindow:Window {
         tab=index;heading.Text=tabs[tab];content.Children.Clear();menu.Children.Clear();
         for(int i=0;i<tabs.Length;i++){
             int id=i;
-            if(i==1||i==8||i==11)menu.Children.Add(new Border{Background=C(line),Height=1,Margin=new Thickness(11,8,11,8)});
+            if(i==1||i==9||i==12)menu.Children.Add(new Border{Background=C(line),Height=1,Margin=new Thickness(11,8,11,8)});
             var b=Btn("",()=>Render(id));var ico=Glyph(glyphs[i]);ico.Foreground=C(i==tab?teal:muted);
             var navTitle=Txt(tabs[i],15,i==tab?teal:fg,i==tab);
-            if(i==11){launcherNav=navTitle;if(launcherPlan!=null)navTitle.Text+="  •";}
+            if(i==12){launcherNav=navTitle;if(launcherPlan!=null)navTitle.Text+="  •";}
             b.Content=Row(ico,Gap(14),navTitle);b.HorizontalContentAlignment=HorizontalAlignment.Left;
-            b.Background=C(i==tab?"#183F44":side);b.Margin=new Thickness(0,1,0,2);b.Padding=new Thickness(16,10,10,10);menu.Children.Add(b);
+            b.Background=C(i==tab?"#183F44":side);b.Margin=new Thickness(0,1,0,2);b.Padding=new Thickness(16,8,10,8);menu.Children.Add(b);
         }
-        if(tab==0)Home();else if(tab==8)Mods();else if(tab==9)Paths();else if(tab==11)Updates();else if(tab==12)Help();else Settings();
+        if(tab==0)Home();else if(tab==9)Mods();else if(tab==10)Paths();else if(tab==12)Updates();else if(tab==13)Help();else Settings();
         scroll.ScrollToVerticalOffset(y);
     }
     void Home(){
@@ -238,7 +238,7 @@ internal partial class MainWindow:Window {
         var name=Txt(Core.Name,31,fg,true);
         play=Btn(Config.ValidGame(c.GameFolder)?"▶    开始游戏":"选择游戏目录",()=>{if(game!=null)StopGame();else if(!busy)Play();},true);
         play.Padding=new Thickness(32,12,32,12);play.FontSize=16;
-        helpButton=Btn("使用说明",()=>Render(12));
+        helpButton=Btn("使用说明",()=>Render(13));
         var h=Column(Txt("KaJn     /     LMB   v"+Core.VersionName(Core.Root),14,teal,true),Gap(1,7),name,Gap(1,26),Row(play,Gap(13),helpButton));
         hero.Child=new Border{CornerRadius=hero.CornerRadius,Background=gradient,Padding=new Thickness(31,0,10,0),Child=h};
         content.Children.Add(hero);
@@ -270,11 +270,11 @@ internal partial class MainWindow:Window {
     }
     void Settings(){
         bool safe=c.AmdSafe(hardware),amd=hardware.Amd||safe;
-        bool noRt=(tab==4||tab==5||tab==6)&&c.WantsRayOff(hardware)&&c.RaySupported;
-        if(tab==4)RayOptions();
+        bool noRt=(tab==5||tab==6||tab==7)&&c.WantsRayOff(hardware)&&c.RaySupported;
+        if(tab==5)RayOptions();
         if(safe&&(tab==1||tab==2))Hint("AMD 兼容模式使用 "+c.SafeSummary(hardware)+"可在「光影与反射」关闭兼容模式。");
         if(tab==1)VisualOptions();
-        if(tab==7){
+        if(tab==8){
             content.Children.Add(Item("键鼠预设", "两套方案均使用 W 前进、S 刹车 / 倒车，空格手刹。切换前自动备份。",
                 Row(Btn("Frontier",()=>InputPreset("Frontier")),Gap(),Btn("Vodka",()=>InputPreset("Vodka")))));
             Hint("驾驶座独立键位适用于游戏 1.0.2.1。电影镜头下鼠标仍可调速。游戏内 F10 改动会在退出游戏后同步。");
@@ -287,7 +287,7 @@ internal partial class MainWindow:Window {
             content.Children.Add(Item("AMD 显卡    ·    LMB 原生","不加载 MFG 解锁器和 NVIDIA 帧生成。若要使用 MVFG，请关闭兼容模式，并将 FSR 帧生成改为跟随设置。",
                 Config.Legacy(c.Mode)?(FrameworkElement)Btn("切回原生",()=>Try(()=>SwitchNative())):Txt("原生模式",13,teal)));
         }
-        if(tab==2&&!amd)NeuralOptions();
+        if(tab==3)NeuralOptions();
         if(tab==2&&!amd){
             content.Children.Add(Item("帧生成实现","CUDA XeSS 支持 2×、3×、4×。使用旧代理时保留 DLSS 接口，重启游戏后生效。",
                 ListBoxFor(modeLabels,Array.IndexOf(modeIds,c.Mode),i=>{
@@ -309,7 +309,7 @@ internal partial class MainWindow:Window {
             content.Children.Add(Item("MFG Unlocker  1.7.3", "RTX 20 / 30 / 40 系列。选择 LMB 原生和 DLSS 倍率后按下方设置加载。",
                 Txt(state,13,ok?teal:"#FFC581")));
         }
-        if(tab==10){
+        if(tab==11){
             HardwareOptions();
             content.Children.Add(Item("运行日志",c.Logs,Row(Link("启动日志",()=>OpenLog("launch.log")),Link("游戏日志",()=>OpenLog("play.log")),Link("打开文件夹",()=>Folder(c.Logs)))));
             if(!amd){
@@ -321,10 +321,10 @@ internal partial class MainWindow:Window {
             }
             content.Children.Add(Item("本地备份","修改设置和安装更新时自动创建。",Link("浏览备份  ›",()=>Folder(Core.P(@"KaJn\backups")))));
         }
-        if(tab==6||tab==4||tab==5)Hint("部分高级选项由游戏自行控制，可能没有可见效果。建议一次只调整一项，异常时恢复默认。");
+        if(tab==7||tab==5||tab==6)Hint("部分高级选项由游戏自行控制，可能没有可见效果。建议一次只调整一项，异常时恢复默认。");
         var find=new TextBox{Width=195,VerticalAlignment=VerticalAlignment.Center,ToolTip="输入设置名称、说明或原始配置键"};
         Section("本页设置",Row(Txt("搜索",13,muted),Gap(),find));
-        var fields=c.Fields.Where(f=>f.Tab==tabs[tab]).OrderBy(f=>tab==2?(f.Key=="frame_generation"?0:f.Key=="mfg_unlocker"?1:2):tab==7&&f.Section=="bind"?0:1).ToList();
+        var fields=c.Fields.Where(f=>f.Tab==tabs[tab]).OrderBy(f=>tab==2?(f.Key=="frame_generation"?0:f.Key=="mfg_unlocker"?1:2):tab==8&&f.Section=="bind"?0:1).ToList();
         var shown=new List<Border>();
         foreach(var f in fields){
             FrameworkElement control;
@@ -343,9 +343,14 @@ internal partial class MainWindow:Window {
                 if(amd&&f.Key=="upscaler")vals.RemoveAll(v=>v!=f.Value&&(v=="dlss"||v=="dlss-rr"));
                 var combo=ListBoxFor(vals.Select(Display).ToArray(),vals.IndexOf(f.Value),i=>{
                     if(!CommitBinding(true))return;
-                    f.Value=vals[i];AutoSave(amd&&(f.Key=="frame_generator"||f.Key=="frame_generation"));
+                    f.Value=vals[i];AutoSave(f.Key=="dlss_nr_build"||f.Key=="dlss_nr"||(amd&&(f.Key=="frame_generator"||f.Key=="frame_generation")));
                 });
-                if(Config.Legacy(c.Mode)&&(f.Key=="frame_generator"||f.Key=="frame_warp"||f.Key=="mfg_unlocker"))combo.IsEnabled=false;
+                if(Config.Legacy(c.Mode)&&(f.Key=="frame_generator"||f.Key=="frame_warp"||f.Key=="mfg_unlocker"||f.Key=="streamline"))combo.IsEnabled=false;
+                if(f.Key.StartsWith("dlss_nr")&&(amd||Config.Legacy(c.Mode)||Neural.Card(hardware)=="")){
+                    combo.IsEnabled=false;
+                    combo.ToolTip=Config.Legacy(c.Mode)?"请切回 LMB 原生":"需要受支持的 NVIDIA RTX 显卡";
+                    ToolTipService.SetShowOnDisabled(combo,true);
+                }
                 control=combo;
                 if(amd&&new[]{"mfg_unlocker","frame_warp","reflex","xess_fg","streamline","nvapi_cvv"}.Contains(f.Key))control=Txt("停用 · AMD",13,muted);
                 if(amd&&c.FsrMode=="on"&&(f.Key=="frame_generator"||f.Key=="upscaler"||f.Key=="frame_generation"))control=Txt(f.Key=="frame_generation"?"2× · AMD":"FSR · AMD",13,teal);

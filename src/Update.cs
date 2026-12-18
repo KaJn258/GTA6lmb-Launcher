@@ -228,9 +228,18 @@ internal static class Update {
             if(hasLaunch)Core.Runner(File.ReadAllText(Path.Combine(dir,"bin/launch.ps1")));
 
             if(File.Exists(Path.Combine(dir,"SHA256SUMS.txt")))rels.Add("SHA256SUMS.txt");
+            bool syncRootBuild=!rels.Contains("BUILD.txt")&&rels.Contains("bin/BUILD.txt");
+            var staleDlss=new List<string>();
+            if(rels.Contains("bin/streamline/nvngx_dlss.dll")){
+                foreach(string stale in new[]{"bin/dlss/nvngx_dlss.dll","bin/dlss/nvngx_dlssg.dll"})
+                    if(!rels.Contains(stale)&&File.Exists(Core.P(stale)))staleDlss.Add(stale);
+            }
+            var tracked=new List<string>(rels);
+            if(syncRootBuild)tracked.Add("BUILD.txt");
+            tracked.AddRange(staleDlss);
             string backup=Core.Backup("LMB-"+Core.VersionName(Core.Root));
             var done=new List<string>();
-            foreach(string rel in rels){
+            foreach(string rel in tracked){
                 string path=Packages.Safe(Core.Root,rel);
                 if(File.Exists(path)){
                     string bak=Packages.Safe(backup,rel);
@@ -243,12 +252,14 @@ internal static class Update {
                     Directory.CreateDirectory(Path.GetDirectoryName(keep));File.Copy(Core.P(rel),keep);
                 }
             }
-            File.WriteAllLines(Path.Combine(backup,"installed.txt"),rels);
+            File.WriteAllLines(Path.Combine(backup,"installed.txt"),tracked);
             try{
                 foreach(var rel in rels){
                     string path=Packages.Safe(Core.Root,rel);Directory.CreateDirectory(Path.GetDirectoryName(path));
                     done.Add(rel);File.Copy(Packages.Safe(dir,rel),path,true);
                 }
+                if(syncRootBuild){done.Add("BUILD.txt");File.Copy(Packages.Safe(dir,"bin/BUILD.txt"),Core.P("BUILD.txt"),true);}
+                foreach(var stale in staleDlss){done.Add(stale);if(File.Exists(Core.P(stale)))File.Delete(Core.P(stale));}
                 Core.Write(Core.P(@"KaJn\last-update.txt"),Path.GetFileName(backup));
             }catch{Restore(backup,done);throw;}
         }finally{Packages.Clean(stage);}

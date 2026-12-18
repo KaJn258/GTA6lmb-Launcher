@@ -1,5 +1,5 @@
 显示与画面	picture	overlay_style	游戏内菜单样式	选择 F10 打开的面板。Shift+F10 可直接打开完整菜单。	default,quick,classic	重启生效
-显示与画面	picture	resolution	分辨率	游戏渲染输出尺寸：包含窗口、后台缓冲区及按输出缩放的渲染目标。	default,monitor,5120x2160,3840x2160,5120x1440,3440x1440,2560x1440,1920x1080,1664x936,1280x720	
+显示与画面	picture	resolution	分辨率	游戏渲染输出尺寸：包含窗口、后台缓冲区及按输出缩放的渲染目标。	default,monitor,5120x2160,3840x2160,5120x1440,3840x1600,3440x1440,2560x1440,2560x1080,1920x1080,1664x936,1280x720	
 显示与画面	picture	frame_rate	帧率上限	游戏目标每秒帧数：决定请求的帧间隔与游戏时钟最小步长。	default,30,40,60,120,240,unlimited	
 超分与帧生成	picture	upscaler	超分辨率	DLSS 适合 NVIDIA，FSR 可跨品牌使用。XeSS 超分和 DittoSR 需要另外的运行库。CUDA XeSS 插帧可独立选择。	default,off,dlss,fsr,dittosr,xess,dlss-rr	
 超分与帧生成	picture	upscaler_mode	超分模式	内部渲染比例依次为原生 100%、超高质量 77%、质量 66.7%、均衡 58%、性能 50%、超级性能 33.3%。	default,native,ultra quality,quality,balanced,performance,ultra performance	

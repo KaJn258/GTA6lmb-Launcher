@@ -4,9 +4,10 @@ param(
  [Parameter(Mandatory=$true)][string]$Notes,
  [string]$Patch,[string[]]$BaseHashes,
  [string]$Full,
- [string]$Output=(Join-Path $PSScriptRoot '..\updates\stable.json')
+ [string]$Output
 )
 $ErrorActionPreference='Stop'
+if(!$Output){$Output=Join-Path $PSScriptRoot '..\updates\stable.json'}
 if($Version.Revision -lt 0 -or $Notes.Length -gt 550){throw 'A four-component version and a short description are required'}
 $packages=@()
 function New-LauncherAsset([string]$Path,[string]$Type){

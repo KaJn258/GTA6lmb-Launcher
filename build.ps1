@@ -15,9 +15,10 @@ $wpf = @("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll
 $model = @('Config.cs','Neural.cs','LauncherUpdate.cs','Graphics.cs','Input.cs','Library.cs','Update.cs')
 Push-Location -LiteralPath (Join-Path $PSScriptRoot 'src')
 try {
-    & $compiler @common @wpf @references @resources /target:winexe /resource:Theme.xaml,theme "/out:$exe" @model Window.cs GameSession.cs Advice.cs Actions.cs Program.cs
+    [string[]]$icon = if (Test-Path -LiteralPath 'icon.ico') { '/win32icon:icon.ico' } else { @() }
+    & $compiler @common @icon @wpf @references @resources /target:winexe /resource:Theme.xaml,theme "/out:$exe" @model Window.cs GameSession.cs Advice.cs Actions.cs Program.cs
     if ($LASTEXITCODE) { throw "Launcher compilation failed ($LASTEXITCODE)" }
-    & $compiler @common /target:winexe "/out:$out\larp-launcher.exe" Entry.cs
+    & $compiler @common @icon /target:winexe "/out:$out\larp-launcher.exe" Entry.cs
     if ($LASTEXITCODE) { throw "Entry compilation failed ($LASTEXITCODE)" }
     Write-Output $exe
     if ($Test) {
@@ -30,7 +31,7 @@ try {
     if ($Preview) {
         $process = Start-Process -FilePath $exe -ArgumentList '--preview' -PassThru -Wait -WindowStyle Hidden
         if ($process.ExitCode) { throw "Preview failed. See $out\KaJn\launcher-error.log" }
-        foreach ($page in @((0..12) + 'heap')) {
+        foreach ($page in @((0..13) + 'heap')) {
             if (!(Test-Path -LiteralPath (Join-Path $previewPath "$page.png"))) { throw "Missing preview $page" }
         }
         Write-Output $previewPath

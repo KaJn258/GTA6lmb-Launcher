@@ -16,7 +16,7 @@ internal static class Program {
                 app.DispatcherUnhandledException+=(s,e)=>{MessageBox.Show(e.Exception.GetBaseException().Message,Core.Name);e.Handled=true;};
                 if(args.Length==1&&args[0]=="--preview"){
                     var w=new MainWindow(true);
-                    foreach(int tab in new[]{0,1,2,3,4,5,6,7,8,9,10,11,12}){
+                    foreach(int tab in new[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13}){
                         w.Render(tab);
                         var panel=(FrameworkElement)w.Content;
                         Preview(panel,1140,790,tab.ToString());

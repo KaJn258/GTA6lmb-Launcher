@@ -36,7 +36,16 @@ internal static class Smoke {
             try{Core.Runner("unrecognized launcher");throw new Exception("unexpected script accepted");}
             catch(IOException){Check(true,"unknown launch script rejected");}
             Check(cfg.Get("rt_gi_ultra")!=null&&cfg.Get("launcher_heatwave")!=null&&cfg.Get("rr_rt_blend")!=null,"0.7.0 options registered");
+            Check(cfg.Get("resolution").Items.Contains("3840x1600")&&cfg.Get("resolution").Items.Contains("2560x1080"),"0.7.0 ultrawide resolutions registered");
             Check(Core.CompareVersion("0.7.0","0.7.0-experimental")>0&&Core.CompareVersion("0.7.0-experimental","0.6.3")>0&&Core.CompareVersion("0.7.0-experimental","0.7.0-experimental")==0,"semver prerelease comparison");
+            foreach(string key in new[]{"dlss_nr","dlss_nr_build","dlss_nr_intensity","dlss_nr_structure","dlss_nr_tone","dlss_nr_skin","dlss_nr_model","dlss_nr_network","dlss_nr_automask","sharpen_mode","display_mode","hdr_brightness","pad_first_person","pad_chord","perf_overlay","streamline"})
+                Check(cfg.Fields.Count(f=>f.Key==key)==1,"0.7 option "+key);
+            Check(cfg.Fields.Count(f=>f.Tab=="神经渲染")==9,"NR page");
+            Check(Neural.Card(amd)==""&&Neural.Card(nv)=="50","NR GPU detection");
+            cfg.Opt.Set("dlss_nr_build","auto");
+            Check(Neural.ResolveBuild(cfg,"50")=="standard"&&new[]{"20","30","40"}.All(g=>Neural.ResolveBuild(cfg,g)=="fp16"),"NR auto selection");
+            cfg.Opt.Set("dlss_nr_build","fp16");
+            Check(Neural.ResolveBuild(cfg,"50")=="fp16","manual precision");
             TreeLockTest();
             VersionLayoutTest();
             Console.WriteLine("PASS "+count);

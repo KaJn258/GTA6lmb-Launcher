@@ -200,6 +200,16 @@ internal static class Core {
             "$logs = Join-Path $here 'logs'","Set-EnvIni (Join-Path $here 'env.ini') $environmentOverrides"};
         foreach(var a in anchors)if(source.IndexOf(a,StringComparison.Ordinal)<0)
             throw new IOException("新版启动脚本的目录接口已变化。为保护存档，已停止操作。");
+        // Extend just the generated runner. Keep the distribution script byte-for-byte unchanged.
+        const string nrBuild="dlss_nr_build   = @('standard', '^(standard|fp16)$', 'standard or fp16')";
+        if(source.Contains(nrBuild)){
+            source=source.Replace(nrBuild,@"dlss_nr_build   = @('auto', '^(auto|standard|fp16)$', 'auto, standard or fp16')
+    sharpen_mode    = @('nis', '^(nis|cas)$', 'nis or cas')
+    hdr_brightness  = @('1.00', '^(0\.[5-9][0-9]?|1(\.[0-9]+)?|2(\.0+)?)$', '0.50 to 2.00')
+    pad_first_person = @('stick_clicks', '^(off|stick_clicks|steam_grip)$', 'off, stick_clicks or steam_grip')
+    pad_chord       = @('on', '^(on|off)$', 'on or off')
+    perf_overlay    = @('default', '^(default|off|compact|full)$', 'default, off, compact or full')");
+        }
         // The Chinese launcher owns the prompt, including the decision to skip it.
         const string heap="if ($presetCacheDir -and -not $tool -and -not $onLinux) {";
         if(source.Contains(heap))source=source.Replace(heap,@"if ($env:KAJN_HEAP_UI -eq '1') {
@@ -324,20 +334,7 @@ if ($env:KAJN_RT_OFF -eq '1') {
     $env:LARP_RR_RT_BLEND = 'off'
     if ($env:KAJN_AMD -ne '1' -and $kUpscale -eq 'dlss-rr') { $env:LARP_UPSCALER = 'dlss' }
 }
-if ($env:KAJN_AMD -ne '1' -and $env:KAJN_NR -in @('auto','manual','diagnose')) {
-    if ($kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
-    if ($env:KAJN_NR -eq 'diagnose') {
-        $env:LARP_UPSCALER = 'dlss'
-        $env:LARP_FRAME_GENERATION = 'off'
-        $env:LARP_FRAME_GENERATOR = 'dlss'
-        $env:LARP_FG_BACKEND = 'native'
-        $env:LARP_MFG_UNLOCKER_DLL = $null
-        $env:LARP_MFG_UNLOCKER = '0'
-        $env:LARP_XESS_FG = 'off'
-        $env:LARP_FRAME_WARP = 'off'
-    }
-    Write-Host ('KaJn NR: mode=' + $env:KAJN_NR + ' / FG=' + $env:LARP_FRAME_GENERATION + ' / MFG=' + $env:LARP_MFG_UNLOCKER)
-}
+if ($env:LARP_DLSS_NR -eq '1' -and $kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
 Write-Host ('KaJn v1.2.4.0: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
 if ($env:KAJN_XESS_TRACK -eq '1') {
     if ($env:KAJN_XESS_BALANCE -eq '1') {
@@ -358,6 +355,24 @@ if ($env:KAJN_XESS_TRACK -eq '1') {
             .Replace(anchors[1],"$env:LARP_DATA_DIR = $env:KAJN_DATA")
             .Replace(anchors[2],"$logs = $env:KAJN_LOGS")
             .Replace(anchors[3],anchors[3]+@"
+# The WPF launcher uses the script path, so set the equivalent of lmb.toml [overrides] here.
+$env:LARP_MENU_FG_PAUSE = '0'
+Write-Host ('KaJn: LARP_MENU_FG_PAUSE=' + $env:LARP_MENU_FG_PAUSE)
+if ($env:KAJN_SHARPEN_MODE -in @('nis','cas')) { $env:LARP_SHARPEN_MODE = $env:KAJN_SHARPEN_MODE }
+if ($env:KAJN_HDR_BRIGHTNESS -match '^(0\.[5-9][0-9]?|1(\.[0-9]+)?|2(\.0+)?)$' -and $env:KAJN_HDR_BRIGHTNESS -ne '1.00') { $env:LARP_HDR_BRIGHTNESS = $env:KAJN_HDR_BRIGHTNESS }
+if ($env:KAJN_PAD_FP -in @('off','stick_clicks','steam_grip')) { $env:LARP_PAD_FIRST_PERSON = $env:KAJN_PAD_FP }
+if ($env:KAJN_PAD_CHORD -in @('on','off')) { $env:LARP_OVERLAY_PAD_CHORD = if ($env:KAJN_PAD_CHORD -eq 'on') { '1' } else { '0' } }
+if ($env:KAJN_PERF_HUD -in @('off','compact','full')) {
+    $env:LARP_PERF_OVERLAY = switch ($env:KAJN_PERF_HUD) { 'compact' { 'mini' } 'full' { 'medium' } default { 'off' } }
+}
+$env:LARP_DLSS_NR = '0'
+if ($env:KAJN_NR -eq 'on' -and $env:KAJN_AMD -ne '1' -and $env:KAJN_PROXY -ne '1') {
+    $env:LARP_DLSS_NR = '1'
+    $env:LARP_DLSS_NR_BUILD = $env:KAJN_NR_BUILD
+    $env:LARP_DLSS_NR_PATH = $env:KAJN_NR_PATH
+    if ($env:KAJN_UPSCALE -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
+    Write-Host ('KaJn native NR: ' + $env:LARP_DLSS_NR_BUILD + ' / ' + $env:LARP_DLSS_NR_PATH)
+}
 $env:LARP_LANGUAGE = 'zh-CN'
 $env:LARP_BINDINGS_INI = Join-Path $here 'bindings.ini'
 $env:LARP_CONTROLS_INI = Join-Path $here 'controls.ini'
@@ -598,9 +613,10 @@ internal partial class Config {
                     var ini=new Ini(Core.P(@"bin\dlssg_sm86.ini"));
                     if(ini.Read("Engine")!="XeSS"||ini.Read("MaxGeneratedFrames")!=(mult=="4x"?"3":mult=="3x"?"2":"1"))throw new IOException("CUDA XeSS 倍率验证失败。");
                 }
-                if(!legacy)Opt.Set("streamline","on");
+                if(!legacy&&Get("streamline").Value=="off")Get("streamline").Value="on";
                 Opt.Set("xess_fg","off");
             }
+            if(legacy)Get("streamline").Value="off";
             foreach(var f in Fields.Where(f=>f.Value!=f.Original||f.Key=="resolution")){
                 if(f.Section=="bind")continue;
                 else if(f.Section=="option"){
@@ -673,6 +689,11 @@ internal partial class Config {
         vars["KAJN_RT_GI_ULTRA"]=Opt.Read("rt_gi_ultra","off")=="on"?"1":"0";
         vars["KAJN_HEATWAVE"]=Opt.Read("launcher_heatwave","on");
         vars["KAJN_CORES"]=Opt.Read("cpu_cores","fast");
+        vars["KAJN_SHARPEN_MODE"]=Get("sharpen_mode").Value;
+        vars["KAJN_HDR_BRIGHTNESS"]=Get("hdr_brightness").Value;
+        vars["KAJN_PAD_FP"]=Get("pad_first_person").Value;
+        vars["KAJN_PAD_CHORD"]=Get("pad_chord").Value;
+        vars["KAJN_PERF_HUD"]=Get("perf_overlay").Value;
         vars["KAJN_HEAP_UI"]="1";
         if(Cache!="")vars["LARP_CACHE_DIR"]=Cache;
         vars["LARP_LANGUAGE"]="zh-CN";

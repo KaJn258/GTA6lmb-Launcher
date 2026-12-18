@@ -153,10 +153,13 @@ exit 0
         test.Prefs.Set("trees","on");test.Prefs.Save();
         string intercepted=script.Insert(script.LastIndexOf("exit 0",StringComparison.Ordinal),@"
 [IO.File]::WriteAllText((Join-Path $here 'audio-rt.txt'),($env:KAJN_AUDIO_GUARD,$env:LARP_AUDIO_BUFFER_MS,$env:LARP_AUDIO_DEVICE_MS,$env:KAJN_FSR31,$env:LARP_FRAME_CAP,$env:KAJN_RT_GUARD,$env:LARP_RT_SANITIZE,$env:LARP_OPT_RT_NO_POSITIONS,$env:LARP_RT_LIVE_CACHE,$env:LARP_SMART_SPLIT,$env:LARP_OPT_ACTIVE -join '|'))
+if ($env:LARP_MENU_FG_PAUSE -ne '0') { throw 'Menu FG pause unexpectedly enabled' }
 [IO.File]::WriteAllText((Join-Path $here 'amd.txt'),($env:KAJN_AMD_SAFE,$env:KAJN_RT_OFF,$env:LARP_D3D12_DRED,$env:LARP_NO_MODS,$env:LARP_RESOLUTION,$env:LARP_UPSCALER,$env:LARP_FRAME_GENERATOR,$env:LARP_FRAME_GENERATION,$env:LARP_MFG_UNLOCKER,$env:LARP_REFLEX,$env:LARP_FRAME_RATE,$env:LARP_RT_PARALLEL_BLAS,$env:LARP_V2_NARROW_RT_BARRIERS,$env:LARP_SHADER_REPLACE -join '|'))
 ");
         Func<Hardware,string> runProfile=card=>{
-            var proc=test.Launch(card);Core.Write(runner,intercepted,true);
+            var proc=test.Launch(card);
+            proc.EnvironmentVariables["LARP_MENU_FG_PAUSE"]="1";
+            Core.Write(runner,intercepted,true);
             Core.Run(proc,Core.P("profile-"+card.Vendor+"-"+test.AmdMode+"-"+test.RayMode+".log"));
             return Core.Text(Core.P("amd.txt"));
         };
@@ -182,14 +185,11 @@ exit 0
         var nv=test.Launch(gpu);
         Assert(nv.EnvironmentVariables["KAJN_XESS_TRACK"]=="0"&&nv.EnvironmentVariables["KAJN_XESS_BALANCE"]=="0","native mode independent of XeSS pacing");
         Assert(nv.EnvironmentVariables["KAJN_NR"]=="off"&&Neural.Card(gpu)=="50"&&Neural.Card(rx)=="","NR opt-in and vendor filtering");
-        test.Prefs.Set("zexpro_nr","diagnose");test.Prefs.Save();
-        string nvSaved=Core.Hash(test.Game.PathName);
+        test.Get("dlss_nr").Value="on";test.Get("dlss_nr_build").Value="auto";test.Save();
         Assert(test.Launch(rx).EnvironmentVariables["KAJN_NR"]=="off","AMD ignores previous NVIDIA NR choice");
-        string nr=runProfile(gpu);
-        Assert(nr.Contains("|dlss|dlss|off|0|")&&Core.Hash(test.Game.PathName)==nvSaved,"NR diagnosis pauses FG without altering saved settings: "+nr);
-        test.Prefs.Set("zexpro_nr","auto");test.Prefs.Save();
-        Assert(test.Launch(gpu).EnvironmentVariables["KAJN_NR"]=="auto"&&test.Game.Read("frame_generation")=="4x","NR automatic preserves DLSS 4x");
-        test.Prefs.Set("zexpro_nr","off");test.Prefs.Save();
+        var native=test.Launch(gpu).EnvironmentVariables;
+        Assert(native["KAJN_NR"]=="on"&&native["KAJN_NR_BUILD"]=="standard"&&test.Game.Read("frame_generation")=="4x","native NR preserves DLSS 4x");
+        test.Get("dlss_nr").Value="off";test.Save();
         Assert(nv.EnvironmentVariables["KAJN_FSR31"]=="0"&&nv.EnvironmentVariables["KAJN_FSR2X"]=="follow"&&nv.EnvironmentVariables["KAJN_RT_GUARD"]=="0"&&nv.EnvironmentVariables["KAJN_AUDIO_GUARD"]=="off","Radeon settings do not override NVIDIA");
         test.Prefs.Set("amd_rt_guard","off");test.Prefs.Save();
         Assert(test.Launch(rx).EnvironmentVariables["KAJN_RT_GUARD"]=="0","RT stability opt out");
