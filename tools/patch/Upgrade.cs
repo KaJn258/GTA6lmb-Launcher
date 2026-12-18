@@ -13,11 +13,12 @@ using System.Threading;
 [assembly:AssemblyTitle("GTA6lmb启动器 v1.2.3 启动器升级补丁")]
 [assembly:AssemblyCompany("KaJn")]
 [assembly:AssemblyProduct("GTA6lmb启动器")]
-[assembly:AssemblyVersion("1.2.3.2")]
-[assembly:AssemblyFileVersion("1.2.3.2")]
+[assembly:AssemblyVersion("1.2.3.3")]
+[assembly:AssemblyFileVersion("1.2.3.3")]
 
 internal static class Upgrade {
     internal const string Mid="GTA6lmb启动器v1.2.2.exe", Old="GTA6lmb启动器v1.2.3.exe", Current="GTA6lmb启动器v1.2.3.exe";
+    const string Retired="KaJn/zeXPro/zeXPro-v1.0.7.bin", Active="KaJn/zeXPro/zeXPro-v1.0.8.bin";
     const string Manifest="KaJn/SHA256SUMS.txt";
     static readonly Encoding Utf=new UTF8Encoding(false,true);
     static string Hash(byte[] data){
@@ -57,17 +58,22 @@ internal static class Upgrade {
         string root=Normalize(raw);
         string exe=FileAt(root,Current);
         if(!File.Exists(exe)||!File.Exists(FileAt(root,"bin/launch.ps1"))||!Directory.Exists(FileAt(root,"KaJn")))
-            throw new IOException("请选择含v1.2.3 原版或退出修复版 的启动器目录。");
+            throw new IOException("请选择 v1.2.3.2 的启动器目录。");
         if(!File.ReadAllLines(FileAt(root,"BUILD.txt")).Any(l=>l.Trim()=="version=v0.6.3"))
             throw new IOException("此补丁只适用于 LMB v0.6.3。未更改任何文件。");
         if(File.Exists(FileAt(root,"KaJn/zeXPro/active.txt")))
             throw new IOException("zeXPro 仍在使用。请先通过原启动器恢复组件并正常退出。");
         string hash=Digest(exe);
-        if(hash==Build.NewHash)throw new IOException("此目录已安装修复版 2。");
-        if(hash!=Build.BaseHash&&hash!=Build.SecondHash)throw new IOException("本修复包仅适用于v1.2.3 原版或退出修复版。未更改任何文件。");
+        if(hash==Build.NewHash)throw new IOException("此目录已安装 v1.2.3.3。");
+        if(hash!=Build.BaseHash)throw new IOException("此补丁仅适用于 v1.2.3.2。更早版本请先安装 v1.2.3.2 升级补丁。");
         string alias=FileAt(root,"larp-launcher.exe");
-        if(File.Exists(alias)&&Digest(alias)!=Build.AliasHash&&Digest(alias)!=Build.SecondAlias)
-            throw new IOException("入口程序与v1.2.3 原版或退出修复版 不符，已停止更新。");
+        if(File.Exists(alias)&&Digest(alias)!=Build.AliasHash)
+            throw new IOException("入口程序与 v1.2.3.2 不符，已停止更新。");
+        string oldAddon=FileAt(root,Retired),newAddon=FileAt(root,Active);
+        if(File.Exists(oldAddon)&&Digest(oldAddon)!=Build.OldAddon)
+            throw new IOException("原插件已被手动修改，未覆盖。请先备份并还原原版插件。");
+        if(File.Exists(newAddon)&&Digest(newAddon)!=Build.NewAddon)
+            throw new IOException("检测到其他来源的同名 v1.0.8 文件，已停止更新。");
         return root;
     }
     static void CheckClosed(string root){
@@ -117,7 +123,7 @@ internal static class Upgrade {
             }
             }
         }
-        if(Hash(data[Current])!=Build.NewHash)throw new InvalidDataException("启动器文件不完整。");
+        if(Hash(data[Current])!=Build.NewHash||Hash(data[Active])!=Build.NewAddon)throw new InvalidDataException("启动器文件不完整。");
         return data;
     }
     static string Decode(byte[] data){
@@ -132,6 +138,8 @@ internal static class Upgrade {
             if(line.Length<67||!Regex.IsMatch(line,@"^[0-9a-fA-F]{64}  "))throw new InvalidDataException("本地校验表格式异常。");
             sums[line.Substring(66)]=line.Substring(0,64);
         }
+        sums.Remove(Retired);
+        sums.Remove(Retired.Replace('/','\\'));
         foreach(var pair in files)if(pair.Key!=Manifest)sums[pair.Key]=Hash(pair.Value);
         files[Manifest]=Utf.GetBytes(String.Join("\r\n",sums.Select(p=>p.Value+"  "+p.Key))+"\r\n");
     }
@@ -171,6 +179,8 @@ internal static class Upgrade {
         }
         if(new DriveInfo(Path.GetPathRoot(root)).AvailableFreeSpace<plan.Sum(c=>(long)c.Data.Length+(c.HashBefore==null?0:new FileInfo(c.Dest).Length))+8*1024*1024)
             throw new IOException("可用磁盘空间不足，请先清理空间。");
+        string retired=FileAt(root,Retired),archived=FileAt(backup,Retired);
+        bool savedAddon=false;
         var written=new Stack<Change>();
         var temps=new List<string>();
         var newDirs=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -191,13 +201,21 @@ internal static class Upgrade {
                 }
                 if(Digest(c.Temp)!=c.HashAfter)throw new IOException("写入校验失败："+c.Name);
             }
-            string record="GTA6lmb启动器 v1.2.3 修复版 2    KaJn\r\n升级前的文件已按原路径备份。\r\n"+
+            string record="GTA6lmb启动器 v1.2.3.3    KaJn\r\n升级前的文件和原有 zeXPro v1.0.7 已按原路径备份。\r\n"+
                 "如需恢复，请先退出游戏和启动器，备份当前键位和设置，再把下列替换项从此目录复制回安装目录。新增项请核对后移出，保留升级后自行修改的内容。\r\n\r\n"+
                 String.Join("\r\n",plan.Select(c=>(c.HashBefore==null?"新增    ":"替换    ")+c.Name));
             File.WriteAllText(Path.Combine(backup,"升级记录.txt"),record,Encoding.UTF8);
             CheckClosed(root);
+            if(File.Exists(retired)){
+                SafePath(retired);SafePath(archived);
+                if(Digest(retired)!=Build.OldAddon)throw new IOException("插件在升级期间发生变化，已停止安装。");
+                Directory.CreateDirectory(Path.GetDirectoryName(archived));
+                File.Move(retired,archived);
+                savedAddon=true;
+                if(Digest(archived)!=Build.OldAddon)throw new IOException("原插件归档校验失败。");
+            }
             foreach(var c in plan){
-                report(44+written.Count*50/plan.Count,"正在修复启动器和组件");
+                report(44+written.Count*50/plan.Count,"正在升级启动器和组件");
                 SafePath(c.Dest);
                 if(c.HashBefore==null)File.Move(c.Temp,c.Dest);
                 else{
@@ -207,7 +225,7 @@ internal static class Upgrade {
                 written.Push(c);
                 if(Digest(c.Dest)!=c.HashAfter)throw new IOException("升级后校验失败："+c.Name);
             }
-            report(100,"修复完成");
+            report(100,"升级完成");
             return backup;
         }catch(Exception ex){
             var errors=new List<string>();
@@ -221,6 +239,10 @@ internal static class Upgrade {
                         if(File.Exists(c.Dest))File.Replace(c.Temp,c.Dest,null);else File.Move(c.Temp,c.Dest);
                     }
                 }catch{errors.Add(c.Name);}
+            }
+            if(savedAddon){
+                try{SafePath(retired);File.Move(archived,retired);}
+                catch{errors.Add(Retired);}
             }
             string state=errors.Count==0?"已保留升级前的文件。":"以下文件需要从备份恢复："+String.Join("、",errors);
             throw new IOException(ex.Message+"\n"+state+"\n备份位置："+backup);

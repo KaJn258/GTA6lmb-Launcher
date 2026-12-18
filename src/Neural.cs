@@ -4,20 +4,22 @@ using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace KaJn {
-// Only the four verified files from zeXPro 4.0.5, DX12 scheme A.
+// Verified DX12 components and the optional 20/30 series runtime.
 // Files are renamed on the same volume. An interrupted session is recovered on the next launch.
 internal static class Neural {
     const string Folder=@"KaJn\zeXPro\";
-    const string Proxy="ReShade64.bin", Addon="zeXPro-v1.0.7.bin", R50="RTX50.bin", R40="RTX20_40.bin";
+    const string Proxy="ReShade64.bin", Addon="zeXPro-v1.0.8.bin", R50="RTX50.bin", R40="RTX20_40.bin";
     const string Marker="active.txt", Profile="profile.ini";
     // Derived only from the pinned 6.8.0 proxy, with its version-query URL empty.
     const string OfflineHash="18C7A89748C5AA4EC219276165D265D84B64CA56BF43B131A0AEBAA0BFED04A9";
     static readonly string[] assets={Proxy,Addon,R50,R40};
     static readonly string[] pins={
         "0CEE63F9C9F13F3AC909C5B4903F4DBB4B719A7AB3B4F13B0DEAF83C814B94F7",
-        "F13CC1A54AA37565C30ABC12E8A5DBC1FB258099E11ACD2787CB4A3F74890F1A",
+        "948ACE3166F638E883EEDF228276A6522C21D4B8890F532A3AA5E942EA02F74F",
         "2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F",
         "A8A237A967469C455A84654932B513AB656FBAA1E0C44504B1E1BF0890F902B8"};
+    const string R2030="RTX2030.bin";
+    const string DedicatedHash="E92CB312684E4C5F34D34DBBC7510AA83F57218C4AC101FE1B4D505E5D268F59";
     internal static readonly string[] Modes={"off","auto","manual","diagnose"};
     internal static string Mode(Config c){
         var m=c.Prefs.Read("zexpro_nr","off");
@@ -30,7 +32,7 @@ internal static class Neural {
     }
     static string Private(string n){return Core.P(Folder+n);}
     static string Target(string n){
-        return Core.P(@"bin\"+(n==Proxy?"dxgi.dll":n==Addon?"zeXPro-dlss5-v1.0.7.addon64":
+        return Core.P(@"bin\"+(n==Proxy?"dxgi.dll":n==Addon?"zeXPro-dlss5-v1.0.8.addon64":
             n==Profile?"ReShade.ini":@"zeXPro-dlss5nr\nvngx_dlssnr.dll"));
     }
     static void Safe(string path){
@@ -41,7 +43,7 @@ internal static class Neural {
     }
     static void Verify(string n,string path){
         Safe(path);
-        if(!File.Exists(path)||Core.Hash(path)!=pins[Array.IndexOf(assets,n)])
+        if(!File.Exists(path)||Core.Hash(path)!=(n==R2030?DedicatedHash:pins[Array.IndexOf(assets,n)]))
             throw new IOException("zeXPro 组件缺失或校验失败，请修复安装。"+Path.GetFileName(path));
     }
     static void CheckFree(){
@@ -92,6 +94,7 @@ internal static class Neural {
         if(mode=="off")return;
         if(!Modes.Contains(mode)||!new[]{"20","30","40","50"}.Contains(card))throw new IOException("无法匹配 NVIDIA 运行库。");
         string rt=card=="50"?R50:R40;
+        if((card=="20"||card=="30")&&File.Exists(Private(R2030)))rt=R2030;
         CheckFree();
         foreach(string n in new[]{Proxy,Addon,rt})Verify(n,Private(n));
         SetProfile(mode);
@@ -106,7 +109,7 @@ internal static class Neural {
         if(!File.Exists(Private(Marker)))return;
         Safe(Private(Marker));
         string rt=Core.Text(Private(Marker));
-        if(rt!=R40&&rt!=R50)throw new IOException("神经渲染恢复记录无效，请检查 KaJn\\zeXPro。");
+        if(rt!=R40&&rt!=R50&&rt!=R2030)throw new IOException("神经渲染恢复记录无效，请检查 KaJn\\zeXPro。");
         foreach(string n in new[]{Proxy,Addon,rt,Profile}){
             string from=Target(n),to=Private(n);
             Safe(from);Safe(to);
@@ -193,7 +196,7 @@ if ($env:KAJN_NR -in @('auto','manual','diagnose')) {
         Write-Host 'KaJn NR: ReShade offline version check disabled for this session'
     }
     $kProxyBytes = $null
-    Write-Host ('KaJn NR: DX12 proxy staged after CPU detection, mode=' + $env:KAJN_NR + ' / RTX ' + $env:KAJN_NR_CARD + ' / ' + (Get-Date -Format HH:mm:ss.fff))
+    Write-Host ('KaJn NR: zeXPro 1.0.8 / DX12 proxy staged after CPU detection, mode=' + $env:KAJN_NR + ' / RTX ' + $env:KAJN_NR_CARD + ' / ' + (Get-Date -Format HH:mm:ss.fff))
 }
 if ($kStop -and $kStop.WaitOne(0)) { exit 0 }
 # Keep both log files in this process. A helper spawned by the GPU runtime

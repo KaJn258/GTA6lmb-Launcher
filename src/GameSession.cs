@@ -62,7 +62,7 @@ internal partial class MainWindow {
           mode=="manual"?"启动时只载入插件。进入可操作场景后按 Home，在插件面板开启神经渲染。保留原插帧设置。":
           mode=="diagnose"?"启动时使用 DLSS 超分，临时停用插帧、MFG 和帧变形。切回自动开启即可恢复。":
           "RTX "+card+" 系列 · 跳过 CPU 检测阶段，游戏启动时开启。保留 DLSS 光线重建和插帧选择。按 Home 进行调节。";
-        content.Children.Add(Item("DLSS 5 神经渲染    ·    zeXPro 1.0.7",about,picker));
+        content.Children.Add(Item("DLSS 5 神经渲染    ·    zeXPro 1.0.8",about,picker));
         if(mode!="off"&&match){
             bool offline=c.Prefs.Read("nr_online","off")!="on";
             content.Children.Add(Item("跳过 ReShade 联网检查","减少启动白屏。仅本次加载的副本跳过版本查询，保留插件原件和启动器更新功能。",Toggle(offline,()=>SetVisual("nr_online",offline?"on":"off"))));
