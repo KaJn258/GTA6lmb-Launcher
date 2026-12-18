@@ -1,0 +1,67 @@
+# VB / KaJn
+# VIctory Bogdy 2.4 (VB-6x-portable) converted to LMB 0.7 bindings.
+# F10 overrides go in controls.ini. Only map named actions supported by this runtime.
+enabled = 1
+Sensitivity = 0.135
+InvertY = off
+NativeAim = on
+MenuMouse = on
+keyboard_driving = 1
+vehicle_auto_center = on
+
+# Keep VB face buttons independent. A = Shift, LS = Ctrl.
+shift_sprint_toggle = off
+MoveUp = W
+MoveDown = S
+MoveLeft = A
+MoveRight = D
+RT = Mouse1
+LT = Mouse2
+A = Shift
+B = R
+X = Space
+Y = F
+LB = Tab
+RB = Q, Mouse5
+LS = Ctrl
+RS = C, Mouse3
+View = V
+Menu = Esc
+DpadUp = Up
+DpadDown = Down
+DpadLeft = Left
+DpadRight = E, Right
+focus = CapsLock, Mouse4
+right_stick_mouse = X
+# Leave the two mouse side buttons for focus and cover.
+left_stick_drag = none
+right_stick_drag = none
+partial_trigger = none
+walk = none
+
+# Keyboard driving. Keep RT/LT for fire and aim.
+INPUT_VEH_ACCELERATE = W
+INPUT_VEH_CAR_ACCELERATE = W
+INPUT_VEH_BOAT_ACCELERATE = W
+INPUT_VEH_OAR_DRIVEN_BOAT_ACCELERATE = W
+INPUT_VEH_UNDOCK_FROM_ACCELERATE = W
+INPUT_VEH_BRAKE = S
+INPUT_VEH_CAR_BRAKE = S
+INPUT_VEH_BOAT_BRAKE = S
+INPUT_VEH_UNDOCK_FROM_REVERSE = S
+INPUT_VEH_HANDBRAKE = Space
+horn = N
+INPUT_VEH_HEADLIGHT_NEXT = H
+radio_wheel = none
+
+# Aircraft. Pitch forward means nose down.
+flight_throttle_up = W
+flight_throttle_down = S
+flight_yaw_left = Q
+flight_yaw_right = E
+flight_pitch_down = Shift
+flight_pitch_up = Ctrl
+flight_roll_left = A
+flight_roll_right = D
+flight_fire = Mouse1
+flight_gear = G

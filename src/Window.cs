@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.0")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.0")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.1")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.1")]
 [assembly: AssemblyCompany("KaJn")]
-[assembly: AssemblyVersion("1.2.3.0")]
-[assembly: AssemblyFileVersion("1.2.4.0")]
+[assembly: AssemblyVersion("1.2.4.1")]
+[assembly: AssemblyFileVersion("1.2.4.1")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.0   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.1   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -265,7 +265,8 @@ internal partial class MainWindow:Window {
     static string[] modeLabels={"LMB 原生","CUDA XeSS · 旧代理","DLSS · RTX 50 旧代理","DLSS · RTX 40 旧代理","DLSS · RTX 20 / 30 旧代理"};
     static string ModeTitle(string key){return modeLabels[Array.IndexOf(modeIds,key)];}
     void InputPreset(string name){
-        if(!CommitBinding(true)||!Yes("应用 "+name+" 键鼠方案？现有 bindings.ini 和 F10 键位将先备份，其他游戏设置不变。"))return;
+        string extra=name=="VB"?"\n将开启驾驶镜头自动回正，按键图标改为自动。":"";
+        if(!CommitBinding(true)||!Yes("应用 "+name+" 键鼠方案？\n当前键位和 F10 覆盖项会先备份，再重置为所选方案。"+extra))return;
         Try(()=>{Config.Profile(name);Reload("已应用 "+name+" 键鼠方案，重新进入游戏后生效。");});
     }
     void Settings(){
@@ -275,8 +276,14 @@ internal partial class MainWindow:Window {
         if(safe&&(tab==1||tab==2))Hint("AMD 兼容模式使用 "+c.SafeSummary(hardware)+"可在「光影与反射」关闭兼容模式。");
         if(tab==1)VisualOptions();
         if(tab==8){
-            content.Children.Add(Item("键鼠预设", "两套方案均使用 W 前进、S 刹车 / 倒车，空格手刹。切换前自动备份。",
-                Row(Btn("Frontier",()=>InputPreset("Frontier")),Gap(),Btn("Vodka",()=>InputPreset("Vodka")))));
+            string origin=Config.InputOrigin();
+            var vb=Btn("VB",()=>InputPreset("VB"),origin=="VB");
+            vb.ToolTip="VIctory Bogdy · 驾驶镜头回正，鼠标灵敏度 0.135，Q / E 偏航，Shift / Ctrl 俯仰。";
+            content.Children.Add(Item("键鼠预设"+(origin==""?"":"   ·   基于 "+origin),
+                "W 前进，S 刹车或倒车，空格手刹。切换前自动备份。",
+                Row(Btn("Frontier",()=>InputPreset("Frontier"),origin=="Frontier"),Gap(),
+                    Btn("Vodka",()=>InputPreset("Vodka"),origin=="Vodka"),Gap(),vb)));
+            if(origin=="VB")Hint("VB 方案可继续自定义。鼠标侧键 4 触发特殊能力，侧键 5 进入掩体。G 快投、Alt 换肩和 Ctrl 潜水由游戏控制，LMB 未提供独立绑定。");
             Hint("驾驶座独立键位适用于游戏 1.0.2.1。电影镜头下鼠标仍可调速。游戏内 F10 改动会在退出游戏后同步。");
         }
         if(tab==2&&amd){

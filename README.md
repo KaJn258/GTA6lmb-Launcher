@@ -1,22 +1,28 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.4.0 · Windows x64 · C# / WPF**
+**KaJn · v1.2.4.1 · Windows x64 · C# / WPF**
 
 这是一个面向 [larp-more-better v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) 的社区启动器。0.7.0-experimental 是上游预发布版；本版采用其引擎与运行库，并从同版本源码重新编译配套中文引擎，继续保留桌面中文界面、画质预设、键位、存档、缓存路径和模组管理。更改会自动保存。
 
 [与原版 LMB 的区别、整合项目与作者鸣谢](docs/changes-and-credits.md)
 
-![显示与画面页的离线预览](docs/preview.png)
+![键鼠与手柄页的离线预览](docs/preview.png)
 
 ## 下载与升级
 
-[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.0) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.0/GTA6lmb-1.2.4.0-setup.exe) · [1.2.3.4 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.0/GTA6lmb-1.2.4.0-patch.exe)
+[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.1) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.1/GTA6lmb-1.2.4.1-setup.exe) · [1.2.4.0 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.1/GTA6lmb-1.2.4.1-patch.exe)
 
-- 已有启动器 v1.2.3.4 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
-- 仍在使用 v1.2.3.3 时，请先运行 [v1.2.3.4 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.4/GTA6lmb-1.2.3.4-patch.exe)，再按上一条升级。更早版本建议使用完整安装包，或按各版本发布说明逐步升级。
-- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.0。
+- 已有启动器 v1.2.4.0 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
+- 仍在使用 v1.2.3.4 时，请先运行 [v1.2.4.0 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.0/GTA6lmb-1.2.4.0-patch.exe)，再按上一条升级。更早版本请按发布说明逐步升级，或在空目录全新安装。
+- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.1。
 
-## 本次改动
+## v1.2.4.1 的改动
+
+- 在「键鼠与手柄 → 键鼠预设」选择 **VB** 即可使用 VIctory Bogdy 2.4 布局。W 加速，S 刹车或倒车，空格手刹，F 上下车，鼠标侧键 4 触发特殊能力，侧键 5 进入掩体。
+- 升级会保留已有键位。手动切换会备份并重置旧的 F10 覆盖项。VB 还会启用驾驶镜头自动回正、自动按键图标和 0.135 灵敏度。新装默认使用 Frontier。
+- 沿用 v1.2.4.0 的 LMB 0.7.0-experimental 和中文引擎。部分 VB 特有动作没有对应的独立接口，详见[使用说明](docs/usage.md)。
+
+## v1.2.4.0 的改动
 
 - 从 LMB v0.6.3 升级到 v0.7.0-experimental，同步 D3D12、FSR、Streamline 和 DLSS 运行库。通用和 Zen 5 中文引擎补充了 F10、暂停菜单设置、成就、预热进度和异常提示的中文。
 - 保留关闭光追、摩尔纹抑制、音频防护、FSR 3.1、XeSS 统计和树木防闪烁。新增光追全局光照超高、光线重建混合、热浪扭曲及禁用低功耗核心等选项。
@@ -49,12 +55,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Previ
 2. 将 `src/link.ps1` 放到运行目录的 `KaJn/source/link.ps1`，用于关联已有存档或缓存目录。保留现有的使用说明，或复制生成的 `readme.md`。首页会自动识别可选的 `KaJn/coast.png`。
 3. 在首页选取本地游戏目录，根据设备调整画质和键鼠设置。详见[使用说明](docs/usage.md)。
 
-本仓库提供可视化启动器源码和启动器升级补丁。游戏、兼容层引擎、按键预设文件、第三方图标及插画、模组、驱动组件和整合安装器均需另备。使用本仓库构建的程序与原整合包在资源和预览处理上有差异。
+本仓库提供可视化启动器源码和启动器升级补丁。游戏、兼容层引擎、Frontier 和 Vodka 外部预设、第三方图标及插画、模组、驱动组件和整合安装器均需另备。使用本仓库构建的程序与原整合包在资源和预览处理上有差异。
 
 | 功能 | 运行条件 |
 | --- | --- |
 | AMD 兼容模式、画质推荐和自动保存 | 正常的 LMB 运行目录与配置 |
 | 单独关闭光追、动态纹理偏移 | 匹配的 KaJn 中文引擎和校验清单。实验性关闭光追可能造成光照、反射缺失 |
+| VB 键位预设 | 编译时嵌入 `src/VB.bindings`，无需额外部署 VB 程序 |
 | Frontier 和 Vodka 键位预设 | 运行目录中的 `KaJn/input/` 配置 |
 | Menyoo、WorldSmith、旧代理、MFG | 需要各自匹配的本地组件，按界面提示启用 |
 | 着色器堆检测和调整 | 通过 SHA-256 校验的可选辅助程序，见下方说明 |

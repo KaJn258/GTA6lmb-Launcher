@@ -65,7 +65,7 @@ internal partial class Config {
         return "";
     }
     static bool Builtin(Ini ctl){
-        return new[]{"default","modern","classic"}.Contains(ctl.Read("profile","").ToLowerInvariant());
+        return new[]{"default","modern","classic","vodka"}.Contains(ctl.Read("profile","").ToLowerInvariant());
     }
     public bool Driving {get{return Get("keyboard_driving").Value=="on";}}
     static bool IsChoice(string[] row){return row.Length>4 && row[4]!="";}
@@ -114,16 +114,34 @@ internal partial class Config {
             }
         }
     }
+    // Presets remain editable after a switch. The header records their origin,
+    // not whether the current bindings still equal the preset byte for byte.
+    static readonly string[] InputProfiles={"Frontier","Vodka","VB"};
+    public static string InputOrigin(){
+        string path=Core.P("controls.ini");
+        if(!File.Exists(path))return "";
+        var ctl=new Ini(path);
+        if(Builtin(ctl)||ctl.Read("inherit_bindings","1")=="0")return "";
+        var header=File.ReadLines(path).FirstOrDefault();
+        return InputProfiles.FirstOrDefault(name=>header=="# "+name+" / KaJn")??"";
+    }
     public static void Profile(string name){
+        if(!InputProfiles.Contains(name))throw new IOException("未知的键鼠预设。");
         Library.Ready();
-        if(name!="Frontier"&&name!="Vodka")throw new IOException("未知的键鼠预设。");
-        string input=File.ReadAllText(Core.P(@"KaJn\input\"+name+".ini"));
-        var files=new[]{Core.P("bindings.ini"),Core.P("controls.ini")};
+        // Ship VB inside the launcher so existing 0.7 installations can use it.
+        string input=name=="VB"?Core.ReadResource("vb").Replace("\r\n","\n").Replace("\n","\r\n"):
+            File.ReadAllText(Core.P(@"KaJn\input\"+name+".ini"));
+        if(String.IsNullOrWhiteSpace(input))throw new IOException("键鼠预设为空，未更改设置。");
+        var files=new List<string>{Core.P("bindings.ini"),Core.P("controls.ini")};
+        var options=new Ini(Core.P("options.ini"));
+        bool resetPrompts=name=="VB"&&options.Read("prompts","auto")!="auto";
+        if(resetPrompts)files.Add(options.PathName);
         var backup=Core.Backup("input");
         foreach(var file in files)Core.SaveCopy(file,backup);
         try{
             Core.Write(files[0],input);
             Core.Write(files[1],"# "+name+" / KaJn\r\nprofile = custom\r\ninherit_bindings = 1\r\n");
+            if(resetPrompts){options.Set("prompts","auto");options.Save();}
         }catch{RestoreFiles(files,backup);throw;}
     }
     static void RestoreFiles(IEnumerable<string> files,string backup){

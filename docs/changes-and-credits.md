@@ -1,10 +1,10 @@
-# GTA6lmb 启动器 v1.2.4.0 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.1 改动说明与项目鸣谢
 
 **整合与维护 · KaJn　|　Windows x64　|　兼容层基于 LMB v0.7.0-experimental**
 
-[原版 LMB v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.0)
+[原版 LMB v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.1)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0-experimental，提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.0 是启动器版本，v0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0-experimental，提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.1 是启动器版本，v0.7.0-experimental 是兼容层版本。**
 
 ## 一、保留了哪些原版功能
 
@@ -20,7 +20,7 @@
 | 游戏内中文 | 在上游语言资源基础上，补充 F10、Shift + F10、原生暂停菜单设置、成就、预热进度、异常提示和快捷键说明。驱动消息、日志及第三方界面可能保留英文。 |
 | 画质推荐 | 提供六套预设。显存 16 GB 及以上推荐 PS5 Pro，12～15 GB 推荐 XSX，11 GB 及以下推荐 XSS。一般由玩家确认应用。系统内存低于 16 GB 时，首次检测会提示、备份并自动应用超低画质。 |
 | 存档和缓存 | 存档、着色器缓存、管线缓存和日志可分别指定目录，直接读写已有文件。另有文件夹或 ZIP 存档导入，整组替换前先备份。更换显卡、驱动或引擎后，旧缓存可能需要重建。 |
-| 键鼠驾驶 | 提供 Frontier 和 Vodka 两套预设，默认选 Frontier。普通驾驶用 W 加速、S 刹车或倒车、A/D 转向、左键射击。同步写入基础键位和 F10 覆盖项，避免旧配置盖掉修改。独立键盘驾驶依赖 LMB 识别游戏版本 1.0.2.1。 |
+| 键鼠驾驶 | 提供 Frontier、Vodka 和 VB 三套预设，默认选 Frontier。普通驾驶用 W 加速、S 刹车或倒车、A/D 转向、左键射击。同步写入基础键位和 F10 覆盖项，避免旧配置盖掉修改。独立键盘驾驶依赖 LMB 识别游戏版本 1.0.2.1。 |
 | 模组和额外内容 | 集中管理 F5 Menyoo、F8 WorldSmith、离线图鉴和单机附加内容。支持 DLL、ASI、文件夹和 ZIP，7Z、RAR 取决于系统解压能力。新模组默认关闭，可按包切换，重名文件不直接覆盖。 |
 | 启动、退出与诊断 | 启动两秒后按钮切换为「关闭游戏」。先请求本次启动的游戏正常退出，超时后可手动强制关闭。限制退出时等待日志的时长，旧日志被占用时另建文件。 |
 | 安装和更新 | 提供一键安装包和升级补丁。启动器与 LMB 分开检查更新。启动器升级经确认后校验清单签名、文件大小和 SHA-256，备份后安装并重启。LMB 支持备用下载站、离线 ZIP、分卷导入和版本回退。 |
@@ -53,7 +53,7 @@
 
 - **源码改编。** 在 LMB v0.7.0-experimental 源码上重新制作中文适配引擎，保留光追关闭、纹理稳定、音频防护、FSR 3.1、XeSS 统计和树木防闪烁等改动，并基于 Mousse 的 `Library.cs` 调整模组管理与备份逻辑。启动器界面和更新流程由 KaJn 维护。
 - **随包组件。** 引入 VULauncher 的 `fg-switch`、MFG Unlocker、Menyoo DX12、WorldSmith 配置及两套 NVIDIA 神经渲染运行库，按需启用。
-- **键位移植。** 将 Frontier 和 UltimateVodka 中可对应的驾驶、鼠标、手柄和飞行动作转换为 LMB 配置。部分特殊操作仍由 LMB 处理。没有合并 Frontier 的完整引擎，也没有合并 Vodka v0.7.7 的渲染或性能改动。
+- **键位移植。** 将 Frontier、UltimateVodka 和 VIctory Bogdy 中可对应的驾驶、鼠标、手柄和飞行动作转换为 LMB 配置。部分特殊操作仍由 LMB 处理。没有合并 Frontier 的完整引擎，也没有合并 Vodka v0.7.7 的渲染或性能改动。
 - **单机附加内容。** 终极版、罪恶城内容包、GTA+ 单机权益和完整菜单分别调用 WorldSmith 本地配置，默认关闭。相关资源需在本地已有，开关不会更改在线账号权益。
 
 ### 如何核对改动
@@ -72,6 +72,7 @@
 | --- | --- |
 | [larp-more-better](https://github.com/larp-more-better/larp-more-better) v0.7.0-experimental | 感谢 LMB 团队及上游 Xbox Series 兼容层全体贡献者提供运行时、渲染、输入、音频和工具链。特别感谢上游列名的 moistman7 等社区修复贡献者。 |
 | Mousse 汉化版 v0.6.2 | 感谢 Mousse 及维护者提供模组库源码、离线图鉴、插画、中文键位和 WorldSmith 配置，以及启动器界面设计参考。 |
+| VIctory Bogdy 2.4（VB-6x-portable） | 感谢 VB 项目及键位方案贡献者。启动器按其 bindings.ini 转换了驾驶、飞行及鼠标侧键配置。 |
 | VIctory Universal Launcher v1.1 | 感谢 VULauncher 作者和维护者提供旧代理切换脚本、配套组件及 CUDA XeSS 多倍帧生成方案。 |
 | [dlssg_for_sm86](https://github.com/sdli1995/dlssg_for_sm86) 与 [dlssg_for_sm75](https://github.com/Coldwood1026/dlssg_for_sm75) | 感谢 sdli1995、Coldwood1026 及贡献者提供帧生成代理和 RTX 20 系列适配。 |
 | [MFG Unlocker](https://github.com/dashdogy/MFG-Unlocker) | 感谢 Michael Robles（dashdogy）及贡献者提供多倍帧生成解锁和 XeSS 移植工作。 |

@@ -21,7 +21,7 @@ Copy-Item "$lmb/KaJn/language" -Destination "$d/KaJn" -Recurse
 Copy-Item "$lmb/KaJn/input" -Destination "$d/KaJn" -Recurse
 Copy-Item "$lmb/KaJn/verification/release.json" "$d/upstream.json"
 Set-Location -LiteralPath (Join-Path $PSScriptRoot '..\src')
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 /target:exe /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /resource:catalog.tsv,catalog /resource:options.tsv,options "/out:$d\test.exe" /r:System.Management.dll Config.cs Neural.cs LauncherUpdate.cs Graphics.cs Input.cs Library.cs Update.cs ..\tests\Tests.cs
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /platform:x64 /target:exe /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /resource:catalog.tsv,catalog /resource:options.tsv,options /resource:VB.bindings,vb "/out:$d\test.exe" /r:System.Management.dll Config.cs Neural.cs LauncherUpdate.cs Graphics.cs Input.cs Library.cs Update.cs ..\tests\Tests.cs
 if($LASTEXITCODE){throw 'compile'}
 Set-Location $d
 & "$d\test.exe" $zip *>test.log

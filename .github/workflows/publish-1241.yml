@@ -1,0 +1,43 @@
+name: Verify and publish v1.2.4.1 setup
+on:
+  workflow_dispatch:
+    inputs:
+      layout:
+        description: "Exact layout from tools/assemble1241.py --prepare"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    if: github.repository == 'a2754657068/GTA6lmb-Launcher' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out assembly tool
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - name: Download the two published inputs
+        run: |
+          set -euo pipefail
+          base="https://github.com/a2754657068/GTA6lmb-Launcher/releases/download"
+          curl --fail --location --retry 3 --output GTA6lmb-1.2.4.0-setup.exe "$base/v1.2.4.0/GTA6lmb-1.2.4.0-setup.exe"
+          curl --fail --location --retry 3 --output GTA6lmb-1.2.4.1-patch.exe "$base/v1.2.4.1/GTA6lmb-1.2.4.1-patch.exe"
+      - name: Reconstruct the tested installer without executing any EXE
+        env:
+          ASSEMBLY_LAYOUT: ${{ inputs.layout }}
+        run: |
+          set -euo pipefail
+          test "$(printf '%s' "$ASSEMBLY_LAYOUT" | sha256sum | cut -d ' ' -f1)" = "9563b4ba25e37d45dd1710e23c50c7feb591d6eee414f200376e8b6b3046e690"
+          python3 tools/assemble1241.py
+      - name: Upload only the matching file without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "1683b6a1eeff701c7ad678d1ff086042767e77c0a122e5e09390ae79abed9223  GTA6lmb-1.2.4.1-setup.exe" | sha256sum -c -
+          gh release upload v1.2.4.1 GTA6lmb-1.2.4.1-setup.exe --repo a2754657068/GTA6lmb-Launcher

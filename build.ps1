@@ -9,7 +9,7 @@ $previewPath = Join-Path $out 'KaJn\preview'
 New-Item -ItemType Directory -Path $previewPath -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\usage.md') -Destination (Join-Path $out 'readme.md')
 $common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/r:System.Windows.Forms.dll')
-$resources = @('/resource:catalog.tsv,catalog','/resource:options.tsv,options')
+$resources = @('/resource:catalog.tsv,catalog','/resource:options.tsv,options','/resource:VB.bindings,vb')
 $references = @('/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Web.Extensions.dll','/r:System.Management.dll')
 $wpf = @("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll')
 $model = @('Config.cs','Neural.cs','LauncherUpdate.cs','Graphics.cs','Input.cs','Library.cs','Update.cs')

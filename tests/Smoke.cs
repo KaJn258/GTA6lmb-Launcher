@@ -46,6 +46,7 @@ internal static class Smoke {
             Check(Neural.ResolveBuild(cfg,"50")=="standard"&&new[]{"20","30","40"}.All(g=>Neural.ResolveBuild(cfg,g)=="fp16"),"NR auto selection");
             cfg.Opt.Set("dlss_nr_build","fp16");
             Check(Neural.ResolveBuild(cfg,"50")=="fp16","manual precision");
+            VBProfileTest();
             TreeLockTest();
             VersionLayoutTest();
             Console.WriteLine("PASS "+count);
@@ -59,6 +60,36 @@ internal static class Smoke {
             File.WriteAllText(Path.Combine(root,"bin","BUILD.txt"),"version=0.7.0-experimental\r\n");
             Check(Core.VersionName(root)=="0.7.0-experimental","bin/BUILD.txt prerelease version parsed");
         }finally{try{Directory.Delete(root,true);}catch{}}
+    }
+    static void VBProfileTest(){
+        string old=Core.Root,root=Path.Combine(Path.GetTempPath(),"kajn-vb-"+Guid.NewGuid().ToString("N"));
+        try{
+            Directory.CreateDirectory(root);
+            Core.Root=root;
+            string bind=Core.P("bindings.ini"),ctl=Core.P("controls.ini"),opt=Core.P("options.ini");
+            File.WriteAllText(bind,"Y = K\r\n");
+            File.WriteAllText(ctl,"profile = vodka\r\ninherit_bindings = 0\r\nvehicle_throttle = Mouse1\r\n");
+            File.WriteAllText(opt,"prompts = xbox\r\nresolution = 2560x1440\r\n");
+            var before=new[]{bind,ctl,opt}.Select(Core.Hash).ToArray();
+            Config.Profile("VB");
+            var backup=Directory.GetDirectories(Core.P(@"KaJn\backups"),"input-*").Single();
+            Check(new[]{bind,ctl,opt}.Select(f=>Core.Hash(Path.Combine(backup,Path.GetFileName(f)))).SequenceEqual(before),"VB backs up bindings, F10 and prompts");
+            var c=new Config();
+            Check(Config.InputOrigin()=="VB"&&c.Driving&&c.Get("INPUT_VEH_ACCELERATE").Value=="W"&&c.Get("INPUT_VEH_BRAKE").Value=="S","VB replaces stale F10 pedals");
+            Check(c.Get("Y").Value=="F"&&c.Get("X").Value=="Space"&&c.Get("A").Value=="Shift"&&c.Get("B").Value=="R","VB face buttons");
+            Check(c.Get("focus").Value=="CapsLock, Mouse4"&&c.Get("RB").Value=="Q, Mouse5"&&c.Get("right_stick_mouse").Value=="X","VB side buttons");
+            Check(c.Get("Sensitivity").Value=="0.135"&&c.Get("vehicle_auto_center").Value=="on"&&c.Get("prompts").Value=="auto"&&c.Opt.Read("resolution")=="2560x1440","VB camera and prompts preserve graphics");
+            Check(c.Get("flight_pitch_down").Value=="Shift"&&c.Get("flight_pitch_up").Value=="Ctrl"&&c.Get("flight_yaw_left").Value=="Q"&&c.Get("flight_yaw_right").Value=="E"&&c.Get("flight_gear").Value=="G","VB aircraft");
+            File.AppendAllText(ctl,"vehicle_throttle = Up\r\n");
+            c=new Config();
+            Check(c.Get("INPUT_VEH_ACCELERATE").Value=="Up","VB reads F10 changes");
+            c.Get("INPUT_VEH_ACCELERATE").Value="T";c.Save();
+            c=new Config();
+            Check(c.Get("INPUT_VEH_ACCELERATE").Value=="T"&&c.Keys.Read("INPUT_VEH_CAR_ACCELERATE")=="T"&&new Ini(ctl).Read("vehicle_throttle")=="T","VB edits survive reload");
+        }finally{
+            Core.Root=old;
+            if(Path.GetDirectoryName(root)==Path.GetTempPath().TrimEnd('\\')&&Directory.Exists(root))Directory.Delete(root,true);
+        }
     }
     static void TreeLockTest(){
         string old=Core.Root,root=Path.Combine(Path.GetTempPath(),"kajn-tree-"+Guid.NewGuid().ToString("N"));
