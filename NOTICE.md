@@ -1,6 +1,6 @@
 # 来源与修改说明
 
-KaJn 维护的 GTA6lmb 可视化启动器 v1.2.3.3。项目附带 GNU General Public License 第 3 版全文。保留原始文件中已有的许可和署名。
+KaJn 维护的 GTA6lmb 可视化启动器 v1.2.3.4。项目附带 GNU General Public License 第 3 版全文。保留原始文件中已有的许可和署名。
 
 - [larp-more-better](https://github.com/larp-more-better/larp-more-better) v0.6.3 提供兼容层和选项定义。启动器通过配置和启动脚本与其交互。上游 Rust 工作区标明 GPL-3.0-or-later。
 - 模组管理文件 `src/Library.cs` 基于 Mousse v0.6.2 随附的 `Mousse/source/Library.cs`。该发行版根目录附有 GPL v3。KaJn 对模组管理及备份逻辑进行了调整，保留了原命名空间。感谢 Mousse 的中文键位、模组管理和界面设计参考。

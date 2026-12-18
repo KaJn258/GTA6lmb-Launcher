@@ -43,6 +43,7 @@ internal class Ini {
         }
     }
     public void Remove(string key){lines.RemoveAll(l=>Key(l).Equals(key,StringComparison.OrdinalIgnoreCase));}
+    public bool Has(string key){return lines.Any(l=>Key(l).Equals(key,StringComparison.OrdinalIgnoreCase));}
     public void Save(){Core.Write(PathName,String.Join("\r\n",lines)+"\r\n");}
 }
 internal class Field {
@@ -57,7 +58,7 @@ internal class Field {
 internal static class Core {
     public static string Root=AppDomain.CurrentDomain.BaseDirectory;
     public static string P(string sub){return Path.Combine(Root,sub);}
-    public const string Name="GTA6lmb启动器v1.2.3.3";
+    public const string Name="GTA6lmb启动器v1.2.3.4";
     public const string Site="https://github.com/larp-more-better/larp-more-better";
     public const string Proxy="4F0C77856F902FCB704EEE4FCD58327244E3A00B4736A515614806D82C631F86";
     public static string Hash(string file){
@@ -318,7 +319,7 @@ if ($env:KAJN_AMD -ne '1' -and $env:KAJN_NR -in @('auto','manual','diagnose')) {
     }
     Write-Host ('KaJn NR: mode=' + $env:KAJN_NR + ' / FG=' + $env:LARP_FRAME_GENERATION + ' / MFG=' + $env:LARP_MFG_UNLOCKER)
 }
-Write-Host ('KaJn v1.2.3.3: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
+Write-Host ('KaJn v1.2.3.4: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
 if ($env:KAJN_XESS_TRACK -eq '1') {
     if ($env:KAJN_XESS_BALANCE -eq '1') {
         $env:LARP_FRAME_CAP = 'auto'
@@ -393,7 +394,13 @@ internal partial class Config {
     public Ini Opt,Game,Prefs,Keys;
     public string GameFolder,Data,Cache,Pipeline,Logs,Tid,Mode,OriginalMode;
     public List<Field> Fields=new List<Field>();
+    // 树木与贴图防闪烁开启时覆盖并锁定的游戏选项。
+    public static readonly string[] TreeKeys={"rt_lod_light_shadows","volumetrics_raymarch_resolution_unclamped","rt_local_shadows","tree_tessellation_enabled"};
+    bool persistPrefs;
     public Field Get(string key){return Fields.First(f=>f.Key==key);}
+    public static bool LockedByTrees(string key){return Array.IndexOf(TreeKeys,key)>=0;}
+    public static string TreeValue(string key){return key=="tree_tessellation_enabled"?"off":"default";}
+    static string TreeSaved(string key){return "trees_saved_"+key;}
     public bool Changed{get{return Mode!=OriginalMode||Fields.Any(f=>f.Value!=f.Original);}}
     public static bool Legacy(string m){return new[]{"cuda","rtx50","rtx40","sm86"}.Contains(m);}
     public static string Normalize(string id,string path,string tid){
@@ -462,6 +469,7 @@ internal partial class Config {
             Fields.Add(new Field(new[]{a[0],"option",a[1],a[2],a[4],a[3]},v));
         }
         ReadInput();
+        if(Trees)foreach(string key in TreeKeys)Get(key).Value=TreeValue(key);
     }
     public void Preset(string name){
         var preset=new Ini(Core.P(@"bin\presets\launcher\"+name+".ini"));
@@ -484,17 +492,60 @@ internal partial class Config {
         return Get("frame_generator").Value!="dlss"||Opt.Read("streamline")!="off"||Opt.Read("xess_fg")!="off"||
             value=="5x"||value=="6x"||file.Read("MaxGeneratedFrames")!=(value=="4x"?"3":value=="3x"?"2":"1");
     }
+    public void SetTrees(bool on){
+        if(on==Trees)return;
+        string[] values=TreeKeys.Select(key=>Get(key).Value).ToArray();
+        string[] originals=TreeKeys.Select(key=>Get(key).Original).ToArray();
+        string[] saved=TreeKeys.Select(key=>Prefs.Has(TreeSaved(key))?Prefs.Read(TreeSaved(key),TreeValue(key)):null).ToArray();
+        bool hadTrees=Prefs.Has("trees");
+        string oldTrees=Prefs.Read("trees","on");
+        try{
+            for(int i=0;i<TreeKeys.Length;i++){
+                string key=TreeKeys[i];
+                if(on){
+                    if(saved[i]==null)Prefs.Set(TreeSaved(key),values[i]);
+                    Get(key).Value=TreeValue(key);
+                }else{
+                    string value=saved[i]??originals[i];
+                    if(!Get(key).Items.Contains(value))Get(key).Items.Add(value);
+                    Get(key).Value=value;
+                    Prefs.Remove(TreeSaved(key));
+                }
+            }
+            Prefs.Set("trees",on?"on":"off");
+            persistPrefs=true;
+            Save();
+        }catch{
+            persistPrefs=false;
+            for(int i=0;i<TreeKeys.Length;i++){
+                var f=Get(TreeKeys[i]);
+                f.Value=values[i];f.Original=originals[i];
+                if(saved[i]==null)Prefs.Remove(TreeSaved(TreeKeys[i]));else Prefs.Set(TreeSaved(TreeKeys[i]),saved[i]);
+            }
+            if(hadTrees)Prefs.Set("trees",oldTrees);else Prefs.Remove("trees");
+            throw;
+        }
+    }
     void AcceptChanges(){
         OriginalMode=Mode;
         foreach(var f in Fields)f.Original=f.Value;
     }
     public void Save(bool preset=false){
         Library.Ready();
+        bool savePrefs=persistPrefs;
+        if(Trees){
+            foreach(string key in TreeKeys){
+                var f=Get(key);string saved=TreeSaved(key);
+                if(!Prefs.Has(saved)){Prefs.Set(saved,f.Original);savePrefs=true;}
+                f.Value=TreeValue(key);
+            }
+        }
         var changedKeys=Fields.Where(f=>f.Section=="bind"&&f.Value!=f.Original).ToList();
         foreach(var f in changedKeys)
             if(f.Items[0]=="none"&&!ValidBinding(f.Value,f.Key))throw new IOException("请检查键位 "+f.Label);
         if(!preset&&changedKeys.Count>0&&Mode==OriginalMode&&!Fields.Any(f=>f.Section!="bind"&&f.Value!=f.Original)){
             SaveBindings(changedKeys);
+            if(savePrefs){Prefs.Save();persistPrefs=false;}
             AcceptChanges();
             return;
         }
@@ -544,6 +595,7 @@ internal partial class Config {
             Game.Set("language","zh-CN","untested");
             Opt.Set("launcher_language","zh-CN");
             Game.Save();Opt.Save();if(changedKeys.Count>0)SaveBindings(changedKeys);
+            if(savePrefs){Prefs.Save();persistPrefs=false;}
             AcceptChanges();
         }catch{
             foreach(var path in files){

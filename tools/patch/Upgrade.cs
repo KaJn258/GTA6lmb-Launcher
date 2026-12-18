@@ -10,11 +10,11 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-[assembly:AssemblyTitle("GTA6lmb启动器 v1.2.3 启动器升级补丁")]
+[assembly:AssemblyTitle("GTA6lmb启动器 v1.2.3.4 启动器升级补丁")]
 [assembly:AssemblyCompany("KaJn")]
 [assembly:AssemblyProduct("GTA6lmb启动器")]
-[assembly:AssemblyVersion("1.2.3.3")]
-[assembly:AssemblyFileVersion("1.2.3.3")]
+[assembly:AssemblyVersion("1.2.3.4")]
+[assembly:AssemblyFileVersion("1.2.3.4")]
 
 internal static class Upgrade {
     internal const string Mid="GTA6lmb启动器v1.2.2.exe", Old="GTA6lmb启动器v1.2.3.exe", Current="GTA6lmb启动器v1.2.3.exe";
@@ -47,7 +47,7 @@ internal static class Upgrade {
     static string Normalize(string input){
         string path=input.Trim().Trim('"').Replace('/','\\').TrimEnd('\\');
         if(path.Length<=3||!Regex.IsMatch(path,@"^[a-zA-Z]:\\"))
-            throw new IOException("请选择已安装 v1.2.3 的本地文件夹。");
+            throw new IOException("请选择已安装 v1.2.3.3 的本地文件夹。");
         if(File.Exists(path)&&new[]{Old}.Contains(Path.GetFileName(path),StringComparer.OrdinalIgnoreCase))
             path=Path.GetDirectoryName(path);
         path=Path.GetFullPath(path).TrimEnd('\\');
@@ -58,17 +58,17 @@ internal static class Upgrade {
         string root=Normalize(raw);
         string exe=FileAt(root,Current);
         if(!File.Exists(exe)||!File.Exists(FileAt(root,"bin/launch.ps1"))||!Directory.Exists(FileAt(root,"KaJn")))
-            throw new IOException("请选择 v1.2.3.2 的启动器目录。");
+            throw new IOException("请选择 v1.2.3.3 的启动器目录。");
         if(!File.ReadAllLines(FileAt(root,"BUILD.txt")).Any(l=>l.Trim()=="version=v0.6.3"))
             throw new IOException("此补丁只适用于 LMB v0.6.3。未更改任何文件。");
         if(File.Exists(FileAt(root,"KaJn/zeXPro/active.txt")))
             throw new IOException("zeXPro 仍在使用。请先通过原启动器恢复组件并正常退出。");
         string hash=Digest(exe);
-        if(hash==Build.NewHash)throw new IOException("此目录已安装 v1.2.3.3。");
-        if(hash!=Build.BaseHash)throw new IOException("此补丁仅适用于 v1.2.3.2。更早版本请先安装 v1.2.3.2 升级补丁。");
+        if(hash==Build.NewHash)throw new IOException("此目录已安装 v1.2.3.4。");
+        if(hash!=Build.BaseHash)throw new IOException("此补丁仅适用于 v1.2.3.3。更早版本请先安装 v1.2.3.3 升级补丁，或使用完整安装包。");
         string alias=FileAt(root,"larp-launcher.exe");
         if(File.Exists(alias)&&Digest(alias)!=Build.AliasHash)
-            throw new IOException("入口程序与 v1.2.3.2 不符，已停止更新。");
+            throw new IOException("入口程序与 v1.2.3.3 不符，已停止更新。");
         string oldAddon=FileAt(root,Retired),newAddon=FileAt(root,Active);
         if(File.Exists(oldAddon)&&Digest(oldAddon)!=Build.OldAddon)
             throw new IOException("原插件已被手动修改，未覆盖。请先备份并还原原版插件。");
@@ -201,7 +201,7 @@ internal static class Upgrade {
                 }
                 if(Digest(c.Temp)!=c.HashAfter)throw new IOException("写入校验失败："+c.Name);
             }
-            string record="GTA6lmb启动器 v1.2.3.3    KaJn\r\n升级前的文件和原有 zeXPro v1.0.7 已按原路径备份。\r\n"+
+            string record="GTA6lmb启动器 v1.2.3.4    KaJn\r\n升级前的文件已按原路径备份。"+(File.Exists(retired)?"原有 zeXPro v1.0.7 已归档到本目录。\r\n":"\r\n")+
                 "如需恢复，请先退出游戏和启动器，备份当前键位和设置，再把下列替换项从此目录复制回安装目录。新增项请核对后移出，保留升级后自行修改的内容。\r\n\r\n"+
                 String.Join("\r\n",plan.Select(c=>(c.HashBefore==null?"新增    ":"替换    ")+c.Name));
             File.WriteAllText(Path.Combine(backup,"升级记录.txt"),record,Encoding.UTF8);

@@ -35,9 +35,47 @@ internal static class Smoke {
             Check(ShaderHeap.Select(15,"",true)=="larp.exe","fallback when the Zen 5 sidecar is absent");
             try{Core.Runner("unrecognized launcher");throw new Exception("unexpected script accepted");}
             catch(IOException){Check(true,"unknown launch script rejected");}
+            TreeLockTest();
             Console.WriteLine("PASS "+count);
             return 0;
         } catch(Exception error) { Console.Error.WriteLine(error);return 1; }
+    }
+    static void TreeLockTest(){
+        string old=Core.Root,root=Path.Combine(Path.GetTempPath(),"kajn-tree-"+Guid.NewGuid().ToString("N"));
+        try{
+            Core.Root=root;
+            string data=Path.Combine(root,"data","7952987A"),kaJn=Path.Combine(root,"KaJn");
+            Directory.CreateDirectory(data);Directory.CreateDirectory(kaJn);
+            string settings=Path.Combine(data,"settings.ini"),prefs=Path.Combine(kaJn,"paths.ini");
+            File.WriteAllText(settings,"[untested]\r\nrt_lod_light_shadows = on\r\nvolumetrics_raymarch_resolution_unclamped = on\r\nrt_local_shadows = high\r\ntree_tessellation_enabled = on\r\n");
+            File.WriteAllText(prefs,"trees = off\r\n");
+            var c=new Config();
+            Check(c.Get("rt_lod_light_shadows").Value=="on"&&c.Get("rt_local_shadows").Value=="high"&&c.Get("tree_tessellation_enabled").Value=="on","tree protection loads configured values while off");
+            c.SetTrees(true);
+            Check(c.Trees&&c.Get("rt_lod_light_shadows").Value=="default"&&c.Get("volumetrics_raymarch_resolution_unclamped").Value=="default"&&c.Get("rt_local_shadows").Value=="default"&&c.Get("tree_tessellation_enabled").Value=="off","tree protection displays defaults and disables tessellation");
+            var g=new Ini(settings);
+            Check(g.Read("rt_lod_light_shadows")=="default"&&g.Read("volumetrics_raymarch_resolution_unclamped")=="default"&&g.Read("rt_local_shadows")=="default"&&g.Read("tree_tessellation_enabled")=="off","tree protection writes the forced values");
+            var p=new Ini(prefs);
+            Check(p.Read("trees")=="on"&&p.Read("trees_saved_rt_local_shadows")=="high"&&p.Read("trees_saved_tree_tessellation_enabled")=="on","tree protection stores the previous values");
+            c.Get("rt_local_shadows").Value="low";c.Get("tree_tessellation_enabled").Value="on";c.Save();
+            g=new Ini(settings);
+            Check(g.Read("rt_local_shadows")=="default"&&g.Read("tree_tessellation_enabled")=="off","tree protection rejects later edits");
+            g.Set("rt_lod_light_shadows","off","untested");g.Set("volumetrics_raymarch_resolution_unclamped","on","untested");g.Set("rt_local_shadows","ultra","untested");g.Set("tree_tessellation_enabled","on","untested");g.Save();
+            var reloaded=new Config();
+            Check(reloaded.Get("rt_lod_light_shadows").Value=="default"&&reloaded.Get("volumetrics_raymarch_resolution_unclamped").Value=="default"&&reloaded.Get("rt_local_shadows").Value=="default"&&reloaded.Get("tree_tessellation_enabled").Value=="off","tree protection re-locks external edits");
+            reloaded.Save();
+            g=new Ini(settings);
+            Check(g.Read("rt_lod_light_shadows")=="default"&&g.Read("volumetrics_raymarch_resolution_unclamped")=="default"&&g.Read("rt_local_shadows")=="default"&&g.Read("tree_tessellation_enabled")=="off","re-locked values are written back");
+            reloaded.SetTrees(false);
+            Check(!reloaded.Trees&&reloaded.Get("rt_lod_light_shadows").Value=="on"&&reloaded.Get("volumetrics_raymarch_resolution_unclamped").Value=="on"&&reloaded.Get("rt_local_shadows").Value=="high"&&reloaded.Get("tree_tessellation_enabled").Value=="on","tree protection restores the previous values");
+            g=new Ini(settings);
+            Check(g.Read("rt_lod_light_shadows")=="on"&&g.Read("volumetrics_raymarch_resolution_unclamped")=="on"&&g.Read("rt_local_shadows")=="high"&&g.Read("tree_tessellation_enabled")=="on","restored values are written to the game settings");
+            p=new Ini(prefs);
+            Check(p.Read("trees")=="off"&&!p.Has("trees_saved_rt_local_shadows"),"tree protection clears the saved values");
+        }finally{
+            Core.Root=old;
+            try{Directory.Delete(root,true);}catch{}
+        }
     }
 }
 }

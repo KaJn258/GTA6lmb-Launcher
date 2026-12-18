@@ -71,6 +71,13 @@ internal partial class MainWindow {
             finally{Render(tab,true);}
         });
     }
+    void SetTrees(bool on){
+        Try(()=>{
+            c.SetTrees(on);
+            Status("已保存，下次启动游戏生效");
+            Render(tab,true);
+        });
+    }
     void FsrOptions(){
         Section("AMD 帧生成",Link("设置光追  ›",()=>Render(4)));
         string[] modes={"auto","on","off"},versions={"auto","3.1","runtime"};
@@ -124,7 +131,7 @@ internal partial class MainWindow {
         var pick=ListBoxFor(new[]{"关闭","均衡","加强"},Array.IndexOf(modes,c.Moire),i=>SetVisual("moire",modes[i]));
         pick.IsEnabled=cn;
         content.Children.Add(Item("抑制摩尔纹",cn?"均衡会减轻栅栏、路面等细密纹理的闪动。加强还会关闭超分锐化，远景可能稍软。仅在纹理偏移为自动或默认时调整采样。":"需要匹配的外置中文引擎。请在「检查更新」中启用或重新适配。",pick));
-        content.Children.Add(Item("树木与贴图防闪烁", "等待剔除、阴影和绘制管线，使用保守的资源同步。"+(cn?"运行时关闭树木曲面细分。":"原版引擎请手动关闭树木曲面细分。")+"首次编译时可能增加短暂停顿。",Toggle(c.Trees,()=>SetVisual("trees",c.Trees?"off":"on"))));
+        content.Children.Add(Item("树木与贴图防闪烁","开启后，将「光追远景灯光」「体积全分辨率」「光追局部阴影」恢复默认、关闭「树木曲面细分」，并锁定这些选项；同时等待剔除和阴影管线，使用保守的资源同步。关闭开关会恢复开启前的取值。首次编译可能短暂停顿。",Toggle(c.Trees,()=>SetTrees(!c.Trees))));
         string bias=c.Get("texture_bias").Value;
         if(cn&&c.Moire!="off"&&bias!="default"&&bias!="auto")
             content.Children.Add(Item("已使用手动纹理偏移", "当前为 "+bias+"，优先使用你的数值。恢复自动后才会启用动态调整。",Btn("恢复自动",()=>{c.Get("texture_bias").Value="auto";AutoSave(true);})));

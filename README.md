@@ -1,20 +1,23 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.3.3 · Windows x64 · C# / WPF**
+**KaJn · v1.2.3.4 · Windows x64 · C# / WPF**
 
 这是一个面向 [larp-more-better v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3) 的社区启动器。可以在桌面管理画质预设、键位、存档、着色器及管线缓存路径，调整模组加载状态，检查兼容层更新。更改会自动保存。
+
+[与原版 LMB v0.6.3 的区别、整合项目与作者鸣谢](docs/changes-and-credits.md)
 
 ![显示与画面页的离线预览](docs/preview.png)
 
 ## 下载与升级
 
-[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.3.3) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.3/GTA6lmb-1.2.3.3-setup.exe) · [1.2.3.2 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.3/GTA6lmb-1.2.3.3-patch.exe)
+[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.3.4) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.4/GTA6lmb-1.2.3.4-setup.exe) · [1.2.3.3 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.4/GTA6lmb-1.2.3.4-patch.exe)
 
-- 已有启动器 v1.2.3.2 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。
-- 仍在使用 v1.2.3 原版或退出修复版时，请先运行 [1.2.3.2 过渡补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.2/GTA6lmb-1.2.3.2-patch.exe)。
+- 已有启动器 v1.2.3.3 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。
+- 仍在使用 v1.2.3.2 时，请先运行 [1.2.3.2 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.3/GTA6lmb-1.2.3.3-patch.exe)，再通过启动器更新到 1.2.3.4。
+- v1.2.3 原版或退出修复版请先运行 [1.2.3 过渡补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.2/GTA6lmb-1.2.3.2-patch.exe)，再按上一条升级。
 - 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式。
 
-此次更新将 zeXPro 插件升级到 v1.0.8。使用 LMB 原生模式，在「超分与帧生成」确认版本。更新保留原 ReShade、运行库、白屏修复和面板配置。启动器使用签名清单和文件哈希检查升级包，升级前自动备份。源码自行编译的程序哈希不同，请自行重新构建。
+本次更新调整「显示与画面 → 树木与贴图防闪烁」。开启时，启动器会把「光追远景灯光」「体积全分辨率」「光追局部阴影」恢复默认、关闭「树木曲面细分」，并锁定这些选项；关闭开关会恢复开启前的取值。原有的管线等待、保守同步和中文引擎运行时修正继续保留。升级会备份被替换的启动器文件，保留 zeXPro v1.0.8、ReShade、运行库和已有配置。启动器使用签名清单和文件哈希检查升级包，源码自行编译的程序哈希不同，请自行重新构建。
 
 启用 zeXPro 后默认跳过 ReShade 临时副本的联网版本查询，减少启动白屏。CUDA XeSS 提供可选的流畅优先与帧生成诊断。正常退出后可查看基础帧、生成帧和成功提交帧。提交计数无法证明每帧均在屏幕上显示。
 

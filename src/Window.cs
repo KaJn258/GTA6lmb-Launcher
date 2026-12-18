@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.3.3")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.3.3")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.2.3.4")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.2.3.4")]
 [assembly: AssemblyCompany("KaJn")]
 [assembly: AssemblyVersion("1.2.3.0")]
-[assembly: AssemblyFileVersion("1.2.3.3")]
+[assembly: AssemblyFileVersion("1.2.3.4")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.2.3.3   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.2.3.4   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -349,8 +349,8 @@ internal partial class MainWindow:Window {
                 if(amd&&c.FsrMode=="on"&&(f.Key=="frame_generator"||f.Key=="upscaler"||f.Key=="frame_generation"))control=Txt(f.Key=="frame_generation"?"2× · AMD":"FSR · AMD",13,teal);
                 if(amd&&c.FsrMode=="off"&&f.Key=="frame_generation")control=Txt("关闭 · AMD",13,muted);
                 if(noRt&&(f.Key.StartsWith("rt_")||f.Key=="bvh_quality"))control=Txt("光追已关闭",13,muted);
-                if(c.Trees&&(f.Key=="pipeline_wait"||f.Key=="tree_tessellation_enabled"&&c.UseChinese))
-                    control=Txt(f.Key=="pipeline_wait"?"完整等待 · 防闪烁":"关闭 · 防闪烁",13,teal);
+                if(c.Trees&&(f.Key=="pipeline_wait"||Config.LockedByTrees(f.Key)))
+                    control=Txt(f.Key=="pipeline_wait"?"完整等待 · 防闪烁":(Config.TreeValue(f.Key)=="off"?"关闭":"默认")+" · 防闪烁",13,teal);
                 if(c.Moire=="strong"&&f.Key=="upscaler_sharpening"&&c.UseChinese)
                     control=Txt("关闭 · 抑制摩尔纹",13,teal);
             }
