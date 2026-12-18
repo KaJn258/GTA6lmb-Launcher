@@ -1,6 +1,6 @@
 # v1.2.5.0 发布操作说明（仓库与 Release 均已发布）
 
-> `main` 分支已包含全部源码、文档、工具链、测试与 `updates/manifest.json`（签名完整清单 feed）；tag / Release `v1.2.5.0` 已创建，`content-1.2.5.0.zip` 已作为同名资产上传并通过线上 Range 与哈希校验。
+> `main` 分支已包含全部源码、文档、工具链、测试与 `updates/manifest.json`（签名完整清单 feed）；tag / Release `v1.2.5.0` 已创建，`content-1.2.5.0.zip` 已作为同名资产上传并通过线上 Range 与哈希校验；完整一键安装包 `GTA6lmb-1.2.5.0-setup.exe` 也已上传到同一 Release。
 > 旧版 v1.2.4.7 启动器仍读 `updates/stable.json`，不受影响；但它也不会自动发现 1.2.5.0，引导方式见下方「从 v1.2.4.7 引导到 1.2.5.0」。
 
 ## 本地已完成
@@ -15,6 +15,8 @@
 | `release/1.2.5.0/manifest.json` | RSA 签名信封（私钥容器 `KaJn.GTA6lmb.Release.v1`） |
 | `release/1.2.5.0/version.json` | 版本/资产/文件数/策略统计与 body 哈希 |
 | `release/1.2.5.0/file-list.txt`、`KaJn-SHA256SUMS.txt`、`bin-SHA256SUMS.txt` | 文件列表与校验和清单 |
+| `G:/GTA6/lmb-1/installer-src/v1250/artifacts/GTA6lmb-1.2.5.0-setup.exe` | 完整一键安装包（工作区构建树，不在 git 仓库内），702,925,824 B，SHA-256 `108e15cfcd20da629b7811b6b8349a4169373913c914682646f3615e382ff819` |
+| `installer-src/v1250/pack.py` / `build/package.zip` / `build/Bundle.cs` | 安装包 payload：以 v1.2.4.7 完整包为底 raw-copy 989 个未变条目、重压 21 个差异条目，逐条与签名清单比对（1010 文件、解压后 1,133,691,621 B） |
 
 ## 可复现命令
 
@@ -30,17 +32,24 @@ python tools/prepare_release.py
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/New-VersionManifest.ps1 `
   -Body release/1.2.5.0/manifest-body.json -Output release/1.2.5.0/manifest.json
 
+# 4. 构建完整一键安装包（独立安装器树 installer-src/v1250）
+powershell -NoProfile -ExecutionPolicy Bypass -File ../installer-src/v1250/build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File ../installer-src/v1250/compile-tests.ps1
+../installer-src/v1250/Verify.exe ../installer-src/v1250/artifacts/GTA6lmb-1.2.5.0-setup.exe
 ```
 
-第 4 步：`tools/prepare_release.py` 已逐条比对 1010 条清单与内容资产的字节和 SHA-256；
+校验说明：`tools/prepare_release.py` 已逐条比对 1010 条清单与内容资产的字节和 SHA-256；
 `tools/build_manifest.py --sign` 另会校验签名信封中 base64 解码的 body 与 `manifest-body.json` 完全相同，
 `version.json` 的 `manifestBodySha256` 即 body 的 SHA-256。
+`installer-src/v1250/Verify.exe` 会把安装包真正解包到临时目录，验证 15 项：一键默认值、已有文件保护、取消与清理暂存、Unicode/空格路径、
+启动器与引擎、程序集版本 1.2.5.0 与内嵌 VB、1009 条校验和、无本地数据/活动模组、Frontier/Vodka/MFG、原生 NR、Menyoo 中文 F5、
+14 页预览与 heap 提示、快捷方式路径与重复保护。本版 15 项全部 PASS。
 
 ## 线上实测（发布后）
 
 | 检查 | 结果 |
 | --- | --- |
-| `origin/main` HEAD | `2254057`，与本地一致 |
+| `origin/main` HEAD | 与本地一致（`cfe0c4f` 之后的文档同步提交，见仓库日志） |
 | raw.githubusercontent / cdn.jsdelivr 两个清单 URL | 均 200，299790 B，与本地签名文件逐字节一致 |
 | 真实引擎 `ManifestReader.CheckBytes()` / `Parse()` 读取线上清单 | 通过：签名有效、schema 1、1010 文件（managed 1006 / config 4）、版本 1.2.5.0 |
 | `updates/stable.json` | 未改动，仍 200；v1.2.4.7 补丁资产仍返回 200 / 468480 B |
@@ -49,6 +58,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/New-VersionManifest.ps
 | 资产 HEAD | 200，`Content-Length: 1133875415`，`Accept-Ranges: bytes` |
 | Range 探针 | `.gitattributes` `bytes=44-642` → 206，`Content-Range: bytes 44-642/1133875415`，区段 SHA-256 与清单一致 |
 | 多区段探针 | 首条、最大文件 `KaJn/zeXPro/RTX20_40.bin`（276,162,560 B）、末尾 `series-x.cmd`、随机 menyooStuff 卡片，均 206 且字节/SHA-256 与清单一致 |
+| 完整安装包资产 | id `902604649`，`state=uploaded`，702,925,824 B，GitHub `digest=sha256:108e15cfcd20da629b7811b6b8349a4169373913c914682646f3615e382ff819` 与本地一致；HEAD 200 且 `Content-Length` 一致；`Range: bytes=0-15` → 206、`Content-Range: bytes 0-15/702925824`，首 16 字节一致 |
+| 完整安装包本地验收 | `installer-src/v1250/Verify.exe` 实安装 15 项全部 PASS（含 1009 条哈希、版本 1.2.5.0、14 页预览、快捷方式） |
+| Release 说明 | 已更新为「完整安装包 + 内容资产」双资产，含两资产校验表与全新安装步骤 |
 
 > 上传时 curl 在最终响应前连接被关闭（错误 56），但 GitHub 侧资产已完整生成，API 返回的 size/state/digest 与本地完全一致；后续 Range 探针再次确认线上字节正确。
 
@@ -67,12 +79,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/New-VersionManifest.ps
    **新增 9 / 替换 14 / 删除 0 / 跳过 987，仅下载 14.5 MB，备份 0.8 MB，临时 18.5 MB，0 警告**；
    可信历史清单 1001 条，`KaJn\update\installed.json` 尚不存在（首次升级时迁移）。
 4. **[已完成]** 未覆盖 `updates/stable.json`（旧签名补丁 feed）；旧版启动器仍依赖它。
+5. **[已完成]** 构建并上传完整一键安装包 `GTA6lmb-1.2.5.0-setup.exe` 到同一 Release：payload 由 `installer-src/v1250/pack.py` 从 v1.2.4.7 完整包与签名清单合成，`build.ps1` 编译嵌入，`Verify.exe` 实安装验收 15 项 PASS。全新安装从此可直接用本安装包，不再需要先装 v1.2.4.7。
 
 ## 从 v1.2.4.7 引导到 1.2.5.0
 
 v1.2.4.7 发布标签的源码中，更新按钮调用 `LauncherUpdate.Check()`，**只读 `updates/stable.json`**（仍指向 v1.2.4.7 补丁），
 因此旧启动器不会自动发现 1.2.5.0；`minimumUpdaterVersion=1.2.4.7` 只是清单校验的版本下限，不构成升级路径。
-本 Release 也刻意不含完整安装包。引导方式：
+**全新安装无需以下引导，直接用本 Release 的 `GTA6lmb-1.2.5.0-setup.exe` 完整安装包即可**（安装到空文件夹）。已有 v1.2.4.7 安装若不想重装，可按以下引导原地升级：
 
 1. 从 `release/1.2.5.0/bootstrap/` 取两个文件（直接从内容资产按清单 offset 提取，SHA-256 与线上清单一致）：
    - `GTA6lmb启动器v1.2.3.exe` → 覆盖安装目录同名文件（程序集版本 1.2.5.0，含跨版本更新 UI）；
@@ -86,7 +99,7 @@ v1.2.4.7 发布标签的源码中，更新按钮调用 `LauncherUpdate.Check()`�
 
 ## 已知限制
 
-- `minimumUpdaterVersion = 1.2.4.7`：清单校验会拒绝比这更旧的**启动器本体**。安装目录的文件状态可以是任意受支持历史版本（内嵌 `history.tsv` 覆盖 1.2.4.0 / 1 / 2 / 3 / 6 / 7），但要取得支持完整清单的启动器，需按上节「从 v1.2.4.7 引导到 1.2.5.0」操作；之后任意受支持文件状态都能一次直达最新版，不再需要依次安装历史补丁。
+- `minimumUpdaterVersion = 1.2.4.7`：清单校验会拒绝比这更旧的**启动器本体**。安装目录的文件状态可以是任意受支持历史版本（内嵌 `history.tsv` 覆盖 1.2.4.0 / 1 / 2 / 3 / 6 / 7），要取得支持完整清单的启动器，可直接使用本 Release 的完整安装包全新安装，或按上节「从 v1.2.4.7 引导到 1.2.5.0」原地升级；之后任意受支持文件状态都能一次直达最新版，不再需要依次安装历史补丁。
 - **`bin/menyooStuff/menyooConfig.ini` 目前是 `managed` 策略**：不在 4 个 `config` 策略文件内，升级时会被整文件替换为包内默认值。若用户改过 Menyoo 配置，建议升级前备份该文件；后续版本可考虑在 `tools/build_manifest.py` 的 `CONFIG` 中加入它，改为字段级迁移（需重新生成内容资产、重签清单、重传资产与同步 feed）。
 - GitHub Release 单资产上限 2 GB；`content-1.2.5.0.zip` 约 1.13 GB 在限制内，但上传需要稳定网络；curl 可能丢失最终响应，应以 GitHub API 的资产 `state`/`digest` 与实际 Range 探针为准。
 - 启动器与更新程序自身升级依赖 `%TEMP%` 下的私有副本；若系统策略禁止在 TEMP 执行可执行文件，更新会拒绝并回滚。
