@@ -42,6 +42,9 @@ internal static class Smoke {
                 Check(cfg.Fields.Count(f=>f.Key==key)==1,"0.7 option "+key);
             Check(cfg.Fields.Count(f=>f.Tab=="神经渲染")==9,"NR page");
             Check(Neural.Card(amd)==""&&Neural.Card(nv)=="50","NR GPU detection");
+            Check(Neural.NativeTarget("standard").EndsWith(@"bin\dlss\nvngx_dlssnr.dll",StringComparison.OrdinalIgnoreCase)&&
+                  Neural.NativeTarget("fp16").EndsWith(@"bin\dlss\nvngx_dlssnr.dll",StringComparison.OrdinalIgnoreCase),
+                  "NR runtime uses NGX search path bin/dlss");
             cfg.Opt.Set("dlss_nr_build","auto");
             Check(Neural.ResolveBuild(cfg,"50")=="standard"&&new[]{"20","30","40"}.All(g=>Neural.ResolveBuild(cfg,g)=="fp16"),"NR auto selection");
             cfg.Opt.Set("dlss_nr_build","fp16");
@@ -57,8 +60,8 @@ internal static class Smoke {
         string root=Path.Combine(Path.GetTempPath(),"kajn-ver-"+Guid.NewGuid().ToString("N"));
         try{
             Directory.CreateDirectory(Path.Combine(root,"bin"));
-            File.WriteAllText(Path.Combine(root,"bin","BUILD.txt"),"version=0.7.0-experimental\r\n");
-            Check(Core.VersionName(root)=="0.7.0-experimental","bin/BUILD.txt prerelease version parsed");
+            File.WriteAllText(Path.Combine(root,"bin","BUILD.txt"),"version=0.7.0-hotfix1\r\n");
+            Check(Core.VersionName(root)=="0.7.0-hotfix1","bin/BUILD.txt hotfix version parsed");
         }finally{try{Directory.Delete(root,true);}catch{}}
     }
     static void VBProfileTest(){

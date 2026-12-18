@@ -38,13 +38,13 @@ try {
                 $stream = [IO.File]::Open($meta, 'CreateNew', 'Write', 'Read')
                 try {
                     $fixture = $true
-                    $bytes = [Text.Encoding]::ASCII.GetBytes('version=0.7.0-experimental')
+                    $bytes = [Text.Encoding]::ASCII.GetBytes('version=0.7.0-hotfix1')
                     $stream.Write($bytes,0,$bytes.Length)
                 } finally { $stream.Dispose() }
             }
             $process = Start-Process -FilePath $exe -ArgumentList '--preview' -PassThru -Wait -WindowStyle Hidden
         } finally {
-            if ($fixture -and [IO.File]::ReadAllText($meta) -eq 'version=0.7.0-experimental') {
+            if ($fixture -and [IO.File]::ReadAllText($meta) -eq 'version=0.7.0-hotfix1') {
                 Remove-Item -LiteralPath $meta
             }
         }

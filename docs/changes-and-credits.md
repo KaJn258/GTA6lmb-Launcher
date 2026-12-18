@@ -1,16 +1,22 @@
-# GTA6lmb 启动器 v1.2.4.1 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.2 改动说明与项目鸣谢
 
-**整合与维护 · KaJn　|　Windows x64　|　兼容层基于 LMB v0.7.0-experimental**
+**整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
-[原版 LMB v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.1)
+[原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.2)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0-experimental，提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.1 是启动器版本，v0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.2 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+
+## 0. v1.2.4.2 合并与修复
+
+- **官方引擎合并 v0.7.0-hotfix1**：`bin/larp.exe`、`bin/larp-znver5.exe`、`BUILD.txt`、`version.json` 与上游 drop-in 包一致。修复菜单帧生成暂停后无法恢复、≤16 GB 显存膨胀与路面纹理颗粒/黑点、16 GB 显卡 DLSS 光线重建闪烁或“脏脸”、手柄第一人称默认占用、超宽屏/1440p 匹配显示器、沙地闪烁，以及设置热重载和错误报告导出问题。
+- **中文引擎**：上游尚未公开 hotfix1 的引擎源码提交（发布 tag 仍指向旧提交），两套中文引擎继续由 v0.7.0-experimental 源码编译，哈希记录在 `KaJn/language/engine.ini`。因此 `LARP_MENU_FG_PAUSE=0` 兼容设置继续保留；待上游公开源码后再按同等流程重编中文引擎。
+- **DLSS 5 神经渲染修复**：运行库原先部署到 `bin\dlssnr\<构建>`，但 NGX 核心只搜索其注册路径（Streamline 在引擎前注册了 `bin\streamline` 和 `bin\dlss`），导致能力查询恒为 `DLSSNR.Available=0` / `FeatureNotFound`。现改为部署到 `bin\dlss\nvngx_dlssnr.dll`，退出时还原到 `KaJn\zeXPro`，并兼容旧版残留位置迁移。
 
 ## 一、保留了哪些原版功能
 
-游戏能够在 Windows 上运行，依靠的是 LMB 及上游社区完成的 Xbox Series 兼容层、D3D12 渲染、着色器转换、音频、输入和存储支持。原版已有简体中文资源、画质预设、HDR、DLSS、FSR、原生帧生成、F9 性能监控和 F10 菜单。0.7.0-experimental 还包含原生画质设置面板、新的 F10 快捷面板、DLSS 光线重建闪烁修复、DLSS 5 神经渲染支持（上游原包需自备模型）等预发布功能。
+游戏能够在 Windows 上运行，依靠的是 LMB 及上游社区完成的 Xbox Series 兼容层、D3D12 渲染、着色器转换、音频、输入和存储支持。原版已有简体中文资源、画质预设、HDR、DLSS、FSR、原生帧生成、F9 性能监控和 F10 菜单。0.7.0 系列包含原生画质设置面板、新的 F10 快捷面板、DLSS 光线重建闪烁修复、DLSS 5 神经渲染支持（上游原包需自备模型）等预发布功能；官方引擎在 v1.2.4.2 中进一步合并了 hotfix1 的多项修复。
 
-本版保留了原版通用和 Zen 5 两套引擎，另外从 0.7.0-experimental 源码重新编译了两套中文适配引擎。启动器负责设置和组件管理，中文引擎还改动了游戏运行时的部分渲染、音频和统计逻辑。完整安装包不含游戏本体、个人存档或个人缓存。
+本版保留了原版通用和 Zen 5 两套引擎，另外从 0.7.0 源码重新编译了两套中文适配引擎。启动器负责设置和组件管理，中文引擎还改动了游戏运行时的部分渲染、音频和统计逻辑。完整安装包不含游戏本体、个人存档或个人缓存。
 
 ## 二、从原版换过来，有哪些变化
 
@@ -43,22 +49,22 @@
 | --- | --- |
 | LMB 原生 | 默认保留原生路径。RTX 20、30、40 系列选择原生 DLSS 多倍帧生成时，可自动加载 MFG Unlocker v1.7.3。实际可用倍率取决于显卡、驱动和运行库。 |
 | CUDA XeSS 旧代理 | 可选择 2×、3×、4×，通过 DLSS 接口工作，与 XeSS 超分分开设置。切换到该模式会停用原生 MFG 解锁插件。「流畅优先」根据刷新率和基础帧预算降低倍率或暂停插帧。 |
-| 原生 DLSS 5 神经渲染 | 通过上游 0.7 的 NGX 接口接入两套 NVIDIA 运行库。支持自动选择精度，提供强度、结构、色调、肤色、风格、网络和自动遮罩设置。升级后默认关闭，旧版 ReShade 和 zeXPro 插件不再随包部署。 |
+| 原生 DLSS 5 神经渲染 | 通过上游 0.7 的 NGX 接口接入两套 NVIDIA 运行库。启动器把所选模型临时部署到 `bin\dlss\nvngx_dlssnr.dll`（NGX 实际搜索路径），退出后还原到 `KaJn\zeXPro`。支持自动选择精度，提供强度、结构、色调、肤色、风格、网络和自动遮罩设置。升级后默认关闭，旧版 ReShade 和 zeXPro 插件不再随包部署。 |
 
-针对 LMB 0.7.0 在菜单中暂停帧生成后可能无法恢复的问题，启动器会给本次游戏进程设置 LARP_MENU_FG_PAUSE=0。可以在 launch.log 搜索这个值。无需编辑 lmb.toml，此设置也不会打开原本已关闭的帧生成。
+由于中文引擎仍基于 0.7.0-experimental，启动器继续给本次游戏进程设置 LARP_MENU_FG_PAUSE=0（上游 hotfix1 官方引擎已不需要该设置，但保留不影响）。可以在 launch.log 搜索这个值。无需编辑 lmb.toml，此设置也不会打开原本已关闭的帧生成。
 
 针对「帧数高但不流畅」的反馈，中文引擎会分别记录 CUDA XeSS 的基础帧、生成帧、成功提交、跳过、迟到和提交间隔。退出后可在「性能与诊断」查看。**成功提交的帧数不能证明显示器实际显示了每一帧，也不能证明每帧画面都不同。**
 
 ## 五、哪些项目做了合并，哪些只借用了配置
 
-- **源码改编。** 在 LMB v0.7.0-experimental 源码上重新制作中文适配引擎，保留光追关闭、纹理稳定、音频防护、FSR 3.1、XeSS 统计和树木防闪烁等改动，并基于 Mousse 的 `Library.cs` 调整模组管理与备份逻辑。启动器界面和更新流程由 KaJn 维护。
+- **源码改编。** 在 LMB v0.7.0-experimental 源码上重新制作中文适配引擎，保留光追关闭、纹理稳定、音频防护、FSR 3.1、XeSS 统计和树木防闪烁等改动，并基于 Mousse 的 `Library.cs` 调整模组管理与备份逻辑。启动器界面和更新流程由 KaJn 维护。官方通用与 Zen 5 引擎已在 v1.2.4.2 合并到上游 v0.7.0-hotfix1；中文引擎待上游公开 hotfix1 源码后重编。
 - **随包组件。** 引入 VULauncher 的 `fg-switch`、MFG Unlocker、Menyoo DX12、WorldSmith 配置及两套 NVIDIA 神经渲染运行库，按需启用。
 - **键位移植。** 将 Frontier、UltimateVodka 和 VIctory Bogdy 中可对应的驾驶、鼠标、手柄和飞行动作转换为 LMB 配置。部分特殊操作仍由 LMB 处理。没有合并 Frontier 的完整引擎，也没有合并 Vodka v0.7.7 的渲染或性能改动。
 - **单机附加内容。** 终极版、罪恶城内容包、GTA+ 单机权益和完整菜单分别调用 WorldSmith 本地配置，默认关闭。相关资源需在本地已有，开关不会更改在线账号权益。
 
 ### 如何核对改动
 
-原版 `bin/larp.exe` 和 `bin/larp-znver5.exe` 与官方 0.7.0-experimental 发布的 SHA-256 相同，哈希同时记录在 `bin/BUILD.txt`。本整合包使用 0.7.0 源码附带的 `packaging/frontier-launcher` 启动脚本（`bin/launch.ps1` 等）配合 GTA6lmb 启动器，继续读取 `options.ini`、`settings.ini` 和 `env.ini`；上游新的桌面启动器、`lmb.toml` 和新存档导入界面没有并入本包。原版启动入口、键位和中文语言文件备份在 `KaJn/original`；根目录 `larp-launcher.exe` 仍是打开 GTA6lmb 启动器的转发入口。
+原版 `bin/larp.exe` 和 `bin/larp-znver5.exe` 与官方 0.7.0-hotfix1 发布的 SHA-256 相同，哈希同时记录在 `bin/BUILD.txt`。本整合包使用 0.7.0 源码附带的 `packaging/frontier-launcher` 启动脚本（`bin/launch.ps1` 等）配合 GTA6lmb 启动器，继续读取 `options.ini`、`settings.ini` 和 `env.ini`；上游新的桌面启动器、`lmb.toml` 和新存档导入界面没有并入本包。原版启动入口、键位和中文语言文件备份在 `KaJn/original`；根目录 `larp-launcher.exe` 仍是打开 GTA6lmb 启动器的转发入口。
 
 新增中文引擎为 `bin/larp-cn.exe` 和 `bin/larp-znver5-cn.exe`，版本和哈希记录在 `KaJn/language/engine.ini`。在「检查更新」关闭「使用外部中文包」可切回官方引擎；版本或校验值不匹配时也会自动回到官方引擎。依赖中文引擎的画面、光追、音频和统计改动需要与 0.7.0-experimental 一起重新适配，不能把 v1.2.3.4 的中文引擎直接用于本版。
 
@@ -70,7 +76,7 @@
 
 | 项目 | 作者与贡献 |
 | --- | --- |
-| [larp-more-better](https://github.com/larp-more-better/larp-more-better) v0.7.0-experimental | 感谢 LMB 团队及上游 Xbox Series 兼容层全体贡献者提供运行时、渲染、输入、音频和工具链。特别感谢上游列名的 moistman7 等社区修复贡献者。 |
+| [larp-more-better](https://github.com/larp-more-better/larp-more-better) v0.7.0-hotfix1 / v0.7.0-experimental | 感谢 LMB 团队及上游 Xbox Series 兼容层全体贡献者提供运行时、渲染、输入、音频和工具链。特别感谢上游列名的 moistman7 等社区修复贡献者。 |
 | Mousse 汉化版 v0.6.2 | 感谢 Mousse 及维护者提供模组库源码、离线图鉴、插画、中文键位和 WorldSmith 配置，以及启动器界面设计参考。 |
 | VIctory Bogdy 2.4（VB-6x-portable） | 感谢 VB 项目及键位方案贡献者。启动器按其 bindings.ini 转换了驾驶、飞行及鼠标侧键配置。 |
 | VIctory Universal Launcher v1.1 | 感谢 VULauncher 作者和维护者提供旧代理切换脚本、配套组件及 CUDA XeSS 多倍帧生成方案。 |

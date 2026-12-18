@@ -43,10 +43,15 @@ internal static class Neural {
         return file==R50?R50Hash:file==R2030?DedicatedHash:R40Hash;
     }
     static string Private(string n){return Core.P(Folder+n);}
-    static string NativeTarget(string build){return Core.P(@"bin\dlssnr\"+build+@"\nvngx_dlssnr.dll");}
+    // NGX core only loads nvngx_dlssnr.dll from its registered search paths. Streamline initialises
+    // NGX before the engine does, registering bin\streamline and bin\dlss; bin\dlss is therefore the
+    // one folder both NGX and the engine find the runtime in. bin\dlssnr\<build> is NOT searched by
+    // NGX (capability reports available=0 / FeatureNotFound), so it is only kept for migration.
+    internal static string NativeTarget(string build){return Core.P(@"bin\dlss\nvngx_dlssnr.dll");}
+    static string PreviousNativeTarget(string build){return Core.P(@"bin\dlssnr\"+build+@"\nvngx_dlssnr.dll");}
     internal static bool HasModel(string build,string card){
         string bin=SelectModelFile(build,card);
-        return File.Exists(Private(bin))||File.Exists(NativeTarget(build))||
+        return File.Exists(Private(bin))||File.Exists(NativeTarget(build))||File.Exists(PreviousNativeTarget(build))||
             File.Exists(Core.P(@"bin\dlssnr\nvngx_dlssnr.dll"))||File.Exists(Core.P(@"bin\dlss\nvngx_dlssnr.dll"));
     }
     static void Safe(string path){
@@ -75,13 +80,13 @@ internal static class Neural {
         if(mode!="on")return;
         if(build!="standard"&&build!="fp16")throw new IOException("不支持的神经渲染构建类型。");
         if(binName!=R50&&binName!=R40&&binName!=R2030)throw new IOException("无法匹配 NVIDIA DLSS 5 运行库。");
-        string src=Private(binName),dest=NativeTarget(build);
-        Safe(src);Safe(dest);
+        string src=Private(binName),dest=NativeTarget(build),previous=PreviousNativeTarget(build);
+        Safe(src);Safe(dest);Safe(previous);
+        if(File.Exists(dest)){
+            if(Core.Hash(dest)==ExpectedHash(binName))return;
+            throw new IOException("检测到已有第三方组件 "+dest+"。\n请先移出或还原该文件，再启用内置 DLSS 5 神经渲染。");
+        }
         if(File.Exists(src)){
-            if(File.Exists(dest)){
-                if(Core.Hash(dest)==ExpectedHash(binName))return;
-                throw new IOException("检测到已有第三方组件 "+dest+"。\n请先移出或还原该文件，再启用内置 DLSS 5 神经渲染。");
-            }
             Verify(binName,src);
             Directory.CreateDirectory(Path.GetDirectoryName(dest));
             Core.Write(Private(Marker),"native|"+build+"|"+binName);
@@ -89,8 +94,16 @@ internal static class Neural {
             catch{Restore();throw;}
             return;
         }
-        foreach(string installed in new[]{dest,Core.P(@"bin\dlssnr\nvngx_dlssnr.dll"),Core.P(@"bin\dlss\nvngx_dlssnr.dll")})
-            if(File.Exists(installed)){Verify(binName,installed);return;}
+        // Migrate a model placed by an older launcher into the folder NGX actually searches.
+        foreach(string installed in new[]{previous,Core.P(@"bin\dlssnr\nvngx_dlssnr.dll")}){
+            if(!File.Exists(installed))continue;
+            Verify(binName,installed);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest));
+            Core.Write(Private(Marker),"native|"+build+"|"+binName);
+            try{File.Move(installed,dest);}
+            catch{Restore();throw;}
+            return;
+        }
         throw new IOException("未找到 DLSS 5 神经渲染运行库 "+binName+"。请检查 KaJn\\zeXPro 目录或关闭神经渲染。");
     }
     internal static void Restore(){
@@ -101,7 +114,11 @@ internal static class Neural {
             var parts=raw.Split('|');
             if(parts.Length!=3||(parts[1]!="standard"&&parts[1]!="fp16")||(parts[2]!=R40&&parts[2]!=R50&&parts[2]!=R2030))
                 throw new IOException("神经渲染恢复记录无效，请检查 KaJn\\zeXPro。");
-            string from=NativeTarget(parts[1]),to=Private(parts[2]);
+            string from=NativeTarget(parts[1]);
+            string previous=PreviousNativeTarget(parts[1]),flatPrevious=Core.P(@"bin\dlssnr\nvngx_dlssnr.dll");
+            if(!File.Exists(from)&&File.Exists(previous))from=previous;
+            if(!File.Exists(from)&&File.Exists(flatPrevious))from=flatPrevious;
+            string to=Private(parts[2]);
             Safe(from);Safe(to);
             if(!File.Exists(to)&&File.Exists(from)){
                 Verify(parts[2],from);
@@ -109,6 +126,8 @@ internal static class Neural {
                 File.Move(from,to);
             }
             File.Delete(Private(Marker));
+            try{foreach(string oldDir in new[]{Core.P(@"bin\dlssnr\standard"),Core.P(@"bin\dlssnr\fp16"),Core.P(@"bin\dlssnr")})
+                if(Directory.Exists(oldDir)&&!Directory.EnumerateFileSystemEntries(oldDir).Any())Directory.Delete(oldDir);}catch{}
             return;
         }
         // Recover cleanly from an interrupted legacy v1.2.3.x zeXPro session if present.

@@ -1,8 +1,8 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.4.1 · Windows x64 · C# / WPF**
+**KaJn · v1.2.4.2 · Windows x64 · C# / WPF**
 
-这是一个面向 [larp-more-better v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) 的社区启动器。0.7.0-experimental 是上游预发布版；本版采用其引擎与运行库，并从同版本源码重新编译配套中文引擎，继续保留桌面中文界面、画质预设、键位、存档、缓存路径和模组管理。更改会自动保存。
+这是一个面向 [larp-more-better v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) 的社区启动器。官方通用与 Zen 5 引擎来自上游最新 hotfix1；中文适配引擎仍由同系列的 v0.7.0-experimental 源码重新编译（上游尚未公开 hotfix1 源码），继续保留桌面中文界面、画质预设、键位、存档、缓存路径和模组管理。更改会自动保存。
 
 [与原版 LMB 的区别、整合项目与作者鸣谢](docs/changes-and-credits.md)
 
@@ -10,17 +10,23 @@
 
 ## 下载与升级
 
-[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.1) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.1/GTA6lmb-1.2.4.1-setup.exe) · [1.2.4.0 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.1/GTA6lmb-1.2.4.1-patch.exe)
+[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.2) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.2/GTA6lmb-1.2.4.2-setup.exe) · [1.2.4.1 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.2/GTA6lmb-1.2.4.2-patch.exe)
 
-- 已有启动器 v1.2.4.0 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
-- 仍在使用 v1.2.3.4 时，请先运行 [v1.2.4.0 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.0/GTA6lmb-1.2.4.0-patch.exe)，再按上一条升级。更早版本请按发布说明逐步升级，或在空目录全新安装。
-- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.1。
+- 已有启动器 v1.2.4.1 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
+- 仍在使用 v1.2.4.0 时，请先运行 [v1.2.4.1 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.1/GTA6lmb-1.2.4.1-patch.exe)，再按上一条升级。更早版本请按发布说明逐步升级，或在空目录全新安装。
+- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.2。
+
+## v1.2.4.2 的改动
+
+- 官方 `bin/larp.exe` 与 `bin/larp-znver5.exe` 合并到 LMB **v0.7.0-hotfix1**（与上游 drop-in 包 SHA-256 一致），修复菜单帧生成暂停后无法恢复、16 GB 及以下显存膨胀与路面纹理异常、DLSS 光线重建闪烁、手柄第一人称默认、超宽/1440p 匹配显示器、沙地闪烁、设置热重载与错误报告导出等问题。
+- 中文引擎暂由 v0.7.0-experimental 源码编译，保留 `LARP_MENU_FG_PAUSE=0` 兼容设置；上游公开 hotfix1 源码后再重编。
+- 修复原生 DLSS 5 神经渲染不生效：模型运行库部署位置由 `bin\dlssnr\<构建>` 改为 `bin\dlss\nvngx_dlssnr.dll`。NGX 核心只搜索注册过的路径（Streamline 注册了 `bin\streamline` 和 `bin\dlss`），旧位置会始终返回 `DLSSNR.Available=0` / `FeatureNotFound`。退出时仍会自动还原到 `KaJn\zeXPro`。
 
 ## v1.2.4.1 的改动
 
 - 在「键鼠与手柄 → 键鼠预设」选择 **VB** 即可使用 VIctory Bogdy 2.4 布局。W 加速，S 刹车或倒车，空格手刹，F 上下车，鼠标侧键 4 触发特殊能力，侧键 5 进入掩体。
 - 升级会保留已有键位。手动切换会备份并重置旧的 F10 覆盖项。VB 还会启用驾驶镜头自动回正、自动按键图标和 0.135 灵敏度。新装默认使用 Frontier。
-- 沿用 v1.2.4.0 的 LMB 0.7.0-experimental 和中文引擎。部分 VB 特有动作没有对应的独立接口，详见[使用说明](docs/usage.md)。
+- 沿用 v1.2.4.0 的 LMB 0.7.0 中文适配引擎。部分 VB 特有动作没有对应的独立接口，详见[使用说明](docs/usage.md)。
 
 ## v1.2.4.0 的改动
 
