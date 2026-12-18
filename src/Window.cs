@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.3.4")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.3.4")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.0")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.0")]
 [assembly: AssemblyCompany("KaJn")]
 [assembly: AssemblyVersion("1.2.3.0")]
-[assembly: AssemblyFileVersion("1.2.3.4")]
+[assembly: AssemblyFileVersion("1.2.4.0")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -70,7 +70,7 @@ internal partial class MainWindow:Window {
         var d=new Microsoft.Win32.OpenFileDialog{Filter=filter,CheckFileExists=true};return d.ShowDialog(this)==true?d.FileName:null;
     }
     static string Display(string v){
-        string raw="default 默认|auto 自动|off 关闭|on 开启|high 高|ultra 超高|ultra+ 极高|medium 中|low 低|quality 质量|balanced 均衡|performance 性能|native 原生|unlimited 不限|monitor 跟随显示器|display 跟随显示器|quick 快捷侧栏|classic 完整菜单|game 游戏原生|none 无|primary 主显示器|screen edges 屏幕边缘|centered 居中|full 完整|1 level down 降低一级|2 levels down 降低两级|boost 增强|ultra quality 超高质量|ultra performance 超级性能|menu 跟随游戏菜单|cap 限制帧率|smooth 平滑|static 固定|intro 开场动画|once 仅首次|all 全部|dlss-rr DLSS 光线重建|xess XeSS|crisp 清晰|raw 原始|rr 光线重建|stripped 精简|pairs 成对|title 游戏默认|fast 高性能核心|free 自由调度|max 最高|keys 键盘鼠标|playstation PlayStation|xbox Xbox|red 红色|amber 琥珀色|magenta 品红|white 白色|weak 弱|strong 强|split 分区|map 地图|skodar Skodar|renodx RenoDX|renodrt RenoDRT|dittosr DittoSR|ditto Ditto|reinhard Reinhard";
+        string raw="default 默认|auto 自动|off 关闭|on 开启|high 高|ultra 超高|ultra+ 极高|medium 中|low 低|quality 质量|balanced 均衡|performance 性能|native 原生|unlimited 不限|monitor 跟随显示器|display 跟随显示器|quick 快捷侧栏|classic 完整菜单|game 游戏原生|none 无|primary 主显示器|screen edges 屏幕边缘|centered 居中|full 完整|1 level down 降低一级|2 levels down 降低两级|boost 增强|ultra quality 超高质量|ultra performance 超级性能|menu 跟随游戏菜单|cap 限制帧率|smooth 平滑|static 固定|intro 开场动画|once 仅首次|all 全部|dlss-rr DLSS 光线重建|xess XeSS|crisp 清晰|raw 原始|rr 光线重建|bypass 绕过|stripped 精简|pairs 成对|title 游戏默认|fast 高性能核心|no-lpe 禁用低功耗核心|free 自由调度|max 最高|keys 键盘鼠标|playstation PlayStation|xbox Xbox|red 红色|amber 琥珀色|magenta 品红|white 白色|weak 弱|strong 强|split 分区|map 地图|skodar Skodar|renodx RenoDX|renodrt RenoDRT|dittosr DittoSR|ditto Ditto|reinhard Reinhard";
         foreach(var x in raw.Split('|'))if(x.StartsWith(v+" ",StringComparison.Ordinal))return x.Substring(v.Length+1);
         return v.Length==2&&v.EndsWith("x")?v[0]+"×":v.Contains("x")&&Char.IsDigit(v[0])?v.Replace("x"," × "):v.ToUpperInvariant();
     }
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.2.3.4   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.0   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -208,7 +208,9 @@ internal partial class MainWindow:Window {
         c=new Config();
         bool ok=Config.ValidGame(c.GameFolder);
         identity.Text=ok?"●   游戏目录已就绪":"○   请选择游戏目录";identity.Foreground=C(ok?teal:"#FFC581");
-        version.Text="LMB    v"+Core.VersionName(Core.Root);
+        string lmbVersion=Core.VersionName(Core.Root);
+        version.Text="LMB    v"+(lmbVersion.EndsWith("-experimental",StringComparison.OrdinalIgnoreCase)?lmbVersion.Substring(0,lmbVersion.Length-13)+"-exp":lmbVersion);
+        version.ToolTip="LMB v"+lmbVersion;
         Render(tab,true);Status(msg);
     }
     public void Render(int index,bool keep=false){

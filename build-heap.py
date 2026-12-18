@@ -1,4 +1,4 @@
-"""Build the optional Windows NVIDIA helper from a local LMB v0.6.3 checkout."""
+"""Build the optional Windows NVIDIA helper from a local LMB v0.7.0-experimental checkout."""
 import argparse
 import hashlib
 import os
@@ -23,7 +23,7 @@ def assemble(tree: Path, destination: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Root of a trusted LMB v0.6.3 source checkout")
+    parser.add_argument("source", type=Path, help="Root of a trusted LMB v0.7.0-experimental source checkout")
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
     if not (source / "Cargo.lock").is_file() or not (source / "apps/larp/src/nvprofile.rs").is_file():

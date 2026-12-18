@@ -264,7 +264,7 @@ internal partial class MainWindow {
         try{
             var r=await Task.Run(()=>Update.Check());
             if(!IsLoaded)return;
-            available=Version.Parse(r.VersionText)>Version.Parse(Core.VersionName(Core.Root))?r:null;
+            available=Core.CompareVersion(r.VersionText,Core.VersionName(Core.Root))>0?r:null;
             updateText=available==null?"已是最新稳定版":"发现新版本 "+r.tag_name;
             if(available!=null&&!busy)Install(r);else if(manual)Status(updateText);
         }catch(Exception ex){

@@ -91,7 +91,7 @@ internal partial class MainWindow {
         var choose=ListBoxFor(new[]{"自动","优先 3.1","驱动默认"},Array.IndexOf(versions,c.FsrVersion),i=>SetVisual("amd_fsr_version",versions[i]));
         choose.IsEnabled=supportsVersion;
         content.Children.Add(Item("FSR 版本偏好",supportsVersion?
-            "自动在兼容模式优先尝试 3.1，其他情况由运行库选择。超分和帧生成分别协商版本，初始化失败时回退。":"请启用匹配的 v1.2.3 中文引擎。当前版本由 FidelityFX 运行库选择。",choose));
+            "自动在兼容模式优先尝试 3.1，其他情况由运行库选择。超分和帧生成分别协商版本，初始化失败时回退。":"请启用匹配的 v1.2.4 中文引擎。当前版本由 FidelityFX 运行库选择。",choose));
     }
     void AudioOptions(){
         string[] modes={"auto","balanced","strong","off"};
@@ -99,7 +99,7 @@ internal partial class MainWindow {
         bool native=c.Feature("kajn_audio_guard");
         string state=value=="off"?"关闭":!native?"仅缓冲":value=="strong"?"加强":"均衡";
         content.Children.Add(Item("爆音防护    ·    "+state,
-            "自动在 AMD 显卡上使用均衡档。"+(native?"限制过高峰值，过滤无效采样，断音后短暂渐入。加强档会降低音量并增大缓冲，可能增加延迟。":"当前仅调整音频缓冲。空间音频保护需要 v1.2.3 配套中文引擎。"),
+            "自动在 AMD 显卡上使用均衡档。"+(native?"限制过高峰值，过滤无效采样，断音后短暂渐入。加强档会降低音量并增大缓冲，可能增加延迟。":"当前仅调整音频缓冲。空间音频保护需要 v1.2.4 配套中文引擎。"),
             ListBoxFor(new[]{"自动","均衡","加强","关闭"},Array.IndexOf(modes,c.AudioMode),i=>SetVisual("audio_guard",modes[i]))));
     }
     void RayOptions(){

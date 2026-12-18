@@ -58,7 +58,7 @@ internal class Field {
 internal static class Core {
     public static string Root=AppDomain.CurrentDomain.BaseDirectory;
     public static string P(string sub){return Path.Combine(Root,sub);}
-    public const string Name="GTA6lmb启动器v1.2.3.4";
+    public const string Name="GTA6lmb启动器v1.2.4.0";
     public const string Site="https://github.com/larp-more-better/larp-more-better";
     public const string Proxy="4F0C77856F902FCB704EEE4FCD58327244E3A00B4736A515614806D82C631F86";
     public static string Hash(string file){
@@ -74,10 +74,29 @@ internal static class Core {
         }finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
     public static string Text(string path){return File.Exists(path)?File.ReadAllText(path).Trim():"";}
+    public static string BuildFile(string dir){
+        string sub=Path.Combine(dir,"bin","BUILD.txt");
+        return File.Exists(sub)?sub:Path.Combine(dir,"BUILD.txt");
+    }
+    public static string SumsFile(string dir){
+        string sub=Path.Combine(dir,"bin","SHA256SUMS.txt");
+        return File.Exists(sub)?sub:Path.Combine(dir,"SHA256SUMS.txt");
+    }
     public static string VersionName(string dir){
-        var m=Regex.Match(Text(Path.Combine(dir,"BUILD.txt")),@"(?im)^version\s*=\s*v?(\d+\.\d+\.\d+)\s*$");
-        if(!m.Success)throw new IOException("未识别 BUILD.txt 版本号。");
-        return m.Groups[1].Value;
+        var m=Regex.Match(Text(BuildFile(dir)),@"(?im)^version\s*=\s*v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\s*$");
+        if(m.Success)return m.Groups[1].Value;
+        var jm=Regex.Match(Text(Path.Combine(dir,"bin","version.json")),@"""version""\s*:\s*""v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)""");
+        if(jm.Success)return jm.Groups[1].Value;
+        throw new IOException("未识别 BUILD.txt 版本号。");
+    }
+    public static int CompareVersion(string a,string b){
+        string[] pa=(a??"").TrimStart('v','V').Split(new[]{'-'},2);
+        string[] pb=(b??"").TrimStart('v','V').Split(new[]{'-'},2);
+        int c=Version.Parse(pa[0]).CompareTo(Version.Parse(pb[0]));
+        if(c!=0)return c;
+        bool ha=pa.Length>1&&pa[1].Length>0,hb=pb.Length>1&&pb[1].Length>0;
+        if(ha==hb)return ha?String.CompareOrdinal(pa[1],pb[1]):0;
+        return ha?-1:1;
     }
     public static string Backup(string kind){
         string d=P(@"KaJn\backups\"+kind+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
@@ -319,7 +338,7 @@ if ($env:KAJN_AMD -ne '1' -and $env:KAJN_NR -in @('auto','manual','diagnose')) {
     }
     Write-Host ('KaJn NR: mode=' + $env:KAJN_NR + ' / FG=' + $env:LARP_FRAME_GENERATION + ' / MFG=' + $env:LARP_MFG_UNLOCKER)
 }
-Write-Host ('KaJn v1.2.3.4: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
+Write-Host ('KaJn v1.2.4.0: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
 if ($env:KAJN_XESS_TRACK -eq '1') {
     if ($env:KAJN_XESS_BALANCE -eq '1') {
         $env:LARP_FRAME_CAP = 'auto'
@@ -362,6 +381,14 @@ $env:LARP_DATA_DIR = $env:KAJN_DATA
 if ($env:KAJN_CACHE) { $env:LARP_CACHE_DIR = $env:KAJN_CACHE }
 if ($env:KAJN_PSO) { $env:LARP_PIPELINE_CACHE_DIR = $env:KAJN_PSO }
 if ($env:KAJN_LOCALIZED -ne '1') { $env:LARP_OVERLAY_LEGACY = '1' }
+if ($env:KAJN_RT_GI_ULTRA -eq '1' -and -not $env:LARP_RT_GI_ULTRA) { $env:LARP_RT_GI_ULTRA = '1' }
+if ($env:KAJN_HEATWAVE -eq 'off' -and -not ($environmentOverrides.Contains('LARP_SKIP_PIPELINES') -and -not $env:LARP_SKIP_PIPELINES)) {
+    $hw = @('0ae87df57872cddb','a9f81cb27f8acf70','731a39171b568298')
+    $cur = @(([string]$env:LARP_SKIP_PIPELINES) -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    foreach ($h in $hw) { if ($cur -notcontains $h) { $cur += $h } }
+    $env:LARP_SKIP_PIPELINES = ($cur -join ',')
+}
+if ($env:KAJN_CORES -in @('no-lpe','free','title') -and -not $environmentOverrides.Contains('LARP_CORES') -and -not $env:LARP_CORES) { $env:LARP_CORES = $env:KAJN_CORES }
 if ($env:KAJN_PROXY -eq '1') {
     $env:LARP_MFG_UNLOCKER_DLL = $null
     $env:LARP_MFG_UNLOCKER = '0'
@@ -643,6 +670,9 @@ internal partial class Config {
         vars["KAJN_LOCALIZED"]=UseChinese?"1":"0";
         vars["KAJN_TREES"]=Trees?"1":"0";
         vars["KAJN_MOIRE"]=vars["KAJN_LOCALIZED"]=="1"?Moire:"off";
+        vars["KAJN_RT_GI_ULTRA"]=Opt.Read("rt_gi_ultra","off")=="on"?"1":"0";
+        vars["KAJN_HEATWAVE"]=Opt.Read("launcher_heatwave","on");
+        vars["KAJN_CORES"]=Opt.Read("cpu_cores","fast");
         vars["KAJN_HEAP_UI"]="1";
         if(Cache!="")vars["LARP_CACHE_DIR"]=Cache;
         vars["LARP_LANGUAGE"]="zh-CN";

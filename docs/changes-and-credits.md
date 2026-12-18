@@ -1,23 +1,23 @@
-# GTA6lmb 启动器 v1.2.3.4 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.0 改动说明与项目鸣谢
 
-**整合与维护 · KaJn　|　Windows x64　|　兼容层基于 LMB v0.6.3**
+**整合与维护 · KaJn　|　Windows x64　|　兼容层基于 LMB v0.7.0-experimental**
 
-[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.3.4)
+[原版 LMB v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.0)
 
-这份说明对比的是原版 LMB v0.6.3 通用包和 KaJn 的 v1.2.3.4 完整安装包。**v0.6.3 是兼容层版本，v1.2.3.4 是启动器整合版版本。** 下文列出从第一版到现在的累计改动。最近一次从 v1.2.3.3 升级，主要调整树木与贴图防闪烁的选项联动：开启时把「光追远景灯光」「体积全分辨率」「光追局部阴影」恢复默认并关闭「树木曲面细分」，关闭后恢复原值。
+这份说明对比的是原版 LMB v0.7.0-experimental 发布包和 KaJn 的 v1.2.4.0 完整安装包。**v0.7.0-experimental 是上游预发布的兼容层版本，v1.2.4.0 是启动器整合版版本。** 下文列出从第一版到现在的累计改动。最近一次从 v1.2.3.4 升级，把兼容层引擎与运行库换到 0.7.0-experimental，并按同版本源码重新适配中文引擎，继续由 GTA6lmb 管理传统配置与传统启动脚本。
 
 ## 一、保留了哪些原版功能
 
-游戏能够在 Windows 上运行，依靠的是 LMB 及上游社区完成的 Xbox Series 兼容层、D3D12 渲染、着色器转换、音频、输入和存储支持。原版已有简体中文资源、画质预设、HDR、DLSS、FSR、原生帧生成、F9 性能监控和 F10 菜单。部分 RTX 显卡的天空黑条修复和帧生成防闪烁措施也已包含在 v0.6.3 中。
+游戏能够在 Windows 上运行，依靠的是 LMB 及上游社区完成的 Xbox Series 兼容层、D3D12 渲染、着色器转换、音频、输入和存储支持。原版已有简体中文资源、画质预设、HDR、DLSS、FSR、原生帧生成、F9 性能监控和 F10 菜单。0.7.0-experimental 还包含原生画质设置面板、新的 F10 快捷面板、DLSS 光线重建闪烁修复、DLSS 5 神经渲染支持（需自备模型）等预发布功能。
 
-本版保留了原版通用和 Zen 5 两套引擎，另外编译了两套中文适配引擎。启动器负责设置和组件管理，中文引擎还改动了游戏运行时的部分渲染、音频和统计逻辑。 完整安装包不含游戏本体、个人存档或个人缓存。
+本版保留了原版通用和 Zen 5 两套引擎，另外从 0.7.0-experimental 源码重新编译了两套中文适配引擎。启动器负责设置和组件管理，中文引擎还改动了游戏运行时的部分渲染、音频和统计逻辑。完整安装包不含游戏本体、个人存档或个人缓存。
 
 ## 二、从原版换过来，有哪些变化
 
 | 功能 | 本版的改动 |
 | --- | --- |
 | 中文启动器 | 用中文桌面界面集中管理显示、HDR、超分、光影、纹理、键位等选项。可以按名称、说明和配置键搜索。修改后自动保存，内置使用说明。 |
-| 游戏内中文 | 补充 F10 快捷面板、Shift + F10 完整菜单、动态提示和快捷键说明。外置词典可独立维护。部分驱动消息、日志及第三方界面仍可能显示英文。 |
+| 游戏内中文 | 补充 F10 快捷面板、Shift + F10 完整菜单、动态提示和快捷键说明。外置词典可独立维护。0.7 新增界面的部分文本仍可能为英文，部分驱动消息、日志及第三方界面也会保留英文。 |
 | 画质推荐 | 提供六套预设。显存 16 GB 及以上推荐 PS5 Pro，12～15 GB 推荐 XSX，11 GB 及以下推荐 XSS。一般由玩家确认应用。系统内存低于 16 GB 时，首次检测会提示、备份并自动应用超低画质。 |
 | 存档和缓存 | 存档、着色器缓存、管线缓存和日志可分别指定目录，直接读写已有文件。另有文件夹或 ZIP 存档导入，整组替换前先备份。更换显卡、驱动或引擎后，旧缓存可能需要重建。 |
 | 键鼠驾驶 | 提供 Frontier 和 Vodka 两套预设，默认选 Frontier。普通驾驶用 W 加速、S 刹车或倒车、A/D 转向、左键射击。同步写入基础键位和 F10 覆盖项，避免旧配置盖掉修改。独立键盘驾驶依赖 LMB 识别游戏版本 1.0.2.1。 |
@@ -31,6 +31,8 @@
 
 **光追与 AMD 兼容模式。** 配套中文引擎增加关闭硬件光追的选项，AMD 也可使用。关掉后部分反射和间接光照会变化。AMD 兼容模式限制分辨率和基础帧率，暂停模组及部分异步队列。具备硬件光追能力的显卡可重新开启光追，使用额外的几何检查和分批处理，并同时选择 FSR 2× 帧生成。兼容模式会优先尝试 FSR 3.1，运行库不可用时回退。
 
+**0.7.0 选项适配。** 启动器新增 0.7 的「光追全局光照超高」「光线重建混合」「热浪扭曲效果」以及处理器调度的「禁用低功耗核心」。0.7 引擎的原生 DLSS 5 神经渲染配置面板未在本启动器界面中提供；原有 zeXPro 方案和 CUDA XeSS 旧代理等可选组件仍随包保留，但在 0.7.0-experimental 下的兼容性需要自行验证。
+
 **爆音防护。** 增加音频解码预读和输出缓冲，对支持的空间音频格式过滤异常值、限制峰值，并在声音恢复时短暂渐入。加强档可能增加延迟，无法补回已经丢失的声音。
 
 **NVIDIA 着色器堆。** 按实际运行的引擎检查驱动配置。显存不超过 8 GB 时建议 1024 MiB，更高时建议 2048 MiB。经用户授权才调整对应程序的配置。着色器堆与磁盘上的着色器缓存目录可以分别设置。
@@ -41,7 +43,7 @@
 | --- | --- |
 | LMB 原生 | 默认保留原生路径。RTX 20、30、40 系列选择原生 DLSS 多倍帧生成时，可自动加载 MFG Unlocker v1.7.3。实际可用倍率取决于显卡、驱动和运行库。 |
 | CUDA XeSS 旧代理 | 可选择 2×、3×、4×，通过 DLSS 接口工作，与 XeSS 超分分开设置。切换到该模式会停用原生 MFG 解锁插件。「流畅优先」根据刷新率和基础帧预算降低倍率或暂停插帧。 |
-| zeXPro 神经渲染 | 「DLSS 5 神经渲染」是第三方插件选项，默认关闭，搭配 RTX 显卡及 LMB 原生模式使用。按需部署 ReShade 和对应运行库，可进游戏后按 Home 手动开启。退出后收回托管组件。 |
+| zeXPro 神经渲染 | 「DLSS 5 神经渲染」是第三方插件选项，默认关闭，搭配 RTX 显卡及 LMB 原生模式使用。按需部署 ReShade 和对应运行库，可进游戏后按 Home 手动开启。退出后收回托管组件。这是 v1.2.3.4 保留的可选整合；0.7 官方引擎也提供内置 DLSS 5 支持，但需要模型文件，本启动器未将其接入界面。 |
 
 针对白屏等待，本版调整了插件加载时机，默认跳过 ReShade 启动时的联网检查。模型初始化和管线预热仍需时间。
 
@@ -49,18 +51,18 @@
 
 ## 五、哪些项目做了合并，哪些只借用了配置
 
-- **源码改编。** 在 LMB v0.6.3（`e605cbd`）源码上制作中文适配引擎，并基于 Mousse 的 `Library.cs` 调整模组管理与备份逻辑。启动器界面和更新流程由 KaJn 维护。
+- **源码改编。** 在 LMB v0.7.0-experimental 源码上重新制作中文适配引擎，保留光追关闭、纹理稳定、音频防护、FSR 3.1、XeSS 统计和树木防闪烁等改动，并基于 Mousse 的 `Library.cs` 调整模组管理与备份逻辑。启动器界面和更新流程由 KaJn 维护。
 - **随包组件。** 引入 VULauncher 的 `fg-switch`、MFG Unlocker、Menyoo DX12、WorldSmith 配置及 zeXPro 的 DX12 方案 A。各组件按需启用，未将这些项目全部编入 LMB 引擎。
 - **键位移植。** 将 Frontier 和 UltimateVodka 中可对应的驾驶、鼠标、手柄和飞行动作转换为 LMB 配置。部分特殊操作仍由 LMB 处理。没有合并 Frontier 的完整引擎，也没有合并 Vodka v0.7.7 的渲染或性能改动。
 - **单机附加内容。** 终极版、罪恶城内容包、GTA+ 单机权益和完整菜单分别调用 WorldSmith 本地配置，默认关闭。相关资源需在本地已有，开关不会更改在线账号权益。
 
 ### 如何核对改动
 
-原版 `bin/larp.exe`、`bin/larp-znver5.exe`、`bin/launch.ps1` 和 `bin/launcher.ps1` 与原版通用包的 SHA-256 逐一相同。原版启动入口、键位和中文语言文件备份在 `KaJn/original`。根目录原有启动入口改为打开新版启动器，`options.ini` 将启动器语言设为简体中文，默认分辨率设为 1920 × 1080。
+原版 `bin/larp.exe` 和 `bin/larp-znver5.exe` 与官方 0.7.0-experimental 发布的 SHA-256 相同，哈希同时记录在 `bin/BUILD.txt`。本整合包使用 0.7.0 源码附带的 `packaging/frontier-launcher` 启动脚本（`bin/launch.ps1` 等）配合 GTA6lmb 启动器，继续读取 `options.ini`、`settings.ini` 和 `env.ini`；上游新的桌面启动器、`lmb.toml` 和新存档导入界面没有并入本包。原版启动入口、键位和中文语言文件备份在 `KaJn/original`；根目录 `larp-launcher.exe` 仍是打开 GTA6lmb 启动器的转发入口。
 
-新增引擎为 `bin/larp-cn.exe` 和 `bin/larp-znver5-cn.exe`。在「检查更新」关闭「使用外部中文包」可切回原版引擎。更新 LMB 后会保留词典，版本或校验值不匹配时回到上游引擎。依赖中文引擎的画面、光追、音频和统计改动需重新适配才能完整生效。
+新增中文引擎为 `bin/larp-cn.exe` 和 `bin/larp-znver5-cn.exe`，版本和哈希记录在 `KaJn/language/engine.ini`。在「检查更新」关闭「使用外部中文包」可切回官方引擎；版本或校验值不匹配时也会自动回到官方引擎。依赖中文引擎的画面、光追、音频和统计改动需要与 0.7.0-experimental 一起重新适配，不能把 v1.2.3.4 的中文引擎直接用于本版。
 
-完整安装包的 `KaJn/source` 存放启动器源码，`KaJn/language` 存放原版引擎源码包、`changes.zip`、外置词典和 `rebuild.py`。公开的启动器源码仓库与完整安装包所含文件有所不同。
+完整安装包的 `KaJn/source` 存放启动器源码，`KaJn/language` 存放 `v0.7.0-experimental-source.zip`、`changes.zip`、外置词典和 `rebuild.py`。旧的 `bin/dlss` 重复 DLL、`bin/D3D12/d3d12SDKLayers.dll` 以及 v0.6.3 根目录校验表已移除；本版校验表位于 `bin/SHA256SUMS.txt` 和 `KaJn/SHA256SUMS.txt`。公开的启动器源码仓库与完整安装包所含文件有所不同。
 
 ## 六、项目与作者鸣谢
 
@@ -68,7 +70,7 @@
 
 | 项目 | 作者与贡献 |
 | --- | --- |
-| [larp-more-better](https://github.com/larp-more-better/larp-more-better) v0.6.3 | 感谢 LMB 团队及上游 Xbox Series 兼容层全体贡献者提供运行时、渲染、输入、音频和工具链。特别感谢上游列名的 moistman7 等社区修复贡献者。 |
+| [larp-more-better](https://github.com/larp-more-better/larp-more-better) v0.7.0-experimental | 感谢 LMB 团队及上游 Xbox Series 兼容层全体贡献者提供运行时、渲染、输入、音频和工具链。特别感谢上游列名的 moistman7 等社区修复贡献者。 |
 | Mousse 汉化版 v0.6.2 | 感谢 Mousse 及维护者提供模组库源码、离线图鉴、插画、中文键位和 WorldSmith 配置，以及启动器界面设计参考。 |
 | VIctory Universal Launcher v1.1 | 感谢 VULauncher 作者和维护者提供旧代理切换脚本、配套组件及 CUDA XeSS 多倍帧生成方案。 |
 | [dlssg_for_sm86](https://github.com/sdli1995/dlssg_for_sm86) 与 [dlssg_for_sm75](https://github.com/Coldwood1026/dlssg_for_sm75) | 感谢 sdli1995、Coldwood1026 及贡献者提供帧生成代理和 RTX 20 系列适配。 |

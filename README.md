@@ -1,25 +1,26 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.3.4 · Windows x64 · C# / WPF**
+**KaJn · v1.2.4.0 · Windows x64 · C# / WPF**
 
-这是一个面向 [larp-more-better v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3) 的社区启动器。可以在桌面管理画质预设、键位、存档、着色器及管线缓存路径，调整模组加载状态，检查兼容层更新。更改会自动保存。
+这是一个面向 [larp-more-better v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) 的社区启动器。0.7.0-experimental 是上游预发布版；本版采用其引擎与运行库，并从同版本源码重新编译配套中文引擎，继续保留桌面中文界面、画质预设、键位、存档、缓存路径和模组管理。更改会自动保存。
 
-[与原版 LMB v0.6.3 的区别、整合项目与作者鸣谢](docs/changes-and-credits.md)
+[与原版 LMB 的区别、整合项目与作者鸣谢](docs/changes-and-credits.md)
 
 ![显示与画面页的离线预览](docs/preview.png)
 
 ## 下载与升级
 
-[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.3.4) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.4/GTA6lmb-1.2.3.4-setup.exe) · [1.2.3.3 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.4/GTA6lmb-1.2.3.4-patch.exe)
+[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.0) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.0/GTA6lmb-1.2.4.0-setup.exe) · [1.2.3.4 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.0/GTA6lmb-1.2.4.0-patch.exe)
 
-- 已有启动器 v1.2.3.3 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。
-- 仍在使用 v1.2.3.2 时，请先运行 [1.2.3.2 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.3/GTA6lmb-1.2.3.3-patch.exe)，再通过启动器更新到 1.2.3.4。
-- v1.2.3 原版或退出修复版请先运行 [1.2.3 过渡补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.2/GTA6lmb-1.2.3.2-patch.exe)，再按上一条升级。
-- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式。
+- 已有启动器 v1.2.3.4 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
+- 仍在使用 v1.2.3.3 时，请先运行 [v1.2.3.4 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.4/GTA6lmb-1.2.3.4-patch.exe)，再按上一条升级。更早版本建议使用完整安装包，或按各版本发布说明逐步升级。
+- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.0。
 
-本次更新调整「显示与画面 → 树木与贴图防闪烁」。开启时，启动器会把「光追远景灯光」「体积全分辨率」「光追局部阴影」恢复默认、关闭「树木曲面细分」，并锁定这些选项；关闭开关会恢复开启前的取值。原有的管线等待、保守同步和中文引擎运行时修正继续保留。升级会备份被替换的启动器文件，保留 zeXPro v1.0.8、ReShade、运行库和已有配置。启动器使用签名清单和文件哈希检查升级包，源码自行编译的程序哈希不同，请自行重新构建。
+本次更新把兼容层从 LMB v0.6.3 升级到 v0.7.0-experimental：替换官方引擎、D3D12、FSR、Streamline 和 DLSS 运行库，并从 0.7.0 源码重新编译两套中文引擎。兼容层继续使用 0.7.0 源码附带的 Frontier 启动脚本和本启动器管理的传统配置文件（`options.ini`、`settings.ini`、`env.ini`），不启用上游新的桌面启动器和 `lmb.toml`。界面新增「光追全局光照超高」「光线重建混合」「热浪扭曲效果」以及处理器调度的「禁用低功耗核心」等 0.7 选项；原有关闭光追、纹理稳定、音频防护、FSR 3.1、XeSS 统计和树木防闪烁仍由中文引擎提供。
 
-启用 zeXPro 后默认跳过 ReShade 临时副本的联网版本查询，减少启动白屏。CUDA XeSS 提供可选的流畅优先与帧生成诊断。正常退出后可查看基础帧、生成帧和成功提交帧。提交计数无法证明每帧均在屏幕上显示。
+0.7.0-experimental 是预发布版，部分新增界面文本可能仍为英文；上游新的桌面启动器、其内置更新/存档导入和原生 DLSS 5 神经渲染设置面板未整合到本启动器，旧 zeXPro 方案继续作为可选组件保留。启动器的「兼容层更新」仍只跟踪上游稳定版，不会用 v0.6.3 覆盖此实验版。需要回退时请保留 v1.2.3.4 完整包。
+
+启动器使用签名清单和文件哈希检查升级包，升级前自动备份。源码自行编译的程序哈希不同，请自行重新构建。
 
 ## 快速构建
 
@@ -40,11 +41,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Previ
 
 ## 放入已有运行环境
 
-1. 退出游戏与启动器，备份原入口及配置。把编译出的主程序复制到包含 `BUILD.txt` 和 `bin/launch.ps1` 的 LMB 目录，直接运行主程序即可。若需保留旧入口名称，再复制转发程序。
+1. 退出游戏与启动器，备份原入口及配置。完整安装包已包含适配后的兼容层核心、启动脚本、中文引擎和中文词典。需要手动组合时，请使用本发布包提供的运行目录；官方 v0.7.0-experimental 原始发行包使用新的桌面启动器和 `lmb.toml`，不能只替换本启动器后直接获得本版的中文引擎和传统配置支持。
 2. 将 `src/link.ps1` 放到运行目录的 `KaJn/source/link.ps1`，用于关联已有存档或缓存目录。保留现有的使用说明，或复制生成的 `readme.md`。首页会自动识别可选的 `KaJn/coast.png`。
 3. 在首页选取本地游戏目录，根据设备调整画质和键鼠设置。详见[使用说明](docs/usage.md)。
 
-本仓库提供可视化启动器源码和适配已有安装的升级补丁。游戏、兼容层引擎、按键预设文件、第三方图标及插画、模组、驱动组件和整合安装器均需另备。使用本仓库构建的程序与原整合包在资源和预览处理上有差异。
+本仓库提供可视化启动器源码和启动器升级补丁。游戏、兼容层引擎、按键预设文件、第三方图标及插画、模组、驱动组件和整合安装器均需另备。使用本仓库构建的程序与原整合包在资源和预览处理上有差异。
 
 | 功能 | 运行条件 |
 | --- | --- |
@@ -62,7 +63,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Previ
 
 有完整 KaJn 开发环境时，可用 `.\tests\test.ps1 -Runtime <开发环境目录> -Package <上游通用版ZIP路径>` 进行额外集成测试。该脚本需要 `KaJn/original`、`KaJn/verification/release.json` 和完整扩展组件。它复制到临时目录并在启动游戏前截断脚本。测试会执行本地组件，请只使用可信副本。临时目录可能包含本机路径，请勿公开上传。
 
-可选的 `python build-heap.py <LMB源码目录>` 需要 Python 3.10+、Rust、MSVC 和受信任的 v0.6.3 上游源码。它在临时副本中组合 `src/Heap.rs` 与上游 NVIDIA 配置模块。自行编译时先审查代码和生成物，再将 `src/Graphics.cs` 中的 `pinned` 更新为所审查文件的 SHA-256 并重编启动器。主程序不需要此工具即可编译。
+可选的 `python build-heap.py <LMB源码目录>` 需要 Python 3.10+、Rust、MSVC 和受信任的 v0.7.0-experimental 上游源码。它在临时副本中组合 `src/Heap.rs` 与上游 NVIDIA 配置模块。自行编译时先审查代码和生成物，再将 `src/Graphics.cs` 中的 `pinned` 更新为所审查文件的 SHA-256 并重编启动器。主程序不需要此工具即可编译。
 
 ## 许可
 

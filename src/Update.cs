@@ -101,8 +101,8 @@ internal class Release {
     public string VersionText {get{return tag_name.TrimStart('v');}}
     public static Release Parse(string json){
         var r=new JavaScriptSerializer().Deserialize<Release>(json);
-        if(r==null||r.draft||r.prerelease||!Regex.IsMatch(r.tag_name??"",@"^v\d+\.\d+\.\d+$"))throw new IOException("未识别稳定版本。");
-        Version.Parse(r.VersionText); return r;
+        if(r==null||r.draft||r.prerelease||!Regex.IsMatch(r.tag_name??"",@"^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$"))throw new IOException("未识别稳定版本。");
+        Core.CompareVersion(r.VersionText,"0.0.0"); return r;
     }
 }
 internal static class Update {
@@ -202,26 +202,32 @@ internal static class Update {
         try{
             var dir=Path.Combine(stage,"unpacked");
             Packages.Unpack(Merge(file,stage),dir,3221225472L);
-            if(!File.Exists(Path.Combine(dir,"BUILD.txt"))){
+            if(!File.Exists(Path.Combine(dir,"BUILD.txt"))&&!File.Exists(Path.Combine(dir,"bin","BUILD.txt"))){
                 var folders=Directory.GetDirectories(dir);
                 if(folders.Length!=1)throw new IOException("请选择 LMB 通用版安装包。");
                 dir=folders[0];
             }
             string ver=Core.VersionName(dir);
-            if((required!=null&&required!=ver)||(!testSame&&Version.Parse(ver)<=Version.Parse(Core.VersionName(Core.Root))))throw new IOException("请使用比当前版本更新的 LMB 通用版。");
-            var sums=Sums(Path.Combine(dir,"SHA256SUMS.txt"));
-            var rels=new List<string>{"BUILD.txt"};
+            if((required!=null&&required!=ver)||(!testSame&&Core.CompareVersion(ver,Core.VersionName(Core.Root))<=0))throw new IOException("请使用比当前版本更新的 LMB 通用版。");
+            var sums=Sums(Core.SumsFile(dir));
+            var rels=new List<string>();
+            if(File.Exists(Path.Combine(dir,"BUILD.txt")))rels.Add("BUILD.txt");
             foreach(var f in Directory.GetFiles(Path.Combine(dir,"bin"),"*",SearchOption.AllDirectories)){
                 var rel=f.Substring(dir.Length+1).Replace('\\','/');
                 if(Regex.IsMatch(rel,@"^bin/(mods/|mfg/|menyooStuff/|larp(-znver5)?-cn\.exe|dlssg_sm86|version\.dll|KaJn-run\.ps1|shader-replace/)",RegexOptions.IgnoreCase))continue;
                 rels.Add(rel);
             }
-            foreach(string needed in new[]{"bin/launch.ps1","bin/larp.exe","bin/larp-znver5.exe","bin/version.json","bin/settings-template.ini"})
+            foreach(string needed in new[]{"bin/larp.exe","bin/larp-znver5.exe","bin/version.json"})
                 if(!rels.Contains(needed))throw new IOException("安装包缺少 "+needed);
-            foreach(var rel in rels)if(!sums.ContainsKey(rel)||Core.Hash(Packages.Safe(dir,rel))!=sums[rel])throw new IOException("文件校验失败 "+rel);
-            Core.Runner(File.ReadAllText(Path.Combine(dir,"bin/launch.ps1")));
+            bool hasLaunch=rels.Contains("bin/launch.ps1");
+            if(hasLaunch&&!rels.Contains("bin/settings-template.ini"))throw new IOException("安装包缺少 bin/settings-template.ini");
+            foreach(var rel in rels){
+                if(rel.Equals("bin/SHA256SUMS.txt",StringComparison.OrdinalIgnoreCase))continue;
+                if(!sums.ContainsKey(rel)||Core.Hash(Packages.Safe(dir,rel))!=sums[rel])throw new IOException("文件校验失败 "+rel);
+            }
+            if(hasLaunch)Core.Runner(File.ReadAllText(Path.Combine(dir,"bin/launch.ps1")));
 
-            rels.Add("SHA256SUMS.txt");
+            if(File.Exists(Path.Combine(dir,"SHA256SUMS.txt")))rels.Add("SHA256SUMS.txt");
             string backup=Core.Backup("LMB-"+Core.VersionName(Core.Root));
             var done=new List<string>();
             foreach(string rel in rels){
@@ -257,7 +263,7 @@ internal static class Update {
     public static void Rollback(){
         Library.Ready();
         string f=Core.P(@"KaJn\last-update.txt"),name=Core.Text(f);
-        if(!Regex.IsMatch(name,@"^LMB-[\d.-]+$"))throw new IOException("没有可用的更新备份。");
+        if(!Regex.IsMatch(name,@"^LMB-[\dA-Za-z._-]+$"))throw new IOException("没有可用的更新备份。");
         string backup=Packages.Safe(Core.P(@"KaJn\backups"),name);
         Restore(backup,File.ReadAllLines(Path.Combine(backup,"installed.txt")));
         foreach(var rel in new[]{"bin/larp-cn.exe","bin/larp-znver5-cn.exe","KaJn/language/engine.ini"}){

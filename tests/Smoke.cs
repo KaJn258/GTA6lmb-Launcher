@@ -35,10 +35,21 @@ internal static class Smoke {
             Check(ShaderHeap.Select(15,"",true)=="larp.exe","fallback when the Zen 5 sidecar is absent");
             try{Core.Runner("unrecognized launcher");throw new Exception("unexpected script accepted");}
             catch(IOException){Check(true,"unknown launch script rejected");}
+            Check(cfg.Get("rt_gi_ultra")!=null&&cfg.Get("launcher_heatwave")!=null&&cfg.Get("rr_rt_blend")!=null,"0.7.0 options registered");
+            Check(Core.CompareVersion("0.7.0","0.7.0-experimental")>0&&Core.CompareVersion("0.7.0-experimental","0.6.3")>0&&Core.CompareVersion("0.7.0-experimental","0.7.0-experimental")==0,"semver prerelease comparison");
             TreeLockTest();
+            VersionLayoutTest();
             Console.WriteLine("PASS "+count);
             return 0;
         } catch(Exception error) { Console.Error.WriteLine(error);return 1; }
+    }
+    static void VersionLayoutTest(){
+        string root=Path.Combine(Path.GetTempPath(),"kajn-ver-"+Guid.NewGuid().ToString("N"));
+        try{
+            Directory.CreateDirectory(Path.Combine(root,"bin"));
+            File.WriteAllText(Path.Combine(root,"bin","BUILD.txt"),"version=0.7.0-experimental\r\n");
+            Check(Core.VersionName(root)=="0.7.0-experimental","bin/BUILD.txt prerelease version parsed");
+        }finally{try{Directory.Delete(root,true);}catch{}}
     }
     static void TreeLockTest(){
         string old=Core.Root,root=Path.Combine(Path.GetTempPath(),"kajn-tree-"+Guid.NewGuid().ToString("N"));
