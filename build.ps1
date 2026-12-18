@@ -29,7 +29,25 @@ try {
         if ($LASTEXITCODE) { throw "Tests failed ($LASTEXITCODE)" }
     }
     if ($Preview) {
-        $process = Start-Process -FilePath $exe -ArgumentList '--preview' -PassThru -Wait -WindowStyle Hidden
+        # A source-only checkout has no LMB runtime metadata. Use a temporary
+        # fixture only for the offline preview, never overwrite a real build.
+        $meta = Join-Path $out 'BUILD.txt'
+        $fixture = $false
+        try {
+            if (!(Test-Path -LiteralPath $meta) -and !(Test-Path -LiteralPath (Join-Path $out 'bin\BUILD.txt'))) {
+                $stream = [IO.File]::Open($meta, 'CreateNew', 'Write', 'Read')
+                try {
+                    $fixture = $true
+                    $bytes = [Text.Encoding]::ASCII.GetBytes('version=0.7.0-experimental')
+                    $stream.Write($bytes,0,$bytes.Length)
+                } finally { $stream.Dispose() }
+            }
+            $process = Start-Process -FilePath $exe -ArgumentList '--preview' -PassThru -Wait -WindowStyle Hidden
+        } finally {
+            if ($fixture -and [IO.File]::ReadAllText($meta) -eq 'version=0.7.0-experimental') {
+                Remove-Item -LiteralPath $meta
+            }
+        }
         if ($process.ExitCode) { throw "Preview failed. See $out\KaJn\launcher-error.log" }
         foreach ($page in @((0..13) + 'heap')) {
             if (!(Test-Path -LiteralPath (Join-Path $previewPath "$page.png"))) { throw "Missing preview $page" }
