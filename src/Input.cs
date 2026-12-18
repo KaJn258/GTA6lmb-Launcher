@@ -18,6 +18,7 @@ internal partial class Config {
         "radio_wheel|radio_wheel|电台 / 载具菜单|none",
         "vehicle_auto_center|vehicle_auto_center|驾驶镜头自动回正|auto|auto,on,off",
         "Sensitivity|sensitivity|鼠标灵敏度|1.000|0.10,0.135,0.25,0.50,0.75,0.86,1.000,1.25,1.50,1.75,2.00,2.50,3.00",
+        "StickLookSensitivity|stick_look_sensitivity|摇杆视角灵敏度|0.135|0.02,0.05,0.135,0.25,0.50",
         "InvertY|invert_y|反转鼠标 Y 轴|off|on,off",
         "NativeAim|nativeaim|直连鼠标视角|on|on,off",
         "MenuMouse|menumouse|地图鼠标操作|on|on,off",
@@ -89,7 +90,9 @@ internal partial class Config {
             if(id=="horn")hint="驾驶时按住触发左摇杆点击（LS）：全油门且车辆装有氮气时加速，否则鸣笛。左 Shift 与 N 均可触发，步行时左 Shift 保持原功能。";
             if(id=="INPUT_VEH_ACCELERATE")hint="驾驶座油门，默认 W。与步行前进可分别设置。";
             if(id=="INPUT_VEH_BRAKE")hint="默认 S，行驶时刹车，停车后倒车。";
-            if(id=="NativeAim")hint="开启使用直接鼠标视角，关闭则模拟右摇杆。";
+            if(id=="NativeAim")hint="开启使用原生 1:1 直连鼠标镜头；关闭后鼠标移动模拟右摇杆转动（松开停止后回中），适合更喜欢摇杆视角手感的玩家。";
+            if(id=="StickLookSensitivity")hint="关闭直连鼠标视角时的右摇杆每像素偏转幅度（默认 0.135），也决定按住鼠标模拟右摇杆/小游戏 360° 摇杆的移动速度。";
+            if(id=="right_stick_mouse")hint="按住后鼠标控制 360° 右摇杆并保持当前角度，松开回中；直连视角时暂停镜头，武器轮盘和锁定镜头的小游戏会自动启用。";
             if(id=="MenuMouse")hint="控制地图指针、拖动和点击。";
             if(fromMenu)hint+="  ·  已读取 F10 设置";
             Fields.Add(new Field(new[]{"键鼠与手柄","bind",id,row[2],hint,choice?row[4]:"none"},v));

@@ -1,10 +1,17 @@
-# GTA6lmb 启动器 v1.2.4.4 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.5 改动说明与项目鸣谢
 
 **整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
 [原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.3)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.4 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.5 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+
+## 0.3 v1.2.4.5 鼠标模拟右摇杆（移植自 VODKA 0.7.6）
+
+- **关闭直连鼠标视角后的右摇杆转向**：`NativeAim = off` 时启动器设置 `LARP_MOUSE_CAMERA=stick`，鼠标通过右摇杆驱动镜头；移植 VODKA `mnk.rs::update_look` 的速度平滑与径向死区清除（停止后回中），`Sensitivity` 独立为 `StickLookSensitivity`（默认 0.135）。
+- **360° 位置摇杆**：按住 `right_stick_mouse`、打开武器/电台轮盘，或进入锁定镜头的小游戏（`look_pull` 250 ms 未请求且未暂停）时，鼠标控制 360° 右摇杆位置并保持角度/幅度（移植 VODKA `update_positional_stick`）；松开或退出后回中。直连视角下暂停镜头 hook，改由右摇杆接收。
+- **镜头锁定检测与屏幕状态**：移植 VODKA `mouselook.rs` 的 `camera_locked_for_minigame()` 判定；右摇杆模式下仍保留经校验的屏幕基址用于轮盘/暂停/UI 探测。
+- 启动器「键鼠与手柄」新增「摇杆视角灵敏度」，并更新直连鼠标视角与鼠标模拟右摇杆提示。
 
 ## 0.2 v1.2.4.4 驾驶氮气 / 鸣笛键位修复
 
@@ -70,7 +77,7 @@
 
 - **源码改编。** 在 LMB v0.7.0-experimental 源码上重新制作中文适配引擎，保留光追关闭、纹理稳定、音频防护、FSR 3.1、XeSS 统计和树木防闪烁等改动，并基于 Mousse 的 `Library.cs` 调整模组管理与备份逻辑。启动器界面和更新流程由 KaJn 维护。官方通用与 Zen 5 引擎已在 v1.2.4.2 合并到上游 v0.7.0-hotfix1；中文引擎待上游公开 hotfix1 源码后重编。
 - **随包组件。** 引入 VULauncher 的 `fg-switch`、MFG Unlocker、Menyoo DX12、WorldSmith 配置及两套 NVIDIA 神经渲染运行库，按需启用。
-- **键位移植。** 将 Frontier、UltimateVodka 和 VIctory Bogdy 中可对应的驾驶、鼠标、手柄和飞行动作转换为 LMB 配置。部分特殊操作仍由 LMB 处理。没有合并 Frontier 的完整引擎，也没有合并 Vodka v0.7.7 的渲染或性能改动。
+- **键位移植。** 将 Frontier、UltimateVodka 和 VIctory Bogdy 中可对应的驾驶、鼠标、手柄和飞行动作转换为 LMB 配置。部分特殊操作仍由 LMB 处理。没有合并 Frontier 的完整引擎，也没有合并 Vodka v0.7.7 的渲染或性能改动。v1.2.4.5 的鼠标模拟右摇杆（速度回中、360° 位置摇杆、小游戏镜头锁定检测）参考并移植自 [VODKA](https://github.com/skuza-oss/VODKA) 0.7.6（GPL-3.0-or-later），感谢 skuza 与上游贡献者。
 - **单机附加内容。** 终极版、罪恶城内容包、GTA+ 单机权益和完整菜单分别调用 WorldSmith 本地配置，默认关闭。相关资源需在本地已有，开关不会更改在线账号权益。
 
 ### 如何核对改动
