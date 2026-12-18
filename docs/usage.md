@@ -1,4 +1,10 @@
-# GTA6lmb启动器 v1.2.4.2
+# GTA6lmb启动器 v1.2.4.3
+
+## v1.2.4.3 更新
+
+本版修复了在「LMB 原生」模式下选择 MVFG、FSR 或 DittoSR 帧生成器时仍被 Streamline 接管的问题。此前画质预设会保存 `streamline = on`，启动脚本因此强制设置 `LARP_FG_BACKEND=streamline`；Streamline 代理交换链随后运行 DLSS 帧生成，选择的其他帧生成器无法呈现。现在只要帧生成器是 FSR、MVFG、DittoSR 或 Skodar 且未启用 XeSS 帧生成，启动器会为该次运行固定原生后端，`streamline = on` 不再劫持这些生成器。日志可见 `KaJn frame generator: mvfg / backend=native` 与 `MVFG frame generation: context made`。
+
+同时澄清旧代理 CUDA XeSS 的日志：旧代理保留 DLSS-G 的 NGX 接口，由代理截获后运行 XeSS 模型，因此 `play.log` 中的 `DLSS` / `NGX` 标签和游戏内菜单的 DLSS 显示属于正常现象；是否实际走 XeSS 应查看 `bin\dlssg_sm86\logs\dlssg_sm86.log` 中的 `xefg_engine`、`xefg_context` 记录。启动日志会直接提示这一点。启动器不提供 LMB 原生 Intel XeSS 帧生成（`xess_fg`）开关，需要 XeSS 插帧请继续使用旧代理 CUDA XeSS。
 
 ## v1.2.4.2 更新
 
@@ -12,7 +18,7 @@
 
 v1.2.4.1 增加了内置 VB 键位。升级后继续使用现有键位，新装默认使用 Frontier。要启用 VB，先退出游戏，打开「键鼠与手柄 → 键鼠预设 → VB」并确认。切换时会备份原配置、重置 F10 键位覆盖项，按键图标改为自动。切换后可继续自定义。
 
-从 v1.2.4.1 升级时，打开「检查更新 → 检查启动器 → 更新并重启」。也可以退出游戏和启动器后手动运行 GTA6lmb-1.2.4.2-patch.exe。升级保留存档、缓存、键位、模组和画质设置。原文件及恢复说明保存在 KaJn\backups\upgrade-* 目录。
+从 v1.2.4.1 升级到 v1.2.4.2 时，打开「检查更新 → 检查启动器 → 更新并重启」。也可以退出游戏和启动器后手动运行 GTA6lmb-1.2.4.2-patch.exe。升级保留存档、缓存、键位、模组和画质设置。原文件及恢复说明保存在 KaJn\backups\upgrade-* 目录。
 
 ### 启动器在线升级
 

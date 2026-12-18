@@ -58,7 +58,7 @@ internal class Field {
 internal static class Core {
     public static string Root=AppDomain.CurrentDomain.BaseDirectory;
     public static string P(string sub){return Path.Combine(Root,sub);}
-    public const string Name="GTA6lmb启动器v1.2.4.2";
+    public const string Name="GTA6lmb启动器v1.2.4.3";
     public const string Site="https://github.com/larp-more-better/larp-more-better";
     public const string Proxy="4F0C77856F902FCB704EEE4FCD58327244E3A00B4736A515614806D82C631F86";
     public static string Hash(string file){
@@ -335,7 +335,7 @@ if ($env:KAJN_RT_OFF -eq '1') {
     if ($env:KAJN_AMD -ne '1' -and $kUpscale -eq 'dlss-rr') { $env:LARP_UPSCALER = 'dlss' }
 }
 if ($env:LARP_DLSS_NR -eq '1' -and $kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
-Write-Host ('KaJn v1.2.4.2: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
+Write-Host ('KaJn v1.2.4.3: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
 if ($env:KAJN_XESS_TRACK -eq '1') {
     if ($env:KAJN_XESS_BALANCE -eq '1') {
         $env:LARP_FRAME_CAP = 'auto'
@@ -345,7 +345,18 @@ if ($env:KAJN_XESS_TRACK -eq '1') {
         $env:LARP_FG_PACE_MADE = '1'
     }
     Write-Host ('KaJn CUDA XeSS: requested=' + $kMult + ' / balance=' + $env:KAJN_XESS_BALANCE + ' / cap=' + $env:LARP_FRAME_CAP + ' / minimum=' + $env:LARP_FG_MIN_FPS)
+    Write-Host 'KaJn CUDA XeSS: 旧代理沿用 DLSS-G (NGX) 接口，实际由 XeSS 模型生成；play.log 中的 DLSS/NGX 标签属正常'
 }
+# KaJn generator backend guard: FSR, MVFG, DittoSR and Skodar present through their own path.
+# With streamline = on the upstream block below would force the Streamline backend even for those
+# generators; its proxy swap chain then runs DLSS-G instead of the generator chosen in the launcher.
+$kXessOn = $env:LARP_XESS_FG -and $env:LARP_XESS_FG -notin @('off', '0')
+$kChosenGen = ([string]$env:LARP_FRAME_GENERATOR).Trim().ToLowerInvariant()
+if (-not $kChosenGen) { $kChosenGen = ([string](Get-GameFrameGenSettings $gameIniPath).FrameGenerator).Trim().ToLowerInvariant() }
+if (-not $kXessOn -and $kChosenGen -in @('fsr', 'mvfg', 'ditto', 'skodar')) {
+    $env:LARP_FG_BACKEND = 'native'
+}
+Write-Host ('KaJn frame generator: ' + $kChosenGen + ' / backend=' + $(if ($env:LARP_FG_BACKEND) { $env:LARP_FG_BACKEND } else { 'auto' }) + ' / XeSS FG=' + $(if ($kXessOn) { $env:LARP_XESS_FG } else { 'off' }))
 "+beforeFg);
         return Neural.Runner(source).Replace("$exe = $pickedCpu.Exe",@"$exe = $pickedCpu.Exe
     if ($env:KAJN_LOCALIZED -eq '1') {
@@ -613,7 +624,7 @@ internal partial class Config {
                     var ini=new Ini(Core.P(@"bin\dlssg_sm86.ini"));
                     if(ini.Read("Engine")!="XeSS"||ini.Read("MaxGeneratedFrames")!=(mult=="4x"?"3":mult=="3x"?"2":"1"))throw new IOException("CUDA XeSS 倍率验证失败。");
                 }
-                if(!legacy&&Get("streamline").Value=="off")Get("streamline").Value="on";
+                if(!legacy&&(Get("frame_generator").Value=="dlss"||Get("frame_generator").Value=="default")&&Get("streamline").Value=="off")Get("streamline").Value="on";
                 Opt.Set("xess_fg","off");
             }
             if(legacy)Get("streamline").Value="off";

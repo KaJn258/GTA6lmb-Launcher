@@ -1,10 +1,15 @@
-# GTA6lmb 启动器 v1.2.4.2 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.3 改动说明与项目鸣谢
 
 **整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
 [原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.2)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.2 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.3 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+
+## 0.1 v1.2.4.3 帧生成修复
+
+- **原生帧生成器不再被 Streamline 劫持**：在「LMB 原生」下选择 MVFG、FSR、DittoSR 或 Skodar 时，即使 `streamline = on`，启动器也会为该次运行设置 `LARP_FG_BACKEND=native`。此前 `LARP_FG_BACKEND=streamline` 会让 Streamline 代理交换链接管呈现并运行 DLSS 帧生成，MVFG 等生成器不会创建上下文。
+- **旧代理 CUDA XeSS 日志说明**：旧代理必须保留 DLSS-G（NGX）接口，由 `bin\dlssg_sm86` 代理截获并执行 XeSS 模型，因此 `play.log` 中的 DLSS/NGX 标签属于正常现象；启动日志新增提示，代理自身日志 `bin\dlssg_sm86\logs\dlssg_sm86.log` 记录实际的 XeSS 模型上下文与评估次数。
 
 ## 0. v1.2.4.2 合并与修复
 

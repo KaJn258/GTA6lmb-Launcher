@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.2")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.2")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.3")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.3")]
 [assembly: AssemblyCompany("KaJn")]
-[assembly: AssemblyVersion("1.2.4.2")]
-[assembly: AssemblyFileVersion("1.2.4.2")]
+[assembly: AssemblyVersion("1.2.4.3")]
+[assembly: AssemblyFileVersion("1.2.4.3")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.2   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.3   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -296,7 +296,7 @@ internal partial class MainWindow:Window {
         }
         if(tab==3)NeuralOptions();
         if(tab==2&&!amd){
-            content.Children.Add(Item("帧生成实现","CUDA XeSS 支持 2×、3×、4×。使用旧代理时保留 DLSS 接口，重启游戏后生效。",
+            content.Children.Add(Item("帧生成实现","CUDA XeSS 支持 2×、3×、4×。使用旧代理时保留 DLSS 接口（日志中的 DLSS/NGX 属正常），实际由 XeSS 模型生成，重启游戏后生效。",
                 ListBoxFor(modeLabels,Array.IndexOf(modeIds,c.Mode),i=>{
                     c.Mode=modeIds[i];if(Config.Legacy(c.Mode)){
                         c.Get("frame_generator").Value="dlss";c.Get("frame_warp").Value="off";
