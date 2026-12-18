@@ -1,5 +1,3 @@
-// Based on Mousse v0.6.2, Mousse/source/Library.cs (GPL v3).
-// Modified for the KaJn launcher, 2026-12-17. See NOTICE.md.
 using System;
 using System.Collections.Generic;
 using System.Linq;

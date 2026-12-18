@@ -9,19 +9,12 @@ internal static class Program {
     [STAThread] static int Main(string[] args){
         try{
             Directory.SetCurrentDirectory(Core.Root);
-            Directory.CreateDirectory(Core.P("KaJn"));
-            bool render=args.Length==1&&args[0]=="--preview";
-            Core.StandalonePreview=render&&!File.Exists(Core.P("BUILD.txt"));
-            if(!render&&(!File.Exists(Core.P("BUILD.txt"))||!File.Exists(Core.P(@"bin\launch.ps1")))){
-                MessageBox.Show("请将编译出的启动器复制到 LMB v0.6.3 目录再运行。仅查看界面可使用 build.ps1 -Preview。",Core.Name);
-                return 2;
-            }
             using(var guard=new Mutex(false,@"Local\KaJn-LMB-"+Core.Root.ToUpperInvariant().GetHashCode())){
                 try{if(!guard.WaitOne(0)){MessageBox.Show("此目录的启动器已经打开。",Core.Name);return 0;}}
                 catch(AbandonedMutexException){}
                 var app=new Application();
                 app.DispatcherUnhandledException+=(s,e)=>{MessageBox.Show(e.Exception.GetBaseException().Message,Core.Name);e.Handled=true;};
-                if(render){
+                if(args.Length==1&&args[0]=="--preview"){
                     var w=new MainWindow(true);
                     foreach(int tab in new[]{0,1,2,3,4,5,6,7,8,9,10,11,12}){
                         w.Render(tab);

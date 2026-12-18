@@ -43,13 +43,10 @@ internal partial class MainWindow {
             if(!Yes("当前存档目录的帧生成配置与旧代理不一致。是否备份配置并同步倍率？取消后可到「超分与帧生成」手动调整。"))return;
             c.Save();Reload("旧代理已同步");
         }
-        CheckHeap(false);
-        var info=c.Launch(hardware);string log=Path.Combine(c.Logs,"launch.log");
-        busy=true;shell.IsEnabled=false;WindowState=WindowState.Minimized;Status("正在启动，首次编译着色器可能需要几分钟…");
-        var timer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
-        timer.Tick+=(s,e)=>{if(new[]{"larp","larp-znver5","larp-cn","larp-znver5-cn"}.Any(n=>System.Diagnostics.Process.GetProcessesByName(n).Any()))Status("游戏运行中，退出游戏后可继续编辑设置。");};
-        timer.Start();
-        try{await Task.Run(()=>Core.Run(info,log));Reload("游戏已退出，已同步最新设置。");}
+        // The hardware check has already read the per-engine driver setting at startup.
+        ShowHeap(false);
+        string log=Path.Combine(c.Logs,"launch.log");
+        try{await RunGame(null,log);Reload("游戏已退出，已同步最新设置。");}
         catch(Exception ex){
             WindowState=WindowState.Normal;Status("启动未完成，可在性能与诊断页查看日志。");
             string msg=ex.GetBaseException().Message;
@@ -58,7 +55,6 @@ internal partial class MainWindow {
                     "再次启动前，请保留「性能与诊断」里的 launch.log 和 play.log。";
             Alert(msg);
         }
-        finally{timer.Stop();shell.IsEnabled=true;busy=false;WindowState=WindowState.Normal;}
         }catch(Exception ex){Alert(ex.GetBaseException().Message);}
     }
     void ChangePath(string id,string current,bool clear=false){
@@ -182,7 +178,68 @@ internal partial class MainWindow {
             if(!Core.Localized())throw new IOException("汉化适配未通过校验。");
         },"外置汉化已适配当前版本");
     }
+    TextBlock launcherNav;
+    bool checkingLauncher;
+    string launcherText="点击检查，获取适合本机版本的更新。";
+    LauncherUpdate.Plan launcherPlan;
+    LauncherUpdate.Package launcherPackage;
+    async void CheckLauncher(bool manual){
+        if(checkingLauncher||busy)return;
+        checkingLauncher=true;
+        launcherText="正在检查启动器版本…";
+        launcherPlan=null;launcherPackage=null;
+        if(tab==11)Render(11,true);
+        try{
+            var plan=await Task.Run(()=>LauncherUpdate.Check());
+            if(!IsLoaded)return;
+            if(Version.Parse(plan.version)<=LauncherUpdate.Current){
+                launcherText="已是最新版本。";
+            }else{
+                launcherPlan=plan;
+                launcherPackage=plan.Select(Core.Hash(typeof(LauncherUpdate).Assembly.Location));
+                launcherText="可更新至 v"+plan.version+(launcherPackage==null?"。此版本没有匹配的升级包，请查看发布页。":"。");
+                if(!busy)Status(launcherText+"  在「检查更新」查看详情。");
+            }
+        }catch(Exception ex){
+            launcherText="未能验证更新清单。可重试或查看发布页。";
+            if(manual&&!busy&&IsLoaded)Status(launcherText+" "+ex.GetBaseException().Message);
+        }finally{
+            checkingLauncher=false;
+            if(tab==11&&!busy&&IsLoaded)Render(11,true);
+            if(launcherNav!=null)launcherNav.Text=tabs[11]+(launcherPlan==null?"":"  •");
+        }
+    }
+    async void UpgradeLauncher(){
+        var plan=launcherPlan;var pack=launcherPackage;
+        if(busy||plan==null||pack==null||!CommitBinding(true))return;
+        if(!Yes("将下载并安装启动器 v"+plan.version+"，随后自动重启。\n\n"+plan.notes+
+            "\n\n安装目录\n"+Core.Root+"\n请先退出游戏。是否继续？"))return;
+        busy=true;shell.IsEnabled=false;
+        bool started=false;
+        try{
+            Save();Library.Ready();
+            Status("正在连接启动器发布页…");
+            string file=await Task.Run(()=>LauncherUpdate.Fetch(plan,pack,Status));
+            Status("校验通过，正在启动升级程序…");
+            Library.Ready();
+            LauncherUpdate.Start(file,pack);
+            started=true;
+        }catch(Exception e){
+            Status("更新未安装，当前版本仍可用。");
+            Alert("启动器更新未完成。\n"+e.GetBaseException().Message+"\n可重试或从启动器发布页下载。");
+        }finally{busy=false;shell.IsEnabled=true;}
+        if(started)Close();
+    }
     void Updates(){
+        Section("启动器更新");
+        content.Children.Add(Item("GTA6lmb  v"+LauncherUpdate.Current,launcherText,Row(
+            Link("发布页  ↗",()=>Open(LauncherUpdate.Home+"/releases")),
+            Btn(checkingLauncher?"检查中…":"检查启动器",()=>CheckLauncher(true),launcherPackage==null))));
+        if(launcherPackage!=null)content.Children.Add(Item("v"+launcherPlan.version+"    ·    "+
+            (launcherPackage.type=="patch"?"升级补丁":"完整升级包")+"    "+(launcherPackage.size/1048576.0).ToString("0.#")+" MB",
+            launcherPlan.notes,Btn("更新并重启",UpgradeLauncher,true)));
+        content.Children.Add(Item("自动检查启动器","启动时在后台查询，确认后才会下载、校验并安装。更新前将备份原文件。",
+            Toggle(c.Prefs.Read("launcher_auto","on")=="on",()=>SetVisual("launcher_auto",c.Prefs.Read("launcher_auto","on")=="on"?"off":"on"))));
         Section("兼容层更新");
         content.Children.Add(Item("LMB  v"+Core.VersionName(Core.Root),updateText,Btn(checking?"正在检查…":"立即检查",()=>Check(true),true)));
         if(available!=null)content.Children.Add(Item("新版本  "+available.tag_name,"将备份当前引擎并替换为上游官方版本。",Btn("下载安装",()=>Install(available),true)));
@@ -214,7 +271,7 @@ internal partial class MainWindow {
             updateText="连接失败，可从项目发布页手动下载。";
             if(!IsLoaded)return;
             if(manual)Manual(ex.GetBaseException().Message);
-            else if(!busy)Status("连接失败，可到「检查更新」导入安装包。项目地址 "+Core.Site);
+            else if(!busy&&launcherPlan==null)Status("连接失败，可到「检查更新」导入安装包。项目地址 "+Core.Site);
         }finally{checking=false;if(IsLoaded&&tab==11)Render(11,true);}
     }
     const string warning="更新将备份当前引擎，保留启动器、词典、存档和模组。若新版尚未适配，将优先使用原版中文完整菜单。";

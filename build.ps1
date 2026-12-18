@@ -4,7 +4,7 @@ $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $compiler = Join-Path $fx 'csc.exe'
 if (!(Test-Path -LiteralPath $compiler)) { throw 'Windows x64 and .NET Framework 4.8 are required.' }
 $out = Join-Path $PSScriptRoot 'artifacts'
-$exe = Join-Path $out 'GTA6lmb启动器v1.2.1.exe'
+$exe = Join-Path $out 'GTA6lmb启动器v1.2.3.exe'
 $previewPath = Join-Path $out 'KaJn\preview'
 New-Item -ItemType Directory -Path $previewPath -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\usage.md') -Destination (Join-Path $out 'readme.md')
@@ -12,10 +12,10 @@ $common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/r:System.
 $resources = @('/resource:catalog.tsv,catalog','/resource:options.tsv,options')
 $references = @('/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Web.Extensions.dll','/r:System.Management.dll')
 $wpf = @("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll')
-$model = @('Config.cs','Graphics.cs','Input.cs','Library.cs','Update.cs')
+$model = @('Config.cs','Neural.cs','LauncherUpdate.cs','Graphics.cs','Input.cs','Library.cs','Update.cs')
 Push-Location -LiteralPath (Join-Path $PSScriptRoot 'src')
 try {
-    & $compiler @common @wpf @references @resources /target:winexe /resource:Theme.xaml,theme "/out:$exe" @model Window.cs Advice.cs Actions.cs Program.cs
+    & $compiler @common @wpf @references @resources /target:winexe /resource:Theme.xaml,theme "/out:$exe" @model Window.cs GameSession.cs Advice.cs Actions.cs Program.cs
     if ($LASTEXITCODE) { throw "Launcher compilation failed ($LASTEXITCODE)" }
     & $compiler @common /target:winexe "/out:$out\larp-launcher.exe" Entry.cs
     if ($LASTEXITCODE) { throw "Entry compilation failed ($LASTEXITCODE)" }

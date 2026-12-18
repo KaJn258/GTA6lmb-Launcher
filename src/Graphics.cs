@@ -107,6 +107,38 @@ internal partial class Config {
         return v=="on"||v=="off"?v:"auto";
     }
     public string AmdMode {get{return Policy("amd_safe");}}
+    public string FsrMode {get{return Policy("amd_fsr_fg");}}
+    public string FsrVersion {get{
+        var value=Prefs.Read("amd_fsr_version","auto");
+        return value=="3.1"||value=="runtime"?value:"auto";
+    }}
+    public static bool FsrReady(){
+        return new[]{"loader","upscaler","framegeneration"}.All(s=>File.Exists(Core.P("bin/fsr/amd_fidelityfx_"+s+"_dx12.dll")));
+    }
+    public bool Radeon(Hardware h){return h.Amd||AmdSafe(h);}
+    public bool FsrRequested(Hardware h){
+        return Radeon(h)&&(FsrMode=="on"||(FsrMode=="auto"&&Get("frame_generator").Value=="fsr"&&Get("frame_generation").Value=="2x"));
+    }
+    public bool Prefer31(Hardware h){
+        return Radeon(h)&&(FsrVersion=="3.1"||FsrVersion=="auto"&&AmdSafe(h));
+    }
+    public bool RtGuard(Hardware h){
+        return Radeon(h)&&!WantsRayOff(h)&&Prefs.Read("amd_rt_guard","on")!="off";
+    }
+    public string AudioMode {get{
+        string value=Prefs.Read("audio_guard","auto");
+        return new[]{"balanced","strong","off"}.Contains(value)?value:"auto";
+    }}
+    public string AudioGuard(Hardware h){
+        return AudioMode=="auto"?(Radeon(h)?"balanced":"off"):AudioMode;
+    }
+    public bool Feature(string key){
+        return new Ini(Core.P(@"KaJn\language\engine.ini")).Read(key,"")=="1"&&UseChinese;
+    }
+    public string SafeSummary(Hardware h){
+        bool fg=FsrRequested(h)&&FsrReady();
+        return "1080p，基础帧率上限 "+SafeRate(h)+"，"+(fg?"FSR 2×":"游戏自带缩放，帧生成关闭")+"，暂停模组。";
+    }
     public string RayMode {get{return Policy("ray_tracing");}}
     public bool AmdSafe(Hardware h){return AmdMode=="on"||(AmdMode=="auto"&&h.Amd);}
     public bool WantsRayOff(Hardware h){return RayMode=="off"||(RayMode=="auto"&&AmdSafe(h));}

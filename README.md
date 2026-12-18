@@ -1,10 +1,18 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.1 · Windows x64 · C# / WPF**
+**KaJn · v1.2.3.2 · Windows x64 · C# / WPF**
 
 这是一个面向 [larp-more-better v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3) 的社区启动器。可以在桌面管理画质预设、键位、存档、着色器及管线缓存路径，调整模组加载状态，检查兼容层更新。更改会自动保存。
 
 ![显示与画面页的离线预览](docs/preview.png)
+
+## 下载与升级
+
+[启动器发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases) · [v1.2.3.2 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.3.2/GTA6lmb-1.2.3.2-patch.exe)
+
+已有 v1.2.3 原版或退出修复版的用户请先退出游戏和启动器，再运行补丁，选中安装目录。适用于 LMB v0.6.3。主程序仍沿用原文件名。此后可在「检查更新 → 启动器更新」检查新版本，点击「更新并重启」。启动器会校验清单签名和安装包，优先匹配旧版程序的 SHA-256，升级前会自动备份。自动检查可以单独关闭。
+
+启用 zeXPro 后默认跳过 ReShade 临时副本的联网版本查询，减少启动白屏。CUDA XeSS 提供可选的流畅优先与帧生成诊断。正常退出后可查看基础帧、生成帧和成功提交帧。提交计数无法证明每帧均在屏幕上显示。
 
 ## 快速构建
 
@@ -16,7 +24,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Previ
 
 | 输出 | 用途 |
 | --- | --- |
-| `artifacts/GTA6lmb启动器v1.2.1.exe` | 主程序 |
+| `artifacts/GTA6lmb启动器v1.2.3.exe` | 主程序 |
 | `artifacts/larp-launcher.exe` | 转发到主程序的可选入口 |
 | `artifacts/readme.md` | 启动器内的使用说明 |
 | `artifacts/KaJn/preview/` | 13 个设置页面和着色器堆提示窗的 PNG 预览 |
@@ -29,7 +37,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Previ
 2. 将 `src/link.ps1` 放到运行目录的 `KaJn/source/link.ps1`，用于关联已有存档或缓存目录。保留现有的使用说明，或复制生成的 `readme.md`。首页会自动识别可选的 `KaJn/coast.png`。
 3. 在首页选取本地游戏目录，根据设备调整画质和键鼠设置。详见[使用说明](docs/usage.md)。
 
-本仓库仅发布可视化启动器源码。游戏、兼容层引擎、配套中文引擎、按键预设文件、第三方图标及插画、模组、驱动组件和整合安装器均需另备。使用本仓库构建的程序与原整合包在资源和预览处理上有差异。
+本仓库提供可视化启动器源码和适配已有安装的升级补丁。游戏、兼容层引擎、按键预设文件、第三方图标及插画、模组、驱动组件和整合安装器均需另备。使用本仓库构建的程序与原整合包在资源和预览处理上有差异。
 
 | 功能 | 运行条件 |
 | --- | --- |
@@ -39,7 +47,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Previ
 | Menyoo、WorldSmith、旧代理、MFG | 需要各自匹配的本地组件，按界面提示启用 |
 | 着色器堆检测和调整 | 通过 SHA-256 校验的可选辅助程序，见下方说明 |
 
-「检查更新」查询 LMB 上游版本。此仓库的 [Releases](https://github.com/a2754657068/GTA6lmb-Launcher/releases) 提供启动器源码。
+「兼容层更新」查询 LMB 上游版本。此仓库的 [Releases](https://github.com/a2754657068/GTA6lmb-Launcher/releases) 提供启动器升级补丁。
 
 ## 开发与测试
 

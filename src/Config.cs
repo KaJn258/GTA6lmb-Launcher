@@ -55,10 +55,9 @@ internal class Field {
     }
 }
 internal static class Core {
-    internal static bool StandalonePreview=false;
     public static string Root=AppDomain.CurrentDomain.BaseDirectory;
     public static string P(string sub){return Path.Combine(Root,sub);}
-    public const string Name="GTA6lmb启动器v1.2.1";
+    public const string Name="GTA6lmb启动器v1.2.3";
     public const string Site="https://github.com/larp-more-better/larp-more-better";
     public const string Proxy="4F0C77856F902FCB704EEE4FCD58327244E3A00B4736A515614806D82C631F86";
     public static string Hash(string file){
@@ -75,7 +74,6 @@ internal static class Core {
     }
     public static string Text(string path){return File.Exists(path)?File.ReadAllText(path).Trim():"";}
     public static string VersionName(string dir){
-        if(StandalonePreview&&dir==Root)return "0.6.3 预览";
         var m=Regex.Match(Text(Path.Combine(dir,"BUILD.txt")),@"(?im)^version\s*=\s*v?(\d+\.\d+\.\d+)\s*$");
         if(!m.Success)throw new IOException("未识别 BUILD.txt 版本号。");
         return m.Groups[1].Value;
@@ -93,20 +91,81 @@ internal static class Core {
             WorkingDirectory=Root,UseShellExecute=false,CreateNoWindow=true,
             RedirectStandardOutput=true,RedirectStandardError=true};
     }
+    static StreamWriter StartLog(ref string log){
+        if(!String.Equals(Path.GetFileName(log),"launch.log",StringComparison.OrdinalIgnoreCase))return new StreamWriter(log,false,Encoding.UTF8);
+        try{return new StreamWriter(log,false,Encoding.UTF8);}
+        catch(IOException){}catch(UnauthorizedAccessException){}
+        log=Path.Combine(Path.GetDirectoryName(log),"launch-run-"+Guid.NewGuid().ToString("N")+".log");
+        return new StreamWriter(new FileStream(log,FileMode.CreateNew,FileAccess.Write,FileShare.Read),Encoding.UTF8);
+    }
+    public static string LatestLog(string dir,string name){
+        string normal=Path.Combine(dir,name);
+        if(!Directory.Exists(dir))return normal;
+        string prefix=Path.GetFileNameWithoutExtension(name)+"-run-";
+        return Directory.EnumerateFiles(dir,prefix+"*.log").Where(file=>Regex.IsMatch(Path.GetFileName(file),
+            "^"+Regex.Escape(prefix)+@"[0-9a-f]{32}\.log$",RegexOptions.IgnoreCase)).Concat(new[]{normal})
+            .Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault()??normal;
+    }
+    public static string XeSummary(string dir){
+        const string none="暂无采样。用中文引擎和 CUDA XeSS 连续游玩后，正常退出再查看。倍率被限制到 1× 时也不会生成样本。";
+        string file=LatestLog(dir,"play.log");
+        if(!File.Exists(file))return none;
+        string text;
+        using(var f=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)){
+            f.Position=Math.Max(0,f.Length-2097152);
+            using(var r=new StreamReader(f,Encoding.UTF8))text=r.ReadToEnd();
+        }
+        var m=Regex.Match(text,@"KaJn XeSS sample: base=([0-9]{1,7}\.[0-9]) generated=([0-9]{1,7}\.[0-9]) submitted=([0-9]{1,7}\.[0-9]) skipped=(\d+) late=(\d+) failed=(\d+) mode=([2-4])x p95ms=(100|\d{1,2})\b",RegexOptions.RightToLeft);
+        if(!m.Success)return none;
+        var g=m.Groups;
+        Func<int,double> num=i=>Double.Parse(g[i].Value,System.Globalization.CultureInfo.InvariantCulture);
+        string note=num(6)>0||num(2)==0?"生成异常或暂时没有插帧，请查游戏日志。":
+            num(1)<40?"基础帧偏低，建议先试 2× 或降低光追、分辨率。":
+            num(4)>0||num(5)>0||num(3)+2<num(1)+num(2)?"存在丢帧、迟到或提交不足，建议降低倍率再比较。":
+            num(3)>0&&num(8)>1800/num(3)?"提交间隔波动偏大，建议先试 2×。":"这一段未发现明显的提交不足。";
+        return "上次采样  "+g[7].Value+"×   基础 "+g[1].Value+"   生成 "+g[2].Value+"   成功提交 "+g[3].Value+" 帧/秒\n"+
+            "跳过 "+g[4].Value+"   迟到 "+g[5].Value+"   生成失败 "+g[6].Value+"   提交间隔 P95 "+(num(3)==0?"无":g[8].Value+(num(8)==100?"+":"")+" 毫秒")+
+            "\n"+note+" 成功提交不代表显示器实际显示了每一帧。";
+    }
     public static void Run(ProcessStartInfo info,string log){
         Directory.CreateDirectory(Path.GetDirectoryName(log));
-        using(var w=new StreamWriter(log,false,Encoding.UTF8))
+        using(var w=StartLog(ref log))
         using(var p=new Process{StartInfo=info}){
             w.AutoFlush=true;
-            DataReceivedEventHandler output=(s,e)=>{if(e.Data!=null)lock(w)w.WriteLine(e.Data);};
+            // A driver subprocess may retain an inherited pipe long after PowerShell has exited.
+            // Keep the process lifetime separate from the (bounded) log drain.
+            object gate=new object();
+            int ended=0;
+            bool accepting=true;
+            DataReceivedEventHandler output=(s,e)=>{
+                lock(gate){
+                    if(!accepting)return;
+                    if(e.Data==null){ended++;System.Threading.Monitor.PulseAll(gate);}
+                    else try{w.WriteLine(e.Data);}catch(IOException){accepting=false;}
+                }
+            };
             p.OutputDataReceived+=output;p.ErrorDataReceived+=output;
-            p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();p.WaitForExit();
+            try{
+                p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();
+                while(!p.WaitForExit(1000)){}
+                var elapsed=Stopwatch.StartNew();
+                lock(gate){
+                    while(ended<2&&accepting){
+                        int remaining=500-(int)elapsed.ElapsedMilliseconds;
+                        if(remaining<=0)break;
+                        System.Threading.Monitor.Wait(gate,remaining);
+                    }
+                    if(ended<2&&accepting)w.WriteLine("KaJn: script exited, detached from remaining log handles.");
+                }
+            }finally{
+                lock(gate)accepting=false;
+                p.OutputDataReceived-=output;p.ErrorDataReceived-=output;
+            }
             if(p.ExitCode!=0)throw new IOException("程序退出，错误码 "+p.ExitCode+"。请查看日志\n"+log);
         }
     }
     public static string LanguageFolder {get{return P(@"KaJn\language\zh-CN");}}
     public static bool Localized(){
-        if(!File.Exists(P("KaJn/language/engine.ini")))return false;
         var manifest=new Ini(P(@"KaJn\language\engine.ini"));
         if(manifest.Read("version","")!=VersionName(Root))return false;
         foreach(string n in new[]{"larp","larp-znver5"}){
@@ -187,7 +246,55 @@ if ($env:KAJN_AMD_SAFE -eq '1') {
     $env:LARP_HEAP_PASS_CLAIM = '0'
     $env:LARP_COPY_BATCH_BARRIERS = '0'
     $env:LARP_DEEP_BARRIERS = '0'
-    Write-Host ('KaJn AMD safe: 1080p / cap=' + $env:KAJN_RATE + ' / game scaling / FG off / mods paused / DRED on')
+    Write-Host ('KaJn AMD safe: 1080p / base cap=' + $env:KAJN_RATE + ' / mods paused / DRED on')
+}
+# Keep the position pool populated from the first BLAS. Use the bounded,
+# split path for large indirect dispatches, including at lower resolutions.
+if ($env:KAJN_RT_GUARD -eq '1') {
+    $env:LARP_BVH_FENCES = '1'
+    $env:LARP_HEAP_FIRST_LANE = '1'
+    $env:LARP_RT_SANITIZE = '1'
+    $env:LARP_OPT_RT_NO_POSITIONS = '0'
+    $env:LARP_RT_LIVE_CACHE = '0'
+    $env:LARP_RT_LIVE_CHUNKED = '0'
+    $env:LARP_FAST_HEAP_TABLES = '0'
+    $env:LARP_RT_PARALLEL_BLAS = '0'
+    $env:LARP_RT_OWN_COMPACTION = '0'
+    $env:LARP_V2_NARROW_RT_BARRIERS = '0'
+    $env:LARP_LIGHTING_SPLIT = '0'
+    $env:LARP_P11_SPLIT = '0'
+    $env:LARP_SMART_SPLIT = '0'
+    $env:LARP_OPT_ACTIVE = ([string]$env:LARP_OPT_ACTIVE + ',W7-INDIRECT-NOSPLIT=0').Trim(',')
+    $env:LARP_RT_EXPERIMENTAL = 'off'
+    $env:LARP_RT_ULTRA = 'off'
+    $env:LARP_RR_RT_BLEND = 'off'
+    Write-Host 'KaJn Radeon RT: geometry validation / position copies / bounded dispatch / conservative barriers'
+}
+if ($env:KAJN_AMD -eq '1') {
+    if ($env:KAJN_FSR2X -eq '1') {
+        $env:LARP_FSR_PATH = Join-Path $bin 'fsr'
+        $env:LARP_UPSCALER = 'fsr'
+        $env:LARP_FRAME_GENERATOR = 'fsr'
+        $env:LARP_FRAME_GENERATION = '2x'
+        $env:LARP_FG_MIN_FPS = 'off'
+        $env:LARP_FG_TARGET = 'off'
+        if ($env:KAJN_AMD_SAFE -eq '1') {
+            $env:LARP_FRAME_CAP = [string](2 * [int]$env:KAJN_RATE)
+        }
+    } elseif ($env:KAJN_FSR2X -eq '0') {
+        $env:LARP_FRAME_GENERATION = 'off'
+    }
+    $kActualFg = if ($env:LARP_FRAME_GENERATION) { $env:LARP_FRAME_GENERATION } else { $kMult }
+    $kActualGen = if ($env:LARP_FRAME_GENERATOR) { $env:LARP_FRAME_GENERATOR } else { $kGen }
+    Write-Host ('KaJn AMD FG request: ' + $kActualGen + ' / ' + $kActualFg + ' / FSR 3.1 preferred=' + $env:KAJN_FSR31 + ' / shown cap=' + $env:LARP_FRAME_CAP)
+}
+if ($env:KAJN_AUDIO -in @('balanced','strong')) {
+    $env:LARP_AUDIO_PRIORITY = '1'
+    $env:LARP_AUDIO_PACER_HIRES = '1'
+    $env:LARP_AUDIO_TELEMETRY = '1'
+    $env:LARP_AUDIO_BUFFER_MS = if ($env:KAJN_AUDIO -eq 'strong') { '180' } else { '120' }
+    $env:LARP_AUDIO_DEVICE_MS = if ($env:KAJN_AUDIO -eq 'strong') { '120' } else { '80' }
+    Write-Host ('KaJn audio: XMA ahead=' + $env:LARP_AUDIO_BUFFER_MS + ' / WASAPI floor=' + $env:LARP_AUDIO_DEVICE_MS + ' / spatial guard=' + $env:KAJN_AUDIO_GUARD)
 }
 if ($env:KAJN_RT_OFF -eq '1') {
     if ($exe -notmatch '-cn\.exe$') { throw 'KaJn RT off requires the matching Chinese engine' }
@@ -197,9 +304,33 @@ if ($env:KAJN_RT_OFF -eq '1') {
     $env:LARP_RR_RT_BLEND = 'off'
     if ($env:KAJN_AMD -ne '1' -and $kUpscale -eq 'dlss-rr') { $env:LARP_UPSCALER = 'dlss' }
 }
-Write-Host ('KaJn v1.2.1: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
+if ($env:KAJN_AMD -ne '1' -and $env:KAJN_NR -in @('auto','manual','diagnose')) {
+    if ($kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
+    if ($env:KAJN_NR -eq 'diagnose') {
+        $env:LARP_UPSCALER = 'dlss'
+        $env:LARP_FRAME_GENERATION = 'off'
+        $env:LARP_FRAME_GENERATOR = 'dlss'
+        $env:LARP_FG_BACKEND = 'native'
+        $env:LARP_MFG_UNLOCKER_DLL = $null
+        $env:LARP_MFG_UNLOCKER = '0'
+        $env:LARP_XESS_FG = 'off'
+        $env:LARP_FRAME_WARP = 'off'
+    }
+    Write-Host ('KaJn NR: mode=' + $env:KAJN_NR + ' / FG=' + $env:LARP_FRAME_GENERATION + ' / MFG=' + $env:LARP_MFG_UNLOCKER)
+}
+Write-Host ('KaJn v1.2.3: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
+if ($env:KAJN_XESS_TRACK -eq '1') {
+    if ($env:KAJN_XESS_BALANCE -eq '1') {
+        $env:LARP_FRAME_CAP = 'auto'
+        $env:LARP_FRAME_PACING = 'cap'
+        $env:LARP_FG_TARGET = 'off'
+        $env:LARP_FG_MIN_FPS = '40'
+        $env:LARP_FG_PACE_MADE = '1'
+    }
+    Write-Host ('KaJn CUDA XeSS: requested=' + $kMult + ' / balance=' + $env:KAJN_XESS_BALANCE + ' / cap=' + $env:LARP_FRAME_CAP + ' / minimum=' + $env:LARP_FG_MIN_FPS)
+}
 "+beforeFg);
-        return source.Replace("$exe = $pickedCpu.Exe",@"$exe = $pickedCpu.Exe
+        return Neural.Runner(source).Replace("$exe = $pickedCpu.Exe",@"$exe = $pickedCpu.Exe
     if ($env:KAJN_LOCALIZED -eq '1') {
         $candidate = $exe -replace '\.exe$', '-cn.exe'
         if (Test-Path -LiteralPath $candidate -PathType Leaf) { $exe = $candidate }
@@ -426,6 +557,8 @@ internal partial class Config {
         if(!ValidGame(GameFolder))throw new IOException("先选择包含 MicrosoftGame.config 的游戏目录。");
         h=h??Hardware.Read();
         bool safe=AmdSafe(h),amd=h.Amd||safe;
+        bool wantFsr=FsrRequested(h);
+        if(wantFsr&&!FsrReady())throw new IOException("FSR 2× 需要 bin\\fsr 下完整的 FidelityFX 加载器、超分与帧生成组件。请修复安装或在「超分与帧生成」关闭 AMD 插帧。");
         if(amd&&Legacy(Mode))throw new IOException("请先在「超分与帧生成」切回 LMB 原生。");
         if(WantsRayOff(h)&&RayMode=="off"&&!RaySupported)throw new IOException("无法关闭光线追踪。请在「检查更新」启用匹配的外置中文引擎，或将光追改回自动。");
         foreach(string p in new[]{Data,Logs,Cache,Pipeline})if(p!="")Directory.CreateDirectory(p);
@@ -434,6 +567,9 @@ internal partial class Config {
         var vars=info.EnvironmentVariables;
         vars["KAJN_INI"]=Game.PathName;vars["KAJN_DATA"]=Data;vars["KAJN_LOGS"]=Logs;
         vars["KAJN_PROXY"]=Legacy(Mode)?"1":"0";
+        bool cuda=!amd&&Mode=="cuda"&&new[]{"2x","3x","4x"}.Contains(Get("frame_generation").Value);
+        vars["KAJN_XESS_TRACK"]=cuda?"1":"0";
+        vars["KAJN_XESS_BALANCE"]=cuda&&Prefs.Read("xess_pacing","manual")=="balanced"?"1":"0";
         vars["KAJN_DRIVE"]=Driving?"1":"0";
         vars["KAJN_CAMERA"]=Get("NativeAim").Value=="on"?"direct":"stick";
         vars["KAJN_MAP"]=Get("MenuMouse").Value=="on"?"1":"0";
@@ -443,6 +579,11 @@ internal partial class Config {
         vars["KAJN_RATE"]=SafeRate(h);
         vars["KAJN_UPSCALE"]=Get("upscaler").Value;
         vars["KAJN_RT_OFF"]=WantsRayOff(h)&&RaySupported?"1":"0";
+        vars["KAJN_RT_GUARD"]=RtGuard(h)?"1":"0";
+        vars["KAJN_FSR2X"]=wantFsr&&(safe||FsrMode=="on")?"1":amd&&FsrMode=="off"?"0":"follow";
+        vars["KAJN_FSR31"]=Prefer31(h)&&Feature("kajn_fsr31")?"1":"0";
+        vars["KAJN_AUDIO"]=AudioGuard(h);
+        vars["KAJN_AUDIO_GUARD"]=AudioGuard(h)!="off"&&Feature("kajn_audio_guard")?AudioGuard(h):"off";
         vars["KAJN_MFG_DLL"]=HasMfg()?Core.P(MfgPath):"";
         vars["KAJN_CACHE"]=Cache;
         vars["KAJN_PSO"]=Pipeline;
@@ -453,6 +594,7 @@ internal partial class Config {
         vars["KAJN_HEAP_UI"]="1";
         if(Cache!="")vars["LARP_CACHE_DIR"]=Cache;
         vars["LARP_LANGUAGE"]="zh-CN";
+        Neural.Configure(this,h,info);
         return info;
     }
 }

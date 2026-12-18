@@ -13,7 +13,10 @@ internal partial class MainWindow {
     async void StartAdvice(){
         busy=true;shell.IsEnabled=false;Status("正在读取显卡和已安装内存…");
         try{
-            hardware=await Task.Run(()=>Hardware.Read());
+            hardware=await Task.Run(()=>{
+                if(File.Exists(Core.P(@"KaJn\zeXPro\active.txt"))){Mousse.Library.Ready();Neural.Restore();}
+                return Hardware.Read();
+            });
             if(c.NeedLow(hardware)){
                 try{
                     c.ApplyLowOnce(hardware);
@@ -30,6 +33,7 @@ internal partial class MainWindow {
         }catch(Exception e){Alert("硬件检测未完成，可手动调整画质。\n"+e.GetBaseException().Message);}
         finally{busy=false;shell.IsEnabled=true;}
         Try(()=>ShowHeap(false));
+        if(c.Prefs.Read("launcher_auto","on")=="on")CheckLauncher(false);
         if(c.Prefs.Read("auto","on")=="on")Check(false);
     }
     void RecommendCard(){
@@ -41,14 +45,16 @@ internal partial class MainWindow {
         content.Children.Add(block);
         if(hardware.Amd||c.AmdSafe(hardware)||c.RayMode=="off"){
             string ray=c.WantsRayOff(hardware)?(c.RaySupported?"光追关闭 · 实验":"光追关闭不可用，请检查中文引擎"):"光追按引擎设置";
-            content.Children.Add(Item(c.AmdSafe(hardware)?"AMD 兼容模式生效":"显卡与光追",ray+(c.AmdSafe(hardware)?"。1080p，"+c.SafeRate(hardware)+" 帧上限，暂停外部超分、帧生成和模组。":"。"),Link("调整  ›",()=>Render(4))));
+            string effect=c.AmdSafe(hardware)?c.SafeSummary(hardware):c.FsrRequested(hardware)?"已选 FSR 2×。":"";
+            content.Children.Add(Item(c.AmdSafe(hardware)?"AMD 兼容模式生效":"显卡与光追",ray+"。"+effect,Link("调整  ›",()=>Render(4))));
         }
     }
     void ChooseGraphics(string name,bool recommended){
         bool ultra=name=="Ultra Low";
         string note=ultra?"XSS 模式，1080p、30 帧、低内存模式、关闭帧生成，降低纹理和光影质量。":
             recommended||hardware.Amd?(hardware.Rtx?"按当前显卡应用 DLSS 预设。":"使用跨平台超分并关闭帧生成。"):"将使用 LMB 的原始预设参数，包括超分和帧生成设置。";
-        if(c.AmdSafe(hardware))note+="\n兼容模式下优先使用 1080p 和游戏自带缩放，暂停帧生成及模组。";
+        if(c.AmdSafe(hardware))note+="\n兼容模式使用 1080p 并暂停模组。可在「超分与帧生成」单独开启 FSR 2×。";
+        if(c.Radeon(hardware)&&c.FsrMode=="on")note+="\n你已单独指定 FSR 2×，该选项优先于画质预设。";
         if(recommended&&!ultra&&hardware.GB<=8)note+="\n将使用 1080p。"+(hardware.GB<=6?"6 GB 及以下限制到 30 帧并关闭帧生成。":"");
         if(hardware.Low&&!ultra)note+="\n系统内存低于 16 GB，可能出现内存不足。";
         if(!Yes("应用「"+Config.Label(name)+"」并备份当前设置？\n\n"+note))return;
@@ -65,20 +71,50 @@ internal partial class MainWindow {
             finally{Render(tab,true);}
         });
     }
+    void FsrOptions(){
+        Section("AMD 帧生成",Link("设置光追  ›",()=>Render(4)));
+        string[] modes={"auto","on","off"},versions={"auto","3.1","runtime"};
+        bool active=c.FsrRequested(hardware),ready=Config.FsrReady(),supportsVersion=c.Feature("kajn_fsr31");
+        string state=!ready?"组件不完整":active?"已选 2×":c.FsrMode=="off"?"已停用":"跟随设置";
+        content.Children.Add(Item("FSR 帧生成    ·    "+state,
+            ready?"开启后使用 FSR 超分与 2× 插帧。兼容模式也可使用。跟随设置时，选择下方 FSR 帧生成器和 2× 即可生效。":"请检查 bin\\fsr 目录下的加载器、超分与插帧组件。缺少组件时请关闭插帧。",
+            ListBoxFor(new[]{"跟随设置","开启 2×","关闭插帧"},Array.IndexOf(modes,c.FsrMode),i=>{
+                if(i==1&&!ready){Alert("缺少完整的 FidelityFX 运行库。");Render(tab,true);return;}
+                SetVisual("amd_fsr_fg",modes[i]);})));
+        var choose=ListBoxFor(new[]{"自动","优先 3.1","驱动默认"},Array.IndexOf(versions,c.FsrVersion),i=>SetVisual("amd_fsr_version",versions[i]));
+        choose.IsEnabled=supportsVersion;
+        content.Children.Add(Item("FSR 版本偏好",supportsVersion?
+            "自动在兼容模式优先尝试 3.1，其他情况由运行库选择。超分和帧生成分别协商版本，初始化失败时回退。":"请启用匹配的 v1.2.3 中文引擎。当前版本由 FidelityFX 运行库选择。",choose));
+    }
+    void AudioOptions(){
+        string[] modes={"auto","balanced","strong","off"};
+        string value=c.AudioGuard(hardware);
+        bool native=c.Feature("kajn_audio_guard");
+        string state=value=="off"?"关闭":!native?"仅缓冲":value=="strong"?"加强":"均衡";
+        content.Children.Add(Item("爆音防护    ·    "+state,
+            "自动在 AMD 显卡上使用均衡档。"+(native?"限制过高峰值，过滤无效采样，断音后短暂渐入。加强档会降低音量并增大缓冲，可能增加延迟。":"当前仅调整音频缓冲。空间音频保护需要 v1.2.3 配套中文引擎。"),
+            ListBoxFor(new[]{"自动","均衡","加强","关闭"},Array.IndexOf(modes,c.AudioMode),i=>SetVisual("audio_guard",modes[i]))));
+    }
     void RayOptions(){
         bool safe=c.AmdSafe(hardware),supported=c.RaySupported;
         Section("显卡兼容性",Link("查看运行日志  ›",()=>Render(10)));
         string[] keys={"auto","on","off"};
         content.Children.Add(Item("AMD 兼容模式"+(safe?"    ·    生效中":""),
-            "自动仅对 AMD 显卡生效。使用 1080p 和游戏自带缩放，限制到 30 或 60 帧，暂停帧生成和模组，启用 GPU 故障记录。关闭可恢复自定义设置。",
+            "自动仅对 AMD 显卡生效。使用 1080p，限制基础帧率并暂停模组，启用 GPU 故障记录。可同时使用光追和 FSR 2×。",
             ListBoxFor(new[]{"自动识别","强制开启","关闭"},Array.IndexOf(keys,c.AmdMode),i=>SetVisual("amd_safe",keys[i]))));
-        string state=c.WantsRayOff(hardware)?(supported?"关闭":"无法关闭"):"跟随引擎";
+        string state=c.WantsRayOff(hardware)?(supported?"关闭":"无法关闭"):c.RtGuard(hardware)?"AMD 稳定设置":"跟随引擎";
         content.Children.Add(Item("光线追踪    ·    "+state,
             supported?"自动会在 AMD 兼容模式下关闭光追。实验性关闭可能导致反射、阴影缺失或室内偏暗。选「开启」恢复引擎原有光追路径。":
-            "关闭光追需要 v1.2.1 配套中文引擎。请到「检查更新」启用或重新适配。自动模式暂时沿用引擎默认值。",
+            "关闭光追需要匹配的中文引擎。请到「检查更新」启用或重新适配。自动模式暂时沿用引擎默认值。",
             ListBoxFor(new[]{"自动","开启","关闭（实验）"},Array.IndexOf(keys,c.RayMode),i=>{
                 if(i==2&&!supported){Alert("请先启用匹配的外置中文引擎。");Render(tab,true);return;}
                 SetVisual("ray_tracing",keys[i]);})));
+        if(c.Radeon(hardware)){
+            bool protect=c.Prefs.Read("amd_rt_guard","on")!="off";
+            content.Children.Add(Item("AMD 光追稳定设置","开启光追时检查几何数据，保留顶点位置，并分批执行大型间接调度。可能降低帧率。若出现设备挂起，请先关闭光追排查。",
+                Toggle(protect,()=>SetVisual("amd_rt_guard",protect?"off":"on"))));
+            content.Children.Add(Item("FSR 帧生成",c.FsrRequested(hardware)?"已选择 2×。实际倍率以运行日志为准。":"可单独开启 2× 插帧，支持 AMD 兼容模式。",Link("调整  ›",()=>Render(2))));
+        }
         Hint("更改自动保存，重启游戏后生效。首次切换光追会重新编译部分着色器。");
     }
     void VisualOptions(){
@@ -99,6 +135,7 @@ internal partial class MainWindow {
     }
     void HardwareOptions(){
         Section("硬件与稳定性");
+        AudioOptions();
         content.Children.Add(Item("AMD 兼容模式与光追",c.AmdSafe(hardware)?"已启用兼容模式。发生闪退时，请保留本次的 launch.log 和 play.log。":"可手动切换兼容模式，或单独关闭光追。",Link("调整  ›",()=>Render(4))));
         content.Children.Add(Item("画质建议    ·    "+Config.Label(hardware.Suggested),hardware.Summary,
             Row(Link("重新检测",()=>{hardware=Hardware.Read();heap=ShaderHeap.Read(c,hardware);Render(10,true);}),Gap(),Btn("超低画质",()=>ChooseGraphics("Ultra Low",true)))));

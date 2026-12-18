@@ -16,10 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.1")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.1")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.2.3")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.2.3")]
 [assembly: AssemblyCompany("KaJn")]
-[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.3.0")]
+[assembly: AssemblyFileVersion("1.2.3.2")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -131,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("启动器 v1.2.1    /    KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.2.3  修复版 2   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -218,7 +219,9 @@ internal partial class MainWindow:Window {
             int id=i;
             if(i==1||i==8||i==11)menu.Children.Add(new Border{Background=C(line),Height=1,Margin=new Thickness(11,8,11,8)});
             var b=Btn("",()=>Render(id));var ico=Glyph(glyphs[i]);ico.Foreground=C(i==tab?teal:muted);
-            b.Content=Row(ico,Gap(14),Txt(tabs[i],15,i==tab?teal:fg,i==tab));b.HorizontalContentAlignment=HorizontalAlignment.Left;
+            var navTitle=Txt(tabs[i],15,i==tab?teal:fg,i==tab);
+            if(i==11){launcherNav=navTitle;if(launcherPlan!=null)navTitle.Text+="  •";}
+            b.Content=Row(ico,Gap(14),navTitle);b.HorizontalContentAlignment=HorizontalAlignment.Left;
             b.Background=C(i==tab?"#183F44":side);b.Margin=new Thickness(0,1,0,2);b.Padding=new Thickness(16,10,10,10);menu.Children.Add(b);
         }
         if(tab==0)Home();else if(tab==8)Mods();else if(tab==9)Paths();else if(tab==11)Updates();else if(tab==12)Help();else Settings();
@@ -231,9 +234,10 @@ internal partial class MainWindow:Window {
         var hero=new Border{Height=200,CornerRadius=new CornerRadius(16),Background=artwork,Margin=new Thickness(0,1,0,14)};
         var gradient=new LinearGradientBrush(Color.FromArgb(242,8,22,35),Color.FromArgb(15,8,22,35),0);
         var name=Txt(Core.Name,31,fg,true);
-        var play=Btn(Config.ValidGame(c.GameFolder)?"▶    开始游戏":"选择游戏目录",Play,true);
+        play=Btn(Config.ValidGame(c.GameFolder)?"▶    开始游戏":"选择游戏目录",()=>{if(game!=null)StopGame();else if(!busy)Play();},true);
         play.Padding=new Thickness(32,12,32,12);play.FontSize=16;
-        var h=Column(Txt("KaJn     /     LMB   v"+Core.VersionName(Core.Root),14,teal,true),Gap(1,7),name,Gap(1,26),Row(play,Gap(13),Btn("使用说明",()=>Render(12))));
+        helpButton=Btn("使用说明",()=>Render(12));
+        var h=Column(Txt("KaJn     /     LMB   v"+Core.VersionName(Core.Root),14,teal,true),Gap(1,7),name,Gap(1,26),Row(play,Gap(13),helpButton));
         hero.Child=new Border{CornerRadius=hero.CornerRadius,Background=gradient,Padding=new Thickness(31,0,10,0),Child=h};
         content.Children.Add(hero);
         RecommendCard();
@@ -266,7 +270,7 @@ internal partial class MainWindow:Window {
         bool safe=c.AmdSafe(hardware),amd=hardware.Amd||safe;
         bool noRt=(tab==4||tab==5||tab==6)&&c.WantsRayOff(hardware)&&c.RaySupported;
         if(tab==4)RayOptions();
-        if(safe&&(tab==1||tab==2))Hint("AMD 兼容模式正在使用 1080p、游戏自带缩放和 "+c.SafeRate(hardware)+" 帧上限，暂停帧生成与模组。以下保留已保存的选项。可在「光影与反射」关闭兼容模式。");
+        if(safe&&(tab==1||tab==2))Hint("AMD 兼容模式使用 "+c.SafeSummary(hardware)+"可在「光影与反射」关闭兼容模式。");
         if(tab==1)VisualOptions();
         if(tab==7){
             content.Children.Add(Item("键鼠预设", "两套方案均使用 W 前进、S 刹车 / 倒车，空格手刹。切换前自动备份。",
@@ -274,12 +278,14 @@ internal partial class MainWindow:Window {
             Hint("驾驶座独立键位适用于游戏 1.0.2.1。电影镜头下鼠标仍可调速。游戏内 F10 改动会在退出游戏后同步。");
         }
         if(tab==2&&amd){
-            if(!safe&&(c.Get("frame_generator").Value=="dlss"||c.Get("frame_generator").Value=="skodar"||c.Get("frame_generator").Value=="default"||
+            FsrOptions();
+            if(c.FsrMode=="auto"&&!safe&&(c.Get("frame_generator").Value=="dlss"||c.Get("frame_generator").Value=="skodar"||c.Get("frame_generator").Value=="default"||
                 c.Get("frame_generator").Value!="mvfg"&&new[]{"3x","4x","5x","6x"}.Contains(c.Get("frame_generation").Value)))
                 Hint("当前帧生成组合在 AMD 上会暂停。需要插帧时，请将帧生成器设为 FSR 并选择 2×，或选择 MVFG。");
-            content.Children.Add(Item("AMD 显卡    ·    LMB 原生","不加载 MFG 解锁器和 NVIDIA 帧生成。关闭兼容模式后，可选 FSR 和 2× 插帧，也可单独选择 MVFG。",
+            content.Children.Add(Item("AMD 显卡    ·    LMB 原生","不加载 MFG 解锁器和 NVIDIA 帧生成。若要使用 MVFG，请关闭兼容模式，并将 FSR 帧生成改为跟随设置。",
                 Config.Legacy(c.Mode)?(FrameworkElement)Btn("切回原生",()=>Try(()=>SwitchNative())):Txt("原生模式",13,teal)));
         }
+        if(tab==2&&!amd)NeuralOptions();
         if(tab==2&&!amd){
             content.Children.Add(Item("帧生成实现","CUDA XeSS 支持 2×、3×、4×。使用旧代理时保留 DLSS 接口，重启游戏后生效。",
                 ListBoxFor(modeLabels,Array.IndexOf(modeIds,c.Mode),i=>{
@@ -290,6 +296,12 @@ internal partial class MainWindow:Window {
                     AutoSave(true);},242)));
         }
         if(tab==2&&!amd){
+            if(c.Mode=="cuda"){
+                bool balance=c.Prefs.Read("xess_pacing","manual")=="balanced";
+                content.Children.Add(Item("XeSS 流畅优先","按屏幕刷新率自动限帧，按至少 40 帧/秒的基础帧预算下调倍率。60 / 75 Hz 可能停用插帧。关闭后沿用手动设置。",
+                    Toggle(balance,()=>SetVisual("xess_pacing",balance?"manual":"balanced"))));
+                Hint("建议先试 2×。基础帧不足时提高倍率仍有操作延迟。正常退出后可在「性能与诊断」查看提交间隔。");
+            }
             bool ok=Config.HasMfg();
             string state=!ok?"文件缺失或校验失败":Config.Legacy(c.Mode)?"旧代理模式下暂停":"已安装并校验";
             content.Children.Add(Item("MFG Unlocker  1.7.3", "RTX 20 / 30 / 40 系列。选择 LMB 原生和 DLSS 倍率后按下方设置加载。",
@@ -298,6 +310,13 @@ internal partial class MainWindow:Window {
         if(tab==10){
             HardwareOptions();
             content.Children.Add(Item("运行日志",c.Logs,Row(Link("启动日志",()=>OpenLog("launch.log")),Link("游戏日志",()=>OpenLog("play.log")),Link("打开文件夹",()=>Folder(c.Logs)))));
+            if(!amd){
+                string sample;
+                try{sample=Core.XeSummary(c.Logs);}
+                catch(IOException){sample="暂时无法读取游戏日志。";}
+                catch(UnauthorizedAccessException){sample="无法访问日志目录。";}
+                content.Children.Add(Item("CUDA XeSS 帧生成诊断",sample,Link("刷新",()=>Render(tab,true))));
+            }
             content.Children.Add(Item("本地备份","修改设置和安装更新时自动创建。",Link("浏览备份  ›",()=>Folder(Core.P(@"KaJn\backups")))));
         }
         if(tab==6||tab==4||tab==5)Hint("部分高级选项由游戏自行控制，可能没有可见效果。建议一次只调整一项，异常时恢复默认。");
@@ -318,6 +337,7 @@ internal partial class MainWindow:Window {
             }else{
                 var vals=f.Items.Where(x=>f.Key!="frame_generation"||!Config.Legacy(c.Mode)||(x!="5x"&&x!="6x")).ToList();
                 if(amd&&f.Key=="frame_generator")vals.RemoveAll(v=>v!=f.Value&&(v=="dlss"||v=="skodar"));
+                if(amd&&f.Key=="frame_generation"&&c.Get("frame_generator").Value=="fsr")vals.RemoveAll(v=>v!=f.Value&&v!="default"&&v!="off"&&v!="2x");
                 if(amd&&f.Key=="upscaler")vals.RemoveAll(v=>v!=f.Value&&(v=="dlss"||v=="dlss-rr"));
                 var combo=ListBoxFor(vals.Select(Display).ToArray(),vals.IndexOf(f.Value),i=>{
                     if(!CommitBinding(true))return;
@@ -326,6 +346,8 @@ internal partial class MainWindow:Window {
                 if(Config.Legacy(c.Mode)&&(f.Key=="frame_generator"||f.Key=="frame_warp"||f.Key=="mfg_unlocker"))combo.IsEnabled=false;
                 control=combo;
                 if(amd&&new[]{"mfg_unlocker","frame_warp","reflex","xess_fg","streamline","nvapi_cvv"}.Contains(f.Key))control=Txt("停用 · AMD",13,muted);
+                if(amd&&c.FsrMode=="on"&&(f.Key=="frame_generator"||f.Key=="upscaler"||f.Key=="frame_generation"))control=Txt(f.Key=="frame_generation"?"2× · AMD":"FSR · AMD",13,teal);
+                if(amd&&c.FsrMode=="off"&&f.Key=="frame_generation")control=Txt("关闭 · AMD",13,muted);
                 if(noRt&&(f.Key.StartsWith("rt_")||f.Key=="bvh_quality"))control=Txt("光追已关闭",13,muted);
                 if(c.Trees&&(f.Key=="pipeline_wait"||f.Key=="tree_tessellation_enabled"&&c.UseChinese))
                     control=Txt(f.Key=="pipeline_wait"?"完整等待 · 防闪烁":"关闭 · 防闪烁",13,teal);
@@ -340,7 +362,7 @@ internal partial class MainWindow:Window {
         }};
     }
     void OpenLog(string f){
-        string file=Path.Combine(c.Logs,f);
+        string file=Core.LatestLog(c.Logs,f);
         if(!File.Exists(file)){Alert("尚未生成该日志。");return;}
         Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+file+"\"");
     }
