@@ -36,6 +36,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/New-VersionManifest.ps
 `tools/build_manifest.py --sign` 另会校验签名信封中 base64 解码的 body 与 `manifest-body.json` 完全相同，
 `version.json` 的 `manifestBodySha256` 即 body 的 SHA-256。
 
+## 线上实测（仓库推送后）
+
+| 检查 | 结果 |
+| --- | --- |
+| `origin/main` HEAD | `1bef9a5`，与本地一致 |
+| raw.githubusercontent / cdn.jsdelivr 两个清单 URL | 均 200，299790 B，与本地签名文件逐字节一致 |
+| 真实引擎 `ManifestReader.Parse` 解析线上清单 | 通过：schema 1、1010 文件（managed 1006 / config 4）、版本 1.2.5.0、签名有效 |
+| `updates/stable.json` | 未改动，仍可访问 |
+| 内容资产 URL | 404（Release / tag 尚未创建） |
+
 ## 待授权发布步骤
 
 1. **[已完成]** 把 `release/1.2.5.0/manifest.json` 复制到仓库 `main` 分支的 `updates/manifest.json`。启动器固定从
