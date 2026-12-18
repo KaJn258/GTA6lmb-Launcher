@@ -10,17 +10,16 @@
 
 ## 下载与升级
 
-[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.2) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.2/GTA6lmb-1.2.4.2-setup.exe) · [1.2.4.1 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.2/GTA6lmb-1.2.4.2-patch.exe)
+[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.3) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.3/GTA6lmb-1.2.4.3-setup.exe) · [1.2.4.2 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.3/GTA6lmb-1.2.4.3-patch.exe)
 
-- 已有启动器 v1.2.4.1 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
-- 仍在使用 v1.2.4.0 时，请先运行 [v1.2.4.1 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.1/GTA6lmb-1.2.4.1-patch.exe)，再按上一条升级。更早版本请按发布说明逐步升级，或在空目录全新安装。
+- 已有启动器 v1.2.4.2 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
+- 仍在使用 v1.2.4.1 或更早版本时，请先按发布说明升级到 v1.2.4.2（例如先运行 [v1.2.4.2 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.2/GTA6lmb-1.2.4.2-patch.exe)），再按上一条升级，或在空目录全新安装。
 - 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.3。
 
 ## v1.2.4.3 的改动
 
 - 修复「LMB 原生」下选择 MVFG、FSR 或 DittoSR 帧生成器时仍被 Streamline 接管的问题：预设的 `streamline = on` 不再覆盖所选生成器，启动器在这些生成器下固定 `LARP_FG_BACKEND=native`。日志可见 `KaJn frame generator: mvfg / backend=native` 与 `MVFG frame generation: context made`。
 - 旧代理 CUDA XeSS 继续通过 DLSS-G（NGX）接口截获并运行 XeSS 模型，`play.log` 中的 DLSS/NGX 标签属正常；`launch.log` 增加说明，实际模型记录在 `bin/dlssg_sm86/logs/dlssg_sm86.log`。
-- 说明：v1.2.4.3 为本地修复版本，安装包与更新清单尚未发布；以下下载链接仍指向 v1.2.4.2。
 
 ## v1.2.4.2 的改动
 

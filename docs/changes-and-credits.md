@@ -2,7 +2,7 @@
 
 **整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
-[原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.2)
+[原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.3)
 
 对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.3 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
 
