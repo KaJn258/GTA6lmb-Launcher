@@ -9,17 +9,25 @@ $previewPath = Join-Path $out 'KaJn\preview'
 New-Item -ItemType Directory -Path $previewPath -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\usage.md') -Destination (Join-Path $out 'readme.md')
 $common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/r:System.Windows.Forms.dll')
-$resources = @('/resource:catalog.tsv,catalog','/resource:options.tsv,options','/resource:VB.bindings,vb')
+$resources = @('/resource:catalog.tsv,catalog','/resource:options.tsv,options','/resource:VB.bindings,vb','/resource:history.tsv,history')
 $references = @('/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Web.Extensions.dll','/r:System.Management.dll')
 $wpf = @("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll')
-$model = @('Config.cs','Neural.cs','LauncherUpdate.cs','Graphics.cs','Input.cs','Library.cs','Update.cs')
+$model = @('Config.cs','Neural.cs','LauncherUpdate.cs','Graphics.cs','Input.cs','Library.cs','Update.cs',
+           'Manifest.cs','LocalState.cs','UpdatePlan.cs','ResourceFetcher.cs','UpdateTransaction.cs')
 Push-Location -LiteralPath (Join-Path $PSScriptRoot 'src')
 try {
     [string[]]$icon = if (Test-Path -LiteralPath 'icon.ico') { '/win32icon:icon.ico' } else { @() }
-    & $compiler @common @icon @wpf @references @resources /target:winexe /resource:Theme.xaml,theme "/out:$exe" @model Window.cs GameSession.cs Advice.cs Actions.cs Program.cs
+    & $compiler @common @icon @wpf @references @resources /target:winexe /resource:Theme.xaml,theme "/out:$exe" @model Window.cs GameSession.cs Advice.cs Actions.cs UpdateUi.cs Program.cs
     if ($LASTEXITCODE) { throw "Launcher compilation failed ($LASTEXITCODE)" }
     & $compiler @common @icon /target:winexe "/out:$out\larp-launcher.exe" Entry.cs
     if ($LASTEXITCODE) { throw "Entry compilation failed ($LASTEXITCODE)" }
+    # Standalone updater: self-contained so it can replace the launcher itself.
+    $updaterDir = Join-Path $out 'KaJn\bin'
+    New-Item -ItemType Directory -Path $updaterDir -Force | Out-Null
+    & $compiler /nologo /codepage:65001 /platform:x64 /optimize+ /target:winexe `
+        /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Core.dll `
+        "/out:$updaterDir\KaJn.Updater.exe" ..\updater\Updater.cs
+    if ($LASTEXITCODE) { throw "Updater compilation failed ($LASTEXITCODE)" }
     Write-Output $exe
     if ($Test) {
         $testExe = Join-Path $out 'LauncherTests.exe'
@@ -27,6 +35,16 @@ try {
         if ($LASTEXITCODE) { throw "Test compilation failed ($LASTEXITCODE)" }
         & $testExe
         if ($LASTEXITCODE) { throw "Tests failed ($LASTEXITCODE)" }
+        $healthExe = Join-Path $out 'HealthLauncher.exe'
+        & $compiler /nologo /codepage:65001 /platform:x64 /optimize+ /target:exe "/out:$healthExe" `
+            ..\tests\HealthLauncher.cs
+        if ($LASTEXITCODE) { throw "Health launcher compilation failed ($LASTEXITCODE)" }
+        $updateTestExe = Join-Path $out 'UpdateTests.exe'
+        & $compiler @common @references @resources /r:System.Core.dll /target:exe "/out:$updateTestExe" `
+            @model ..\tests\CrossVersionTests.cs
+        if ($LASTEXITCODE) { throw "Update test compilation failed ($LASTEXITCODE)" }
+        & $updateTestExe
+        if ($LASTEXITCODE) { throw "Cross-version tests failed ($LASTEXITCODE)" }
     }
     if ($Preview) {
         # A source-only checkout has no LMB runtime metadata. Use a temporary

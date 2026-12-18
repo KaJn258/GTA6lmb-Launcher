@@ -33,7 +33,7 @@ internal partial class MainWindow {
         }catch(Exception e){Alert("硬件检测未完成，可手动调整画质。\n"+e.GetBaseException().Message);}
         finally{busy=false;shell.IsEnabled=true;}
         Try(()=>ShowHeap(false));
-        if(c.Prefs.Read("launcher_auto","on")=="on")CheckLauncher(false);
+        if(c.Prefs.Read("launcher_auto","on")=="on")CheckCrossVersion(false);
         if(c.Prefs.Read("auto","on")=="on")Check(false);
     }
     void RecommendCard(){

@@ -14,6 +14,16 @@ internal static class Program {
                 catch(AbandonedMutexException){}
                 var app=new Application();
                 app.DispatcherUnhandledException+=(s,e)=>{MessageBox.Show(e.Exception.GetBaseException().Message,Core.Name);e.Handled=true;};
+                if(args.Length==2&&args[0]=="--health"){
+                    // Startup health check: confirm the transaction only after the launcher is alive.
+                    try{
+                        string id=args[1];
+                        if(!System.Text.RegularExpressions.Regex.IsMatch(id,@"\A[0-9a-f]{32}\z"))
+                            throw new IOException("健康检查参数无效。");
+                        System.IO.File.WriteAllText(Core.P(@"KaJn\update\health-"+id),DateTime.UtcNow.ToString("o"));
+                        UpdateTransaction.Confirm(id);
+                    }catch(Exception e){System.IO.File.WriteAllText(Core.P(@"KaJn\launcher-error.log"),e.ToString());}
+                }else UpdateTransaction.Recover();
                 if(args.Length==1&&args[0]=="--preview"){
                     var w=new MainWindow(true);
                     foreach(int tab in new[]{0,1,2,3,4,5,6,7,8,9,10,11,12,13}){

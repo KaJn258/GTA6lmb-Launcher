@@ -1,10 +1,19 @@
-# GTA6lmb 启动器 v1.2.4.7 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.5.0 改动说明与项目鸣谢
 
 **整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
-[原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.7)
+[原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.5.0)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.7 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.5.0 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+
+## 0.6 v1.2.5.0 跨版本增量更新系统
+
+- **完整签名清单**：新增 `src/Manifest.cs` 与 `tools/build_manifest.py` / `tools/New-VersionManifest.ps1` / `tools/prepare_release.py`。清单描述最新版全部受管理文件（路径、大小、SHA-256、资产、偏移、策略），沿用原有 RSA 签名与固定公钥；`content-<version>.zip` 为 STORED 压缩包，使每个文件可用一次 HTTPS Range 请求取得。
+- **目标状态差异**：`src/UpdatePlan.cs`、`src/LocalState.cs` 与内嵌 `src/history.tsv` 提供可信历史版本迁移、本地安装清单和完整目标状态差异计算；拒绝降级、重复/大小写冲突/越界/保留名/重解析点路径，删除只依据可信本地清单。
+- **文件级下载**：`src/ResourceFetcher.cs` 实现有限并发、重试、断点续传 `.part`、SHA-256 校验、缓存复用、取消与磁盘空间检查；用户配置按 `config` 策略做字段级迁移。
+- **事务式安装**：`src/UpdateTransaction.cs` 与自包含的 `updater/Updater.cs` 实现持久化事务、独立更新程序私有副本、等待明确 PID、受影响进程检查、备份、替换、清理、重校验、原子写清单、启动健康检查、失败回滚与崩溃恢复；`Program.cs` 处理 `--health` 与恢复入口。
+- **界面与「检查与修复」**：`src/UpdateUi.cs` 接入「检查更新」页，显示版本、更新日志、差异统计、下载量与实时进度，提供检查 / 更新 / 修复 / 取消 / 查看日志；`Actions.cs`、`Advice.cs`、`Window.cs` 同步调整。
+- **测试**：`tests/CrossVersionTests.cs`、`tests/HealthLauncher.cs` 与 `tests/fixtures/test-manifest.json` 覆盖签名、路径安全、历史清单、跨版本差异、修复、下载与缓存、事务、自更新、健康检查失败回滚、文件占用回滚、崩溃恢复、游戏运行阻止替换、更新程序自身升级等场景。
 
 ## 0.5 v1.2.4.7 暗角 / 显示模式 / 过场动画设置落地
 
