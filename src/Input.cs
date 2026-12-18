@@ -13,7 +13,7 @@ internal partial class Config {
         "INPUT_VEH_ACCELERATE|vehicle_throttle|加速 / 前进|W||INPUT_VEH_CAR_ACCELERATE",
         "INPUT_VEH_BRAKE|vehicle_brake|刹车 / 倒车|S||INPUT_VEH_CAR_BRAKE",
         "INPUT_VEH_HANDBRAKE|handbrake|手刹|Space",
-        "horn|horn|鸣笛|none||INPUT_VEH_HORN",
+        "horn|horn|氮气 / 鸣笛 · LS|none||INPUT_VEH_HORN",
         "INPUT_VEH_HEADLIGHT_NEXT|headlights|车灯|none",
         "radio_wheel|radio_wheel|电台 / 载具菜单|none",
         "vehicle_auto_center|vehicle_auto_center|驾驶镜头自动回正|auto|auto,on,off",
@@ -86,6 +86,7 @@ internal partial class Config {
             }
             string hint=choice?"修改后重新进入游戏生效。":single.Contains(id)?"输入一个英文键名，取消绑定填 none。":"多个键用英文逗号分隔，取消绑定填 none。";
             if(id=="keyboard_driving")hint="开启后，驾驶座使用独立油门、刹车和手刹。关闭时沿用扳机。";
+            if(id=="horn")hint="驾驶时按住触发左摇杆点击（LS）：全油门且车辆装有氮气时加速，否则鸣笛。左 Shift 与 N 均可触发，步行时左 Shift 保持原功能。";
             if(id=="INPUT_VEH_ACCELERATE")hint="驾驶座油门，默认 W。与步行前进可分别设置。";
             if(id=="INPUT_VEH_BRAKE")hint="默认 S，行驶时刹车，停车后倒车。";
             if(id=="NativeAim")hint="开启使用直接鼠标视角，关闭则模拟右摇杆。";

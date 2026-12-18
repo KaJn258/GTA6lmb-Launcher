@@ -1,10 +1,16 @@
-# GTA6lmb 启动器 v1.2.4.3 改动说明与项目鸣谢
+# GTA6lmb 启动器 v1.2.4.4 改动说明与项目鸣谢
 
 **整合与维护 · KaJn　|　Windows x64　|　官方引擎基于 LMB v0.7.0-hotfix1　|　中文引擎基于 LMB v0.7.0-experimental 源码**
 
 [原版 LMB v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) · [v0.7.0-experimental](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-experimental) · [启动器源码](https://github.com/a2754657068/GTA6lmb-Launcher) · [本版下载](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.3)
 
-对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.3 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+对照[原版 LMB v0.6.3](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.6.3)，本版包含两部分改动。上游将兼容层升级到 v0.7.0 系列（本版官方引擎合并到 v0.7.0-hotfix1，中文引擎源码为 v0.7.0-experimental），提供新的渲染、输入和菜单功能。KaJn 在此基础上维护中文引擎、可视化设置、兼容性选项和安装更新工具。**v1.2.4.4 是启动器版本，0.7.0-hotfix1 / 0.7.0-experimental 是兼容层版本。**
+
+## 0.2 v1.2.4.4 驾驶氮气 / 鸣笛键位修复
+
+- **驾驶时左 Shift = 氮气 / 鸣笛（LS）**：游戏把左摇杆点击同时用于「鸣笛 / 氮气」，全油门且装有氮气时触发氮气加速，否则鸣笛。此前 LMB 驾驶模式把 Shift / Ctrl 固定为侧倾轴，绑定到 LS 的按键在车内失效。现在 Frontier、Vodka、VB 三套预设把 `horn` 设为 `Shift, N`，驾驶时按住左 Shift 即发送 LS；步行时左 Shift 保持原键位（VB、Vodka 为冲刺，Frontier 为 LS）。
+- **鸣笛备用键**：N 继续作为鸣笛键且不与其它键位冲突。因游戏将鸣笛与氮气合并在同一 LS 输入，氮气车全油门时 Shift 与 N 都会触发氮气，其余情况为鸣笛。
+- 启动器「键鼠与手柄」中该行改名为「氮气 / 鸣笛 · LS」并补充说明。
 
 ## 0.1 v1.2.4.3 帧生成修复
 
@@ -31,7 +37,7 @@
 | 游戏内中文 | 在上游语言资源基础上，补充 F10、Shift + F10、原生暂停菜单设置、成就、预热进度、异常提示和快捷键说明。驱动消息、日志及第三方界面可能保留英文。 |
 | 画质推荐 | 提供六套预设。显存 16 GB 及以上推荐 PS5 Pro，12～15 GB 推荐 XSX，11 GB 及以下推荐 XSS。一般由玩家确认应用。系统内存低于 16 GB 时，首次检测会提示、备份并自动应用超低画质。 |
 | 存档和缓存 | 存档、着色器缓存、管线缓存和日志可分别指定目录，直接读写已有文件。另有文件夹或 ZIP 存档导入，整组替换前先备份。更换显卡、驱动或引擎后，旧缓存可能需要重建。 |
-| 键鼠驾驶 | 提供 Frontier、Vodka 和 VB 三套预设，默认选 Frontier。普通驾驶用 W 加速、S 刹车或倒车、A/D 转向、左键射击。同步写入基础键位和 F10 覆盖项，避免旧配置盖掉修改。独立键盘驾驶依赖 LMB 识别游戏版本 1.0.2.1。 |
+| 键鼠驾驶 | 提供 Frontier、Vodka 和 VB 三套预设，默认选 Frontier。普通驾驶用 W 加速、S 刹车或倒车、A/D 转向、左键射击；驾驶时按住左 Shift 触发氮气 / 鸣笛（LS），N 为鸣笛备用键。同步写入基础键位和 F10 覆盖项，避免旧配置盖掉修改。独立键盘驾驶依赖 LMB 识别游戏版本 1.0.2.1。 |
 | 模组和额外内容 | 集中管理 F5 Menyoo、F8 WorldSmith、离线图鉴和单机附加内容。支持 DLL、ASI、文件夹和 ZIP，7Z、RAR 取决于系统解压能力。新模组默认关闭，可按包切换，重名文件不直接覆盖。 |
 | 启动、退出与诊断 | 启动两秒后按钮切换为「关闭游戏」。先请求本次启动的游戏正常退出，超时后可手动强制关闭。限制退出时等待日志的时长，旧日志被占用时另建文件。 |
 | 安装和更新 | 提供一键安装包和升级补丁。启动器与 LMB 分开检查更新。启动器升级经确认后校验清单签名、文件大小和 SHA-256，备份后安装并重启。LMB 支持备用下载站、离线 ZIP、分卷导入和版本回退。 |

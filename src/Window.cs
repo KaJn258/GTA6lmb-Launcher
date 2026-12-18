@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.3")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.3")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.2.4.4")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.2.4.4")]
 [assembly: AssemblyCompany("KaJn")]
-[assembly: AssemblyVersion("1.2.4.3")]
-[assembly: AssemblyFileVersion("1.2.4.3")]
+[assembly: AssemblyVersion("1.2.4.4")]
+[assembly: AssemblyFileVersion("1.2.4.4")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.3   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.2.4.4   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -284,6 +284,7 @@ internal partial class MainWindow:Window {
                 Row(Btn("Frontier",()=>InputPreset("Frontier"),origin=="Frontier"),Gap(),
                     Btn("Vodka",()=>InputPreset("Vodka"),origin=="Vodka"),Gap(),vb)));
             if(origin=="VB")Hint("VB 方案可继续自定义。鼠标侧键 4 触发特殊能力，侧键 5 进入掩体。G 快投、Alt 换肩和 Ctrl 潜水由游戏控制，LMB 未提供独立绑定。");
+            Hint("驾驶时按住左 Shift 触发左摇杆点击（LS）：全油门且车辆装有氮气时加速，否则鸣笛；N 也可鸣笛。步行时左 Shift 保持原功能。");
             Hint("驾驶座独立键位适用于游戏 1.0.2.1。电影镜头下鼠标仍可调速。游戏内 F10 改动会在退出游戏后同步。");
         }
         if(tab==2&&amd){
