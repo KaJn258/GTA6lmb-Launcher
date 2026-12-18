@@ -40,7 +40,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/New-VersionManifest.ps
 
 | 检查 | 结果 |
 | --- | --- |
-| `origin/main` HEAD | `a8f94bf`（另有文档提交，见仓库日志），与本地一致 |
+| `origin/main` HEAD | `2254057`，与本地一致 |
 | raw.githubusercontent / cdn.jsdelivr 两个清单 URL | 均 200，299790 B，与本地签名文件逐字节一致 |
 | 真实引擎 `ManifestReader.CheckBytes()` / `Parse()` 读取线上清单 | 通过：签名有效、schema 1、1010 文件（managed 1006 / config 4）、版本 1.2.5.0 |
 | `updates/stable.json` | 未改动，仍 200；v1.2.4.7 补丁资产仍返回 200 / 468480 B |
