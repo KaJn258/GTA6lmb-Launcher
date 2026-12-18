@@ -2,6 +2,7 @@
 
 > `main` 分支已包含全部源码、文档、工具链、测试与 `updates/manifest.json`（签名完整清单 feed）；tag / Release `v1.2.5.0` 已创建，`content-1.2.5.0.zip` 已作为同名资产上传并通过线上 Range 与哈希校验；完整一键安装包 `GTA6lmb-1.2.5.0-setup.exe` 也已上传到同一 Release。
 > 旧版 v1.2.4.7 启动器仍读 `updates/stable.json`，不受影响；但它也不会自动发现 1.2.5.0，引导方式见下方「从 v1.2.4.7 引导到 1.2.5.0」。
+> 2026-12-19 更新：v1.2.5.0 已设为 GitHub Latest Release（原 Latest 为 v1.2.4.7）；资产未重传，`updates/stable.json` 与 `updates/manifest.json` 均未改。
 
 ## 本地已完成
 
@@ -49,20 +50,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ../installer-src/v1250/compi
 
 | 检查 | 结果 |
 | --- | --- |
-| `origin/main` HEAD | 与本地一致（`cfe0c4f` 之后的文档同步提交，见仓库日志） |
+| `origin/main` HEAD | 与远端一致；Latest 切换前为 `2dffaf4`，本次文档同步提交见仓库日志 |
 | raw.githubusercontent / cdn.jsdelivr 两个清单 URL | 均 200，299790 B，与本地签名文件逐字节一致 |
 | 真实引擎 `ManifestReader.CheckBytes()` / `Parse()` 读取线上清单 | 通过：签名有效、schema 1、1010 文件（managed 1006 / config 4）、版本 1.2.5.0 |
-| `updates/stable.json` | 未改动，仍 200；v1.2.4.7 补丁资产仍返回 200 / 468480 B |
-| Release | id `488329442`，tag `v1.2.5.0`，非草稿；`make_latest=false`，Latest 仍为 v1.2.4.7 |
+| `updates/stable.json` | 未改动，仍 200；v1.2.4.7 补丁资产仍返回 200 / 468480 B；Latest 切换后不变 |
+| Release | id `488329442`，tag `v1.2.5.0`，非草稿；**2026-12-19 已设为 Latest（`make_latest=true`），原 Latest 为 v1.2.4.7**；资产未重传 |
+| GitHub Latest | `/releases/latest` 返回 `v1.2.5.0`；`v1.2.4.7` 保留为普通 Release |
 | 同名资产 | id `902525433`，`state=uploaded`，size `1133875415`，GitHub `digest=sha256:93f8fcfb…c505990`，与本地一致 |
 | 资产 HEAD | 200，`Content-Length: 1133875415`，`Accept-Ranges: bytes` |
 | Range 探针 | `.gitattributes` `bytes=44-642` → 206，`Content-Range: bytes 44-642/1133875415`，区段 SHA-256 与清单一致 |
 | 多区段探针 | 首条、最大文件 `KaJn/zeXPro/RTX20_40.bin`（276,162,560 B）、末尾 `series-x.cmd`、随机 menyooStuff 卡片，均 206 且字节/SHA-256 与清单一致 |
 | 完整安装包资产 | id `902604649`，`state=uploaded`，702,925,824 B，GitHub `digest=sha256:108e15cfcd20da629b7811b6b8349a4169373913c914682646f3615e382ff819` 与本地一致；HEAD 200 且 `Content-Length` 一致；`Range: bytes=0-15` → 206、`Content-Range: bytes 0-15/702925824`，首 16 字节一致 |
 | 完整安装包本地验收 | `installer-src/v1250/Verify.exe` 实安装 15 项全部 PASS（含 1009 条哈希、版本 1.2.5.0、14 页预览、快捷方式） |
-| Release 说明 | 已更新为「完整安装包 + 内容资产」双资产，含两资产校验表与全新安装步骤 |
+| Release 说明 | 已更新为「完整安装包 + 内容资产」双资产，含两资产校验表与全新安装步骤；Latest 切换时同步修正了旧安装与 Latest 的状态描述 |
 
 > 上传时 curl 在最终响应前连接被关闭（错误 56），但 GitHub 侧资产已完整生成，API 返回的 size/state/digest 与本地完全一致；后续 Range 探针再次确认线上字节正确。
+
+## 2026-12-19：切换 Latest 与更新链路复核
+
+- **元数据变更**：对 Release id `488329442` 执行 `PATCH make_latest=true`，并将说明中「已有安装」与「Latest 仍为 v1.2.4.7」两处过时描述改为：仅已使用 v1.2.5.0 或后续客户端的安装可直接检查更新，v1.2.4.7 先按 bootstrap 引导；本 Release 现为 GitHub Latest。
+- **资产未动**：`content-1.2.5.0.zip`（id `902525433`，1,133,875,415 B，digest `sha256:93f8fcfb…c505990`）与 `GTA6lmb-1.2.5.0-setup.exe`（id `902604649`，702,925,824 B，digest `sha256:108e15cf…ff819`）的 id、大小、digest、state 在切换前后一致；没有重新打包、上传或改名。
+- **更新机制独立性（源码核对）**：
+  - 旧补丁链：`src/LauncherUpdate.cs` 的 `Check()` 只从 raw.githubusercontent / jsDelivr 读取 `updates/stable.json`；补丁下载 URL 固定为 `/releases/download/v<version>/…`，不使用 GitHub `releases/latest`。
+  - 新完整清单链：`src/Manifest.cs` 只读取 `updates/manifest.json`，`AssetUrl()` 拼 `/releases/download/v<manifest.version>/…`，同样不使用 `releases/latest`。
+  - 仓库中唯一的 `releases/latest` 调用在 `src/Update.cs`：它请求的是上游兼容层仓库 `larp-more-better/larp-more-better/releases/latest`（供 LMB 引擎更新），与本启动器仓库的 Latest 无关。因此切换 Latest 不会改变旧补丁、完整清单或兼容层更新路径。
+- **线上实测**：切换后 API `/releases/latest` 返回 `v1.2.5.0`，网页 `/releases/latest` 最终落到 `/releases/tag/v1.2.5.0`；两个 feed 仍为 raw / jsDelivr 200，字节哈希与切换前及本地一致（`stable.json` 1,398 B / `00a8cc13…30585`；`manifest.json` 299,790 B / `fc1c47ec…b0ef67`）。用 `artifacts/FeedVerify.exe` 对远端 `manifest.json` 复核：签名有效、schema 1、1010 文件（managed 1006 / config 4）、版本 1.2.5.0；`artifacts/UpdateTests.exe` 54 项 PASS。
+- **旧链复核**：用 `src/LauncherUpdate.cs` 内置公钥验证远端 `stable.json` 的 RSA 签名有效，plan 为 `a2754657068/GTA6lmb-Launcher` / `1.2.4.7` / `GTA6lmb-1.2.4.7-patch.exe`（468,480 B）；实际下载该补丁 468,480 B，SHA-256 `7501d62d…f9140` 与 feed 和 Release digest 一致，Range 探测返回 206。
+- **新链复核**：`content-1.2.5.0.zip` 的 `.gitattributes` 区段 `bytes=44-642` 返回 206 / 599 B，SHA-256 `6e762d83…2845c`；`GTA6lmb-1.2.5.0-setup.exe` 的 `bytes=0-15` 返回 206 / 16 B；内容资产 HEAD 为 200 / 1,133,875,415 B / `Accept-Ranges: bytes`。
+- **仍未完成的真机项**：已有 v1.2.4.7 安装的 bootstrap 与「检查更新 → 更新到最新版」端到端操作仍需用户验收；旧启动器只读 `stable.json` 的行为没有改变，不能因为 v1.2.5.0 成为 Latest 就认为它会自动发现新版。
 
 ## 发布执行记录
 

@@ -1,8 +1,10 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.4.7 · Windows x64 · C# / WPF**
+**KaJn · v1.2.5.0 · Windows x64 · C# / WPF**
 
 这是一个面向 [larp-more-better v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) 的社区启动器。官方通用与 Zen 5 引擎来自上游最新 hotfix1；中文适配引擎仍由同系列的 v0.7.0-experimental 源码重新编译（上游尚未公开 hotfix1 源码），继续保留桌面中文界面、画质预设、键位、存档、缓存路径和模组管理。更改会自动保存。
+
+当前 Release 为 **v1.2.5.0（跨版本增量更新）**，已设为 GitHub Latest；全新安装可直接使用完整安装包，已有 v1.2.4.7 安装请按 [发布操作说明](docs/release-1.2.5.0.md) 的引导升级。
 
 [与原版 LMB 的区别、整合项目与作者鸣谢](docs/changes-and-credits.md)
 
@@ -10,11 +12,21 @@
 
 ## 下载与升级
 
-[发布页](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.4.7) · [完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.7/GTA6lmb-1.2.4.7-setup.exe) · [1.2.4.6 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.7/GTA6lmb-1.2.4.7-patch.exe)
+[发布页（Latest）](https://github.com/a2754657068/GTA6lmb-Launcher/releases/latest) · [v1.2.5.0 完整安装包](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.5.0/GTA6lmb-1.2.5.0-setup.exe) · [更新内容与校验值](https://github.com/a2754657068/GTA6lmb-Launcher/releases/tag/v1.2.5.0)
 
-- 已有启动器 v1.2.4.6 的用户可在「检查更新 → 检查启动器」点「更新并重启」。也可退出游戏与启动器后运行升级补丁。补丁会保留存档、键位、画质设置、模组和路径配置。
-- 仍在使用 v1.2.4.3 或更早版本时，请先按发布说明升级到 v1.2.4.6（例如先运行 [v1.2.4.6 升级补丁](https://github.com/a2754657068/GTA6lmb-Launcher/releases/download/v1.2.4.6/GTA6lmb-1.2.4.6-patch.exe)），再按上一条升级，或在空目录全新安装。
-- 新装请把完整包安装到空目录。安装包不含游戏。主程序文件名保留 v1.2.3，以便继续使用原快捷方式；左下角显示 v1.2.4.7。
+- **全新安装**：直接运行 `GTA6lmb-1.2.5.0-setup.exe`，安装到空目录；无需先装旧版本，安装包不含游戏。
+- **已有安装（v1.2.5.0 或已支持完整清单的客户端）**：打开「检查更新 → 跨版本增量更新」，点击「检查」→「更新到最新版」，只下载与本地不同的文件；配置按字段迁移，存档与个人文件保留。
+- **仍在使用 v1.2.4.7 的安装**：旧启动器只读取 `updates/stable.json`，不会自动发现 v1.2.5.0；可按 [发布操作说明](docs/release-1.2.5.0.md) 的引导原地升级，或直接安装完整安装包。
+- **更早版本（v1.2.4.3 及更早）**：使用完整安装包，或按对应发布说明先升级到 v1.2.4.7。
+- 主程序文件名继续保留 `GTA6lmb启动器v1.2.3.exe`，以便沿用快捷方式；左下角显示实际版本号 `v1.2.5.0`。
+
+## v1.2.5.0 的改动
+
+- **跨版本增量更新**：新增完整签名清单 `updates/manifest.json` 与 STORED 内容资产 `content-1.2.5.0.zip`；任意受支持的历史版本都可一次直接升到最新版，按文件 Range 只下载差异，支持断点续传、SHA-256 校验与缓存复用。
+- **事务式安装与回滚**：独立更新程序 `KaJn\bin\KaJn.Updater.exe` 等待旧进程退出、备份、替换，并重启启动器做健康检查；失败自动回滚，异常退出后下次启动恢复。用户配置按字段迁移，存档、缓存、模组与路径保留。
+- **新界面与检查修复**：「检查更新」页显示当前/最新版本、差异数量、下载量、进度、速度与阶段；支持取消下载和「检查与修复」。
+- **发布资产**：本 Release 提供完整安装包 `GTA6lmb-1.2.5.0-setup.exe` 与在线更新内容资产 `content-1.2.5.0.zip`；旧版签名补丁 feed `updates/stable.json` 与兼容层更新保持独立。
+- 本版同时包含 v1.2.4.7 的暗角/显示模式/过场动画修复，以及之前版本的键位、DLSS 5 和鼠标模拟右摇杆改动。已有 v1.2.4.7 安装的引导升级步骤见 [发布操作说明](docs/release-1.2.5.0.md)。
 
 ## v1.2.4.7 的改动
 
