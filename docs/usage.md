@@ -126,3 +126,11 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 ## 更新
 
 「兼容层更新」仍只查询 larp-more-better 的稳定版，不会用 v0.6.3 覆盖本实验版的 hotfix 引擎。「跨版本增量更新」负责启动器与完整安装目录的文件级升级，0.7.0 的后续修复请通过 GTA6lmb-Launcher 的发布页更新。若上游启动脚本或引擎发生变化，请先检查外置中文引擎及相关功能的兼容性。启动器源码版本见 GitHub 上的 GTA6lmb-Launcher 项目。
+
+## v1.3.0.0（LMB 0.8.1）与 TrueKeys
+
+- **引擎与缓存**：本版整合包基于 LMB 0.8.1，官方与中文引擎分别为 0.8.1 官方二进制与同源码重编版。0.8.0 起着色器编译器更换，缓存纪元变为 `v080-a`，旧 0.7.x 缓存不能复用；首次启动游戏会重建一次缓存。可在「性能与诊断」预编译着色器（`larp.exe precompile --cache-dir <目录>`）。
+- **Beer 原始反射**：`rr_raw` 已从旧 QoL 能力位改为 0.8.1 原生选项（光影与反射页），默认关闭；PS5 Pro / 高端电脑预设按上游默认开启，需要 DLSS 光线重建并重启生效。
+- **0.8.1 新增选项**：`rain_fix`（自由模式降雨修复）、`ambient_lighting_quality`、`particle_lighting_quality`、`volumetrics_raymarch_quality` 等已加入目录；`rt_gi_ultra`、`aniso_16`、`launcher_heatwave`、`rr_rt_blend`、`rt_experimental` 等沿用 0.7 条目并匹配 0.8.1 新默认值。
+- **TrueKeys**：在「额外内容 → TrueKeys 键位工具」点「安装到游戏目录」会把 `KaJn	ruekeys` 里的 TrueKeys 0.6.2 汉化版加载器写入游戏目录的 `amd_fidelityfx_loader_xbox.dll`（原文件保存为 `amd_fidelityfx_loader_xbox_original.dll`），并复制 `truekeys.ini` 与 `input_icons_truekeys.gfx`；点「打开键位界面」会以 `TRUEKEYS_BINDINGS_ONLY=1` 启动原生汉化界面，保存后下次启动游戏生效；「卸载」恢复原版加载器并把 `truekeys.ini` 改名为 `.disabled` 保留。LMB 0.8.1 检测到 TrueKeys 标记会自动让出内置键鼠，两者不要同时强制占用。
+- **说明**：0.7 时期的 LarpSandwich QoL 额外开关（FOV/密度/滚轮缩放/鼠标平滑/混响/跳过回拷）未移植到 0.8.1 中文引擎，启动器会按 `KaJn\language\engine.ini` 能力位自动隐藏；`rr_raw` 例外，改由上游原生提供。游戏内叠加层的新 0.8.1 文案通过 `KaJn\language\zh-CN\panel.tsv` 在绘制时按英文原文匹配翻译，启动器会注入 `KAJN_LANG` 指向该目录。

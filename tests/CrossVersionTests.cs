@@ -104,7 +104,12 @@ internal static class CrossVersionTests {
     static void PlanTests(){
         var remote=Signed();
         var oldRoot=Path.Combine(Path.GetDirectoryName(Repo),"installer-src/v1246/test-base");
-        if(!Directory.Exists(oldRoot))oldRoot=MkDir("standin");
+        if(!Directory.Exists(oldRoot)){
+            oldRoot=MkDir("standin");
+            var owned=new Dictionary<string,string>(LocalState.History("1.2.4.6"),StringComparer.OrdinalIgnoreCase);
+            foreach(var stale in new[]{"BUILD.txt","bin/larp.exe"})
+                if(owned.ContainsKey(stale))Put(oldRoot,stale,"stale fixture");
+        }
         var local=State("1.2.4.6",new Dictionary<string,string>(LocalState.History("1.2.4.6"),StringComparer.OrdinalIgnoreCase));
         var plan=UpdatePlan.Build(remote,local,oldRoot,false);
         Check(plan.ToVersion=="1.2.5.0"&&plan.VersionUp&&plan.AddCount>0&&plan.ReplaceCount>0,"previous version -> latest succeeds");

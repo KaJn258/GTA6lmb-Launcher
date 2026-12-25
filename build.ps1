@@ -1,4 +1,4 @@
-﻿param([switch]$Preview, [switch]$Test)
+param([switch]$Preview, [switch]$Test)
 $ErrorActionPreference = 'Stop'
 $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $compiler = Join-Path $fx 'csc.exe'
@@ -12,7 +12,7 @@ $common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/r:System.
 $resources = @('/resource:catalog.tsv,catalog','/resource:options.tsv,options','/resource:VB.bindings,vb','/resource:history.tsv,history')
 $references = @('/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Web.Extensions.dll','/r:System.Management.dll')
 $wpf = @("/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:System.Xaml.dll')
-$model = @('Config.cs','Neural.cs','LauncherUpdate.cs','Graphics.cs','Input.cs','Library.cs','Update.cs','Precompile.cs',
+$model = @('Config.cs','Neural.cs','LauncherUpdate.cs','Graphics.cs','Input.cs','Library.cs','Update.cs','Precompile.cs','TrueKeys.cs',
            'Manifest.cs','LocalState.cs','UpdatePlan.cs','ResourceFetcher.cs','UpdateTransaction.cs')
 Push-Location -LiteralPath (Join-Path $PSScriptRoot 'src')
 try {
@@ -56,13 +56,13 @@ try {
                 $stream = [IO.File]::Open($meta, 'CreateNew', 'Write', 'Read')
                 try {
                     $fixture = $true
-                    $bytes = [Text.Encoding]::ASCII.GetBytes('version=0.7.0-hotfix1')
+                    $bytes = [Text.Encoding]::ASCII.GetBytes('version=0.8.1')
                     $stream.Write($bytes,0,$bytes.Length)
                 } finally { $stream.Dispose() }
             }
             $process = Start-Process -FilePath $exe -ArgumentList '--preview' -PassThru -Wait -WindowStyle Hidden
         } finally {
-            if ($fixture -and [IO.File]::ReadAllText($meta) -eq 'version=0.7.0-hotfix1') {
+            if ($fixture -and [IO.File]::ReadAllText($meta) -eq 'version=0.8.1') {
                 Remove-Item -LiteralPath $meta
             }
         }

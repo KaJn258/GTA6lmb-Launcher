@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.2.5.0")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.2.5.0")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.3.0.0")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.3.0.0")]
 [assembly: AssemblyCompany("KaJn")]
-[assembly: AssemblyVersion("1.2.5.0")]
-[assembly: AssemblyFileVersion("1.2.5.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.2.5.0   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.3.0.0   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});

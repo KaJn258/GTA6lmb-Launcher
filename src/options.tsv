@@ -26,6 +26,7 @@ HDR 调校|hdr_brightness|HDR 整体亮度倍率|1.00,0.50,0.60,0.70,0.80,0.85,0
 光影与反射|rr_rt_blend|光线重建混合|auto,off,0,0.5,0.75,raw,bypass|控制 DLSS 光线重建与光追结果的混合方式。auto 跟随预设，off 关闭，其余为指定强度或原始/绕过模式。
 光影与反射|launcher_heatwave|热浪扭曲效果|on,off|关闭将跳过热浪扭曲着色器管线，可减轻热浪引起的画面糊化或闪烁。
 光影与反射|weather_fix|天气光照修复|on,off|修正部分天气下的光照异常。
+光影与反射|rain_fix|自由模式降雨修复|on,off|恢复任务外的自由模式降雨；第 1–3 章本身为旱季，不会产生降雨。立即生效，也可在游戏内菜单调整。
 光影与反射|hair_tile_shadows|发丝分块阴影|on,off|出现头发阴影异常时可切换对比。
 光影与反射|tiled_shadows|分块阴影路径|default,stripped,pairs,all|使用默认翻译路径。出现阴影异常时可尝试精简模式，可能丢失部分阴影。
 纹理与细节|aniso_16|16× 各向异性过滤|on,off|使道路、墙面等倾斜表面的远处纹理更清晰。
@@ -61,6 +62,6 @@ HDR 调校|hdr_brightness|HDR 整体亮度倍率|1.00,0.50,0.60,0.70,0.80,0.85,0
 性能与诊断|memory_saver|节省内存|on,off|减少部分缓存常驻占用。关闭可能提高内存消耗。
 键鼠与手柄|scroll_scope_zoom|狙击镜滚轮缩放|on,off|使用狙击枪或精确射手步枪开镜时，滚轮上/下切换缩放倍率；关闭后滚轮不再改变开镜倍率。同步写入 controls.ini（存在 lmb.toml 时也同步）。仅支持 LarpSandwich QoL 的新中文引擎。
 键鼠与手柄|mouse_smooth|鼠标视角平滑|auto,off,realcam|自动使用自适应抗抖动；关闭保持原始输入；RealCam 使用二阶阻尼镜头惯性，转向更平顺但快速甩枪会有延迟。仅支持 LarpSandwich QoL 的新中文引擎。
-光影与反射|rr_raw|DLSS 光线重建原始反射|on,off|光线重建接管画面时，让反射滤波保留原始光线颜色与命中距离（默认开启）；关闭可对比游戏原版去噪。仅支持 LarpSandwich QoL 的新中文引擎。
+光影与反射|rr_raw|Beer 原始反射（Raw Reflections）|off,on|使用上游 0.8.1 的 Beer RR：DLSS 光线重建接管画面时保留原始反射颜色与命中距离；关闭可对比原版去噪。需要 DLSS 光线重建并重启生效，PS5 Pro / 高端电脑预设默认开启。
 性能与诊断|dsp_reverb|卷积混响处理|on,dry,off|卷积混响处理方式：开启保留原版混响；干声直通按等响度绕过混响，声音更干净但空间感减弱；关闭会静音卷积输出，仅用于排障。仅支持 LarpSandwich QoL 的新中文引擎。
 性能与诊断|wc_no_back|跳过大型缓冲区回拷|off,on|开启后，着色器写入大型写合并缓冲区的数据留在显卡端、不再回拷到标题内存，可减少大量拷回并避免部分角色与皮肤拉伸异常；默认关闭。仅支持 LarpSandwich QoL 的新中文引擎。

@@ -135,3 +135,6 @@ HDR 调校	picture	hdr_dither	HDR 抖动	在天空和雾气等渐变中加入细
 显示与画面	picture	fov_first_vehicle	第一人称载具视野 (FOV)	第一人称驾驶载具时水平视野角度（16:9 基准，80–120）；默认使用游戏原生值。仅支持 LarpSandwich QoL 的新中文引擎。	default,80,85,90,95,100,105,110,115,120	
 显示与画面	picture	crowd_density	行人密度	实时缩放环境与事件行人的密度（0%–150%）；降低可减少模拟与绘制负担，但街道会更空旷，提高会增加负载。默认跟随游戏原生。仅支持 LarpSandwich QoL 的新中文引擎。	default,0%,10%,25%,40%,50%,65%,75%,85%,100%,125%,150%	
 显示与画面	picture	traffic_density	车流密度	实时缩放道路与停放载具的密度（0%–150%）；降低可减少车辆模拟与绘制负担，提高会增加负载。默认跟随游戏原生。仅支持 LarpSandwich QoL 的新中文引擎。	default,0%,10%,25%,40%,50%,65%,75%,85%,100%,125%,150%	
+进阶画质	untested	ambient_lighting_quality	环境光照质量	环境光照质量（上游 0.8.1 新增），立即生效。	default,low,medium,high,ultra	
+进阶画质	untested	particle_lighting_quality	粒子光照质量	粒子光照质量（上游 0.8.1 新增），立即生效。	default,low,medium,high,ultra	
+进阶画质	untested	volumetrics_raymarch_quality	体积光线步进质量	体积效果光线步进的细节（上游 0.8.1 新增），立即生效。	default,low,medium,high,ultra	

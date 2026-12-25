@@ -1,10 +1,18 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.2.5.0 · Windows x64 · C# / WPF**
+**KaJn · v1.3.0.0 · Windows x64 · C# / WPF**
 
-这是一个面向 [larp-more-better v0.7.0-hotfix1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.7.0-hotfix1) 的社区启动器。官方通用与 Zen 5 引擎来自上游最新 hotfix1；中文适配引擎仍由同系列的 v0.7.0-experimental 源码重新编译（上游尚未公开 hotfix1 源码），继续保留桌面中文界面、画质预设、键位、存档、缓存路径和模组管理。更改会自动保存。
+这是一个面向 [larp-more-better v0.8.1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.8.1) 的社区启动器。官方通用与 Zen 5 引擎来自上游 0.8.1；中文适配引擎由同一份 0.8.1 源码应用 KaJn 中文/兼容补丁后重新编译，继续保留桌面中文界面、画质预设、键位、存档、缓存路径、预编译和模组管理，并内置 TrueKeys 0.6.2 汉化版组件入口。更改会自动保存。
 
-当前 Release 为 **v1.2.5.0（跨版本增量更新）**，已设为 GitHub Latest；全新安装可直接使用完整安装包，已有 v1.2.4.7 安装请按 [发布操作说明](docs/release-1.2.5.0.md) 的引导升级。
+当前源码版本为 **v1.3.0.0（LMB 0.8.1 基线，本地构建）**。v1.2.5.0 的完整安装包与跨版本增量更新说明仍见 [发布操作说明](docs/release-1.2.5.0.md)；v1.3.0.0 运行目录由上游 `LarpMoreBetter-0.8.1.zip` 与 `packaging/frontier-launcher` 组装，并替换为本版启动器与中文引擎。
+
+### v1.3.0.0 的改动（跟随上游 LMB 0.8.1）
+
+- **引擎升级到 0.8.1**：`bin/larp.exe`、`bin/larp-znver5.exe` 与上游 0.8.1 发布包一致；着色器缓存进入 `v080-a` 纪元，首次启动需一次性重建，0.7.x 缓存不可复用。
+- **中文引擎由 v0.8.1 源码重编**：上游 0.8.1 已公开 GPL 源码，中文引擎不再停留在 0.7.0-experimental。补丁包含中文界面词条、`KAJN_RT_OFF` 关闭光追、`KAJN_AUDIO_GUARD` 音频防护、`KAJN_FSR31` 优先 FSR 3.1、`KAJN_XESS_TRACK` 统计、鼠标 LookInputBlock 小游戏右摇杆与 `KAJN_MOIRE` 自适应纹理稳定等；`KaJn/language/rebuild.py` 可按 `changes.zip` 从 `v0.8.1-source.zip` 一键重放并重编双架构引擎。
+- **Beer 原始反射（Beer RR）**：`rr_raw` 为 0.8.1 原生选项，改为常规「光影与反射」选项（默认关，PS5 Pro / 高端电脑预设开启）；同时适配 `rr_rt_blend`、`dlss_preset`、`streamline`、`dlss_nr` 等 0.8.1 新默认值，并补充 `rain_fix`、`ambient_lighting_quality`、`particle_lighting_quality`、`volumetrics_raymarch_quality` 等新键。
+- **TrueKeys 0.6.2 汉化版入口**：新增「额外内容 → TrueKeys 键位工具」，可一键安装到游戏目录（原 `amd_fidelityfx_loader_xbox.dll` 备份为 `_original`）、卸载恢复，以及按 `TRUEKEYS_BINDINGS_ONLY=1` 打开汉化原生键位界面；LMB 0.8.1 检测到 TrueKeys 标记会自动让出内置键鼠。
+- **界面文案**：游戏内叠加层新增 0.8.1 文案的中文对照（`KaJn/language/zh-CN/panel.tsv`，绘制时按英文原文匹配翻译），旧版词条继续保留。
 
 [与原版 LMB 的区别、整合项目与作者鸣谢](docs/changes-and-credits.md)
 

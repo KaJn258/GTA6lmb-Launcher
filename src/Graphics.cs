@@ -157,7 +157,6 @@ internal partial class Config {
             case "crowd_density":case "traffic_density":return "kajn_density";
             case "scroll_scope_zoom":return "kajn_scroll_scope_zoom";
             case "mouse_smooth":return "kajn_mouse_smooth";
-            case "rr_raw":return "kajn_rr_raw";
             case "dsp_reverb":return "kajn_dsp_reverb";
             case "wc_no_back":return "kajn_wc_no_back";
             default:return null;

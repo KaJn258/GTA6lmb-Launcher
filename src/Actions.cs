@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -154,6 +154,25 @@ internal partial class MainWindow {
         cols.Children.Add(a);cols.Children.Add(b);content.Children.Add(cols);
         if(mask<0)Hint("已检测到手动安装的 WorldSmith。为避免覆盖，内置开关暂不可用。");
         Hint("附加内容依赖已有游戏资源。开关控制本地 WorldSmith，不会修改账号。单机插件请在联机前关闭。");
+        Section("TrueKeys 键位工具");
+        bool tkReady=TrueKeys.StoreReady(),tkOn=tkReady&&TrueKeys.Installed(c);
+        var tkActions=new System.Collections.Generic.List<UIElement>();
+        if(tkReady){
+            tkActions.Add(Btn(tkOn?"重新安装":"安装到游戏目录",()=>{
+                if(!Yes("将向游戏目录写入 TrueKeys 加载器、truekeys.ini 与按键图标，原加载器备份为 amd_fidelityfx_loader_xbox_original.dll。继续吗？"))return;
+                try{TrueKeys.Install(c);Render(9,true);Status("TrueKeys 已安装到游戏目录");}catch(Exception ex){Alert(ex.GetBaseException().Message);}
+            }));
+            tkActions.Add(Gap());
+            tkActions.Add(Btn("打开键位界面",()=>Try(()=>TrueKeys.OpenEditor(c))));
+            if(tkOn){tkActions.Add(Gap());tkActions.Add(Btn("卸载",()=>{
+                if(!Yes("将恢复原版加载器，并把 truekeys.ini 改名保存为 truekeys.ini.disabled。继续吗？"))return;
+                try{TrueKeys.Uninstall(c);Render(9,true);Status("TrueKeys 已卸载");}catch(Exception ex){Alert(ex.GetBaseException().Message);}
+            }));}
+        }
+        content.Children.Add(Item("TrueKeys 0.6.2 汉化版",
+            tkReady?(tkOn?"已安装到游戏目录：TrueKeys 接管键鼠，LMB 内置键鼠自动让路；键位在原生界面修改，保存后下次启动生效。":"尚未安装。安装后通过游戏目录的 FidelityFX 加载器随游戏启动，后台运行时可打开原生键位界面。"):"组件缺失（KaJn\\truekeys），请重新解压完整发布包。",
+            tkReady?Row(tkActions.ToArray()):(UIElement)Btn("重新安装发布包",()=>Status("请重新解压完整发布包以补齐 KaJn\\truekeys"))));
+        Hint("TrueKeys 替换游戏目录的 amd_fidelityfx_loader_xbox.dll（原文件保留为 _original）。安装/卸载只改动游戏目录的加载器、truekeys.ini、truekeys.ini.disabled 与 input_icons_truekeys.gfx；建议先退出游戏。");
         Section("已安装模组",Row(Link("导入文件夹",()=>ImportMod(PickDir())),Gap(),Btn("＋  从文件导入",()=>ImportMod(PickFile("模组文件|*.dll;*.asi;*.zip;*.7z;*.rar")),true)));
         Hint("支持 DLL、ASI、ZIP、7Z 和 RAR。新导入的模组默认关闭，同包插件一起切换。仅启用可信来源的插件。");
         var entries=Library.List();

@@ -123,7 +123,7 @@ internal static class Smoke {
             }
             Check(c.Fields.Count(x=>x.Key=="scroll_scope_zoom")==1&&c.Get("scroll_scope_zoom").Tab=="键鼠与手柄"&&c.Get("scroll_scope_zoom").Value=="on"&&c.Get("scroll_scope_zoom").Items.SequenceEqual(new[]{"on","off"}),"scroll_scope_zoom option");
             Check(c.Fields.Count(x=>x.Key=="mouse_smooth")==1&&c.Get("mouse_smooth").Tab=="键鼠与手柄"&&c.Get("mouse_smooth").Value=="auto"&&c.Get("mouse_smooth").Items.SequenceEqual(new[]{"auto","off","realcam"}),"mouse_smooth option");
-            Check(c.Fields.Count(x=>x.Key=="rr_raw")==1&&c.Get("rr_raw").Tab=="光影与反射"&&c.Get("rr_raw").Value=="on"&&c.Get("rr_raw").Items.SequenceEqual(new[]{"on","off"}),"rr_raw option");
+            Check(c.Fields.Count(x=>x.Key=="rr_raw")==1&&c.Get("rr_raw").Tab=="光影与反射"&&c.Get("rr_raw").Value=="off"&&c.Get("rr_raw").Items.SequenceEqual(new[]{"off","on"}),"rr_raw option (native 0.8.1)");
             Check(c.Fields.Count(x=>x.Key=="dsp_reverb")==1&&c.Get("dsp_reverb").Tab=="性能与诊断"&&c.Get("dsp_reverb").Value=="on"&&c.Get("dsp_reverb").Items.SequenceEqual(new[]{"on","dry","off"}),"dsp_reverb option");
             Check(c.Fields.Count(x=>x.Key=="wc_no_back")==1&&c.Get("wc_no_back").Tab=="性能与诊断"&&c.Get("wc_no_back").Value=="off"&&c.Get("wc_no_back").Items.SequenceEqual(new[]{"off","on"}),"wc_no_back option");
             Check(c.Fields.All(x=>x.Key!="neural_rendering_scale")&&Core.ReadResource("options").IndexOf("neural_rendering_scale",StringComparison.Ordinal)<0&&Core.ReadResource("catalog").IndexOf("neural_rendering_scale",StringComparison.Ordinal)<0,"no fake neural_rendering_scale");
@@ -131,23 +131,23 @@ internal static class Smoke {
         }
     }
     static void SandwichGatingTest(){
-        Check(Config.Capability("fov_third_on_foot")=="kajn_fov"&&Config.Capability("crowd_density")=="kajn_density"&&Config.Capability("scroll_scope_zoom")=="kajn_scroll_scope_zoom"&&Config.Capability("mouse_smooth")=="kajn_mouse_smooth"&&Config.Capability("rr_raw")=="kajn_rr_raw"&&Config.Capability("dsp_reverb")=="kajn_dsp_reverb"&&Config.Capability("wc_no_back")=="kajn_wc_no_back"&&Config.Capability("resolution")==null,"capability mapping");
-        string[] managed={"fov_third_on_foot","fov_third_vehicle","fov_first_on_foot","fov_first_vehicle","crowd_density","traffic_density","scroll_scope_zoom","mouse_smooth","rr_raw","dsp_reverb","wc_no_back"};
+        Check(Config.Capability("fov_third_on_foot")=="kajn_fov"&&Config.Capability("crowd_density")=="kajn_density"&&Config.Capability("scroll_scope_zoom")=="kajn_scroll_scope_zoom"&&Config.Capability("mouse_smooth")=="kajn_mouse_smooth"&&Config.Capability("rr_raw")==null&&Config.Capability("dsp_reverb")=="kajn_dsp_reverb"&&Config.Capability("wc_no_back")=="kajn_wc_no_back"&&Config.Capability("resolution")==null,"capability mapping");
+        string[] managed={"fov_third_on_foot","fov_third_vehicle","fov_first_on_foot","fov_first_vehicle","crowd_density","traffic_density","scroll_scope_zoom","mouse_smooth","dsp_reverb","wc_no_back"};
         using(var f=new SandwichFixture("gate")){
             var c=new Config();
             Check(c.UseChinese&&c.Feature("kajn_sandwich_qol")&&c.Sandwich("kajn_sandwich_qol"),"root capability detected");
             Check(new[]{"kajn_fov","kajn_density","kajn_scroll_scope_zoom","kajn_mouse_smooth","kajn_rr_raw","kajn_dsp_reverb","kajn_wc_no_back","kajn_nr_live"}.All(c.Sandwich),"granular capabilities inherit root");
-            Check(managed.All(c.Available)&&c.Available("resolution")&&c.Fields.All(x=>!x.Key.StartsWith("dlss_nr")),"new options enabled; native NR rows absent");
+            Check(managed.All(c.Available)&&c.Available("resolution")&&c.Available("rr_raw")&&c.Fields.All(x=>!x.Key.StartsWith("dlss_nr")),"new options enabled; rr_raw native; native NR rows absent");
         }
         using(var f=new SandwichFixture("granular-override",true,true,"kajn_rr_raw = 0\nkajn_fov = 0\nkajn_dsp_reverb = 1\n")){
             var c=new Config();
             Check(c.UseChinese&&c.Sandwich("kajn_mouse_smooth")&&!c.Sandwich("kajn_rr_raw")&&!c.Sandwich("kajn_fov")&&c.Sandwich("kajn_dsp_reverb"),"granular switches override root");
-            Check(!c.Available("fov_third_on_foot")&&!c.Available("rr_raw")&&c.Available("dsp_reverb")&&c.Available("crowd_density"),"granular availability");
+            Check(!c.Available("fov_third_on_foot")&&c.Available("rr_raw")&&c.Available("dsp_reverb")&&c.Available("crowd_density"),"granular availability");
         }
         using(var f=new SandwichFixture("granular-only",true,false,"kajn_mouse_smooth = 1\n")){
             var c=new Config();
             Check(c.UseChinese&&!c.Feature("kajn_sandwich_qol")&&!c.Sandwich("kajn_sandwich_qol")&&c.Sandwich("kajn_mouse_smooth")&&!c.Sandwich("kajn_rr_raw"),"granular key without root");
-            Check(c.Available("mouse_smooth")&&!c.Available("rr_raw"),"granular-only availability");
+            Check(c.Available("mouse_smooth")&&c.Available("rr_raw"),"granular-only availability");
         }
         using(var f=new SandwichFixture("old-cn",true,false)){
             var c=new Config();
