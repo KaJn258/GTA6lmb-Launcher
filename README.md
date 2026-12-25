@@ -9,6 +9,9 @@
 ### v1.3.1.0 的改动（内置 Xbox 脉冲扳机震动）
 
 - **ImpulseTriggersVI 0.3.0 直接内置**：`mods\ImpulseTriggersVI.dll`（SHA-256 `28BA1069…3D4F`）与默认 `mods\ImpulseTriggersVI.ini` 随包启用，许可与说明放在 `KaJn\licenses\impulsetriggersvi`（GPL-3.0-or-later，含 MinHook / gta6master / DriveLab 声明）。
+- **DLSS 5 神经渲染画面错误修复（上游 PR #444 + #639）**：0.8.1 的 DLSS 5 NR 在色调映射前的线性/scRGB 画面回调上运行并会从 Streamline 启动线程初始化 host 设备，导致开 `dlss_nr` + Streamline 时卡 `slInit`，且 NR 输出偏暗/颜色错误；已合入 #444（把 NR 移到 present 阶段对完成后的 HDR10/SDR 画面执行，新增 `nrpresent.rs/hlsl`）与 #639（`probed_builds` 不再初始化 host），并重编四套引擎、更新 `engine.ini`。
+- **NGX Updater 残留清理**：NVIDIA 的 `nvngx_update.exe` 由游戏进程经 NGX / Streamline / DLSS 启动，游戏异常退出或被强杀后可能残留并持有驱动/NGX 句柄，导致下一次启动卡在初始化（VODKA 同样遇到过）。启动器现在在每次启动前与游戏退出后清理孤儿 `nvngx_update.exe`（父进程已退出或 PID 被复用；不碰仍在运行的游戏所拥有的 updater），避免“能开一次、再开就打不开”。
+- **RTX 50 防卡死加固**：RTX 50 系列上启动器始终注入 `LARP_FG_BACKEND=ngx`（原生 NGX 帧生成，原生支持 3×–6× MFG），并忽略 `mfg_unlocker = on`（通过 `KAJN_MFG=off` 阻止加载 MFG Unlocker）。此前若不装 OptiScaler 而开着「MFG Unlocker = on + streamline = on + 6×」，LMB 0.8.1 的 Streamline 初始化在本机会卡住启动。
 - **兼容修复**：安装 OptiScaler 时启动器会强制 `LARP_FG_BACKEND=ngx`（LMB 原生 NGX 帧生成路径），避免 OptiScaler 的 DXGI 代理与 LMB 0.8.1 的 Streamline 后端（`LARP_FG_BACKEND=streamline`）在启动时冲突导致游戏卡在初始化、窗口打不开。
 - **开关位置**：启动器「键鼠与手柄」页新增「**Xbox 脉冲扳机震动**」开关，启用/停用以 `mods\ImpulseTriggersVI.dll` ↔ `.dll.off` 重命名实现并校验哈希，重启游戏生效；`ImpulseTriggersVI.dll` 纳入内置模组，不出现在外部模组列表。
 - **效果**：保留 larp 原版握把震动，通过 GameInput 叠加左右扳机马达：左扳机轻刹底震 + 15 Hz ABS 点刹，右扳机起步牵引力、漂移、升挡、引擎损伤，撞击/落地双扳机脉冲；真实车轮滑移读取失败自动回退车身速度算法。仅支持游戏 1.0.2.1；需 `GameInputSvc` 服务运行；推荐 USB 或官方 Xbox 无线适配器（蓝牙通常不暴露扳机马达）。日志 `mods\ImpulseTriggersVI.log`，配置 `mods\ImpulseTriggersVI.ini` 保存后约 1 秒热重载。

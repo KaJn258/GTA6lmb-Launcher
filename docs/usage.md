@@ -130,6 +130,9 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 - **DLSS 5 神经渲染**：0.8.1 原生支持，模型在 `bin\dlss\nvngx_dlssnr.dll`；在「神经渲染」页开启 `dlss_nr` 并重启游戏，需要 DLSS 超分（选择其他超分时会自动改用 DLSS）。zeXPro 1.0.8 仅作旧引擎回退保留。
 - **MFG Unlocker**：`bin\mfg\MFGUnlocker.dll` 已随包并在「超分与帧生成」页显示「已安装并校验」。
 - **ViceWave 字幕**：`mods\ViceWave.dll` + `plugins\ViceWave\` 已内置并默认启用；在「额外内容」页的「ViceWave 罪城声浪 3.2.5 内置字幕」开关可切换（停用会把 DLL 改名为 `.off`）。进入可操作场景后等几秒、保持游戏窗口在前台，按 F1 打开设置面板，再按 F1 保存退出，F2 切换帮助。与 TrueKeys 同开时先看各自冲突提示；诊断日志位于 `%LOCALAPPDATA%\VWCoreProbe`。
+- **DLSS 5 神经渲染画面错误**：0.8.1 的 DLSS5 NR 在调色前线性画面上运行且启动线程初始化会卡 Streamline，导致画面偏暗/颜色错误和 `dlss_nr + Streamline` 启动卡死；已合入上游 PR #444 + #639 并重编四套引擎。开启 `dlss_nr` 时画面应恢复正常亮度与色彩；若仍异常可先关闭 `dlss_nr` 对照。
+- **残留 NGX Updater 清理**：每次点「开始游戏」前和游戏退出后，启动器会自动结束孤儿 `nvngx_update.exe`（NVIDIA DLSS/NGX 的更新器进程；父进程已退出或 PID 被复用）。若此前强杀过游戏，它们的残留可能占着驱动句柄导致再次启动卡住；现在会自动清掉，正常退出时也不影响其他程序。
+- **RTX 50 启动加固**：RTX 50 系列上启动器固定使用原生 NGX 帧生成（`LARP_FG_BACKEND=ngx`），不会走本机会卡死的 Streamline 后端，并自动忽略 `MFG Unlocker = on`（RTX 50 原生已支持 3×–6×，无需解锁器）。所以 RTX 50 上「MFG Unlocker」保持自动即可；若误点「额外内容」的 OptiScaler「卸载」，同时又会回落到 Streamline 路径，此时重新点「安装到 bin 并启用」或在启动器保持默认即可。
 - **启动兼容**：安装 OptiScaler 后启动器会自动设置 `LARP_FG_BACKEND=ngx`（原生 NGX 帧生成路径），避免 OptiScaler 代理与 LMB 0.8.1 的 Streamline 后端冲突导致游戏卡在启动、窗口不出现；卸载 OptiScaler 即恢复原后端。若更新启动器后仍卡住，先在「额外内容」卸载 OptiScaler（或把 `bin\dxgi.dll` 改名为 `.off`）恢复进游戏，并把 `logs\play.log` 尾部反馈给作者。
 - **XeSS 帧生成（OptiScaler）**：在「额外内容 → XeSS 帧生成（OptiScaler）」点「安装到 bin 并启用」，会写入 `dxgi.dll`、`OptiScaler.ini`、`OptiScaler\`、`Licenses\`，自动停用旧 CUDA XeSS/DLSS 代理并切到 LMB 原生 + 帧生成器 `dlss`。游戏内「帧生成」保持开启（建议 4×）；进游戏按 **Insert** 呼出 OptiScaler 菜单，Frame Gen 页应显示 `ON 4x`（内置预设已填 `FGInput=upscaler`、`FGOutput=dlssg`、`FGNvngxReplacement=XeMFG XMX`）。「应用内置预设」可恢复 INI，「卸载」只删除与内置清单哈希一致的文件。
 - **Beer RR + 帧生成闪烁修复**：0.8.1 引擎已合入上游 #452 / #826（`rrraw` stamp 回读环满后不再回退 RR/每帧重置历史）。此前 MVFG、CUDA XeSS 旧代理等任何帧生成路径与 `rr_raw=on` 同开时的画面/线条闪烁应消失；若仍遇到，可先关 `rr_raw` 对比并保留 `logs/play.log`。

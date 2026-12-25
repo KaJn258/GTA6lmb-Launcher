@@ -4,6 +4,31 @@
 
 [上游 LMB v0.8.1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.8.1) · [启动器源码](https://github.com/KaJn258/GTA6lmb-Launcher)
 
+## 0.14 v1.3.1.0：DLSS 5 神经渲染画面变暗/错误修复（上游 PR #444 + #639）
+
+- **现象**：用户截图显示游戏画面整体极暗（仅 HUD 与场景轮廓微弱可见），此时 `dlss_nr = on`（model b / intensity 0.15 / standard）在第一帧 `DLSS 5 neural rendering: first frame evaluated` 后立即出现；无论是否安装 OptiScaler 均出现（23:54 带 OptiScaler 与 23:56 无 OptiScaler 两次运行日志一致，并伴随首帧附近的 `queues: a wait for a memory value was not met at a present` 警告），因此不是 OptiScaler 引起。
+- **上游根因**（PR #444）：`0.8.1` 里 DLSS 5 NR 在 FidelityFX 超分回调（色调映射/曝光之前的 scene-linear AP1 R16G16B16A16_FLOAT）上执行，而 DLSS 5 需要显示就绪的 sRGB 画面 → 高光被裁、颜色反转/偏暗，且模型看不到游戏最终调色；同时 `nr::ngx_dir()` 在 Streamline 启动线程调用 `probed_builds()` 会经由 `host::host()` 提前创建设备并卡死 `slInit`（PR #639 / issue #591，“dlss_nr=true + Streamline 挂在 slInit”——也解释了此前 23:13/23:16/23:40 的 Streamline 卡死，并不只是 OptiScaler/解锁器）。
+- **合入**（上游标签 base `eb5ba056`，对 merged 与 official-patched 树均 `git apply --check` 通过）：
+  - #444：新增 `crates/larp-gpu/src/nrpresent.rs` + `nrpresent.hlsl`、`barriers::around_uav`、`resource.rs` 相关、`lib.rs` 注册；`host.rs` 在 `present_plain` 呈现完成后对最终 HDR10/SDR 画面运行 NR（帧生成/后缓冲拷贝之前）；`dlss.rs` / `dlssfg.rs` 停止在超分回调里喂 NR；`nr.rs` 调整；
+  - #639（已含在 #444 中）：`nr.rs` 的 `probed_builds` 改用 `mfg::arch()` + `host::host_if_initialized()`，不在 Streamline 启动线程创建设备。
+- **重编**：官方与中文各两套引擎全部重编；安装后更新 `KaJn/language/engine.ini`、`bin/BUILD.txt`、`bin/SHA256SUMS.txt` 哈希，`changes.zip` 收录新增/改动文件并 `rebuild.py --check` 通过。本机运行目录已再次从 `KaJn/optiscaler` 恢复 OptiScaler（94 文件，`dxgi.dll` `F34EBCF8…`，预设 ini）并清理 `bin/RTXMFG-*` 残留。
+- **说明**：如果实测画面在 DLSS5 NR 修复后仍异常，可临时把 `dlss_nr` 关掉对照；`NAM`等无关。
+
+## 0.13 v1.3.1.0：清理残留的 nvngx_update.exe（NGX Updater）进程
+
+- **来源**：用户指出 VODKA 之前遇到过同样问题——游戏结束后残留 `nvngx_update.exe` 进程，部分进程持有句柄导致下一次无法启动。23:55 进程检查证实：`larp-znver5-cn.exe`（PID 6304）运行期间会派生约 25 个 `nvngx_update.exe`（DriverStore\nv_dispi.inf_amd64_…\nvngx_update.exe，`-api update -cmsid … -feature dlss/dlssg/dlssd/dlssnr -gpuarch 352`），父进程为游戏引擎；若游戏被强杀或退出异常，这些 updater 可成为孤儿进程。
+- **修复**：新增 `src/NgxUpdater.cs`；`GameSession.Run` 在 `Core.Run` 启动前与游戏退出后（finally）调用 `NgxUpdater.Clean()`。只清理孤儿 updater：其 `ParentProcessId` 已不存在或父进程启动时间晚于子进程（PID 被复用）；父进程仍存活时不动，避免误杀其他正在运行的游戏/NVIDIA 组件。
+- **说明**：这与前述 Streamline 初始化卡死（OptiScaler/MFG Unlocker 的 Hook 与 LMB 后端冲突）是两类独立问题；两者现在都已防护：RTX 50 强制 `ngx` 后端并忽略 MFG Unlocker，同时清理 NGX Updater 残留。
+## 0.12 v1.3.1.0 热修二：再次启动卡死的根因与 RTX 50 加固（23:55）
+
+- **现象**：首次（23:46:48–23:48:06）在修复后的启动器下成功进入游戏并跑通 `fg_state backend=ngx req_mult=4 eff_mult=4 status=ok`（OptiScaler XeMFG 帧生成正常）；随后退出游戏再点开始，第二次（23:48:43）进程 25804 卡住无窗口。
+- **根因（两件事叠加）**：
+  1. 首次游戏退出后（23:48:26）`bin\dxgi.dll` 与 `bin\OptiScaler\` 下与内置清单哈希一致的文件被「额外内容」页的**卸载**按钮删除（可能误触）：该实现只删哈希一致的文件，被游戏内保存改写过的 `OptiScaler.ini` 与日志保留下来，所以目录看起来还在；此时 `OptiScaler.Installed()` 变 false，启动器不再注入 `ngx`。
+  2. 用户随后在启动器把帧生成改为 6×、`mfg_unlocker` 设为 auto→on（备份 23:48:35/36）。第二次启动 `MFG Unlocker 1.7.3` 被加载（`KaJn MFG 1.7.3: 1 / RTX 5070 Ti / 6x`），`launch.ps1` 自动选择 `LARP_FG_BACKEND=streamline`；本机 LMB 0.8.1 的 Streamline 初始化阶段（`slfg` 后 / MFG Unlocker 的 `slInit` 等 detour 安装后）再次卡死，日志停在 `SysDependency futex: installed`（RTXMFG 日志 heartbeat 一直 `route=pending`）。
+- **加固**（`Config.Launch`）：识别 RTX 50（`\bRTX\s*50\d\d`）后，① 始终注入 `LARP_FG_BACKEND=ngx`（不再走会卡死的 Streamline 后端；RTX 50 原生 3×–6× MFG 足够，无需 MFG Unlocker）；② `KAJN_MFG=off`，忽略 `mfg_unlocker=on`，注入块不再加载 MFG Unlocker。OptiScaler 已安装时同样走 `ngx`。
+- **本机运行目录恢复**：已结束卡死进程 25804；从 `KaJn\optiscaler` 按清单把 94 个文件重新装回 `bin`（`dxgi.dll` `F34EBCF8…`、`OptiScaler.ini` 还原内置预设，游戏内保存的语义相同 diff=0）；`options.ini` 的 `mfg_unlocker` 改回 `auto`（`streamline=on` 保留但被 `ngx` 覆盖）。
+- **已删除/更新文件**：新 ZIP 与 Release 资产更新（见校验清单）；重编启动器 Smoke 112 + 跨版本 54 通过。
+
 ## 0.11 v1.3.1.0 热修：OptiScaler 与 Streamline 后端冲突导致打不开游戏
 
 - **现象**：安装 OptiScaler 后（`bin\dxgi.dll`）启动游戏，`play.log` 停在 `larp_gpu::slfg: frame generation: Streamline backend asked for (LARP_FG_BACKEND=streamline)`，进程不再前进、主窗口不出现（23:13 / 23:16 / 23:40 三次运行一致；安装 OptiScaler 前 23:11 正常运行）。

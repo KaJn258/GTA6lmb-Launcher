@@ -22,10 +22,13 @@ internal sealed class GameSession:IDisposable {
         Neural.Prepare(info.EnvironmentVariables["KAJN_NR"],info.EnvironmentVariables["KAJN_NR_CARD"]);
         try{
             if(!stop.WaitOne(0)){
+                try{NgxUpdater.Clean();}catch(Exception){}
                 try{Core.Run(info,log);}
                 catch(IOException){if(!stop.WaitOne(0))throw;}
             }
         }finally{
+            // 游戏退出（含强杀/崩溃）后 nvngx_update.exe 可能残留并持有驱动句柄，阻塞下一次启动。
+            try{NgxUpdater.Clean();}catch(Exception){}
             // Files can remain mapped briefly during DXGI teardown.
             for(int retry=0;;retry++){
                 try{Neural.Restore();break;}

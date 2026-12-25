@@ -766,6 +766,8 @@ internal partial class Config {
         Core.Write(Core.P(@"bin\KaJn-run.ps1"),Core.Runner(File.ReadAllText(Core.P(@"bin\launch.ps1"))),true);
         var info=Core.Script(@"bin\KaJn-run.ps1","-NoAutoPreset"+(Opt.Read("_console")=="s"?" -SeriesS":""));
         var vars=info.EnvironmentVariables;
+        // RTX 50 原生支持 3×–6× MFG，不需要 MFG Unlocker；该解锁器在 RTX 50 + Streamline 下会卡住启动。
+        bool rtx50=Regex.IsMatch(h.Gpu??"",@"\bRTX\s*50\d\d",RegexOptions.IgnoreCase);
         vars["KAJN_INI"]=Game.PathName;vars["KAJN_DATA"]=Data;vars["KAJN_LOGS"]=Logs;
         vars["KAJN_PROXY"]=Legacy(Mode)?"1":"0";
         bool cuda=!amd&&Mode=="cuda"&&new[]{"2x","3x","4x"}.Contains(Get("frame_generation").Value);
@@ -774,7 +776,7 @@ internal partial class Config {
         vars["KAJN_DRIVE"]=Driving?"1":"0";
         vars["KAJN_CAMERA"]=Get("NativeAim").Value=="on"?"direct":"stick";
         vars["KAJN_MAP"]=Get("MenuMouse").Value=="on"?"1":"0";
-        vars["KAJN_MFG"]=amd?"off":Opt.Read("mfg_unlocker","auto");
+        vars["KAJN_MFG"]=amd||rtx50?"off":Opt.Read("mfg_unlocker","auto");
         vars["KAJN_AMD"]=amd?"1":"0";
         vars["KAJN_AMD_SAFE"]=safe?"1":"0";
         vars["KAJN_RATE"]=SafeRate(h);
@@ -811,7 +813,7 @@ internal partial class Config {
         // OptiScaler 以 DXGI 代理加载后会 Hook Streamline 的 interposer；LMB 0.8.1 的 Streamline 后端
         // (LARP_FG_BACKEND=streamline) 在其 slInit/设备创建阶段会卡死。安装 OptiScaler 时改用原生 NGX
         // 帧生成路径（LARP_FG_BACKEND=ngx），由 OptiScaler 接管 DLSS-G / 用 XeMFG XMX 生成帧。
-        if(OptiScaler.Installed())vars["LARP_FG_BACKEND"]="ngx";
+        if(OptiScaler.Installed()||rtx50)vars["LARP_FG_BACKEND"]="ngx";
         Neural.Configure(this,h,info);
         return info;
     }
