@@ -95,7 +95,7 @@ HDR 调校	picture	hdr_dither	HDR 抖动	在天空和雾气等渐变中加入细
 纹理与细节	untested	ped_prop_max_texture_quality	行人配饰纹理	行人配饰最高纹理品质。	default,low,medium,high,ultra	
 进阶画质	untested	pom_quality	视差遮蔽品质	视差遮蔽贴图品质。	default,low,medium,high,ultra	
 光影与反射	untested	rt_directional_shadows	光追太阳阴影	太阳光线追踪阴影。	default,low,medium,high,ultra	
-光影与反射	untested	rt_local_shadows	光追局部阴影	局部光源的光线追踪阴影。	default,low,medium,high,ultra	
+光影与反射	untested	rt_local_shadows	光追局部阴影	局部光源的光线追踪阴影（下次启动生效）。已内置局部阴影降噪着色器替换（VODKA R13 修复），不再被「树木与贴图防闪烁」锁定回默认。	default,low,medium,high,ultra	
 纹理与细节	untested	rt_lod_light_shadows	光追远景灯光	远景灯光的光线追踪阴影。	default,off,on	
 光影与反射	untested	rt_dynamic_shadows	光追动态阴影	移动物体的光线追踪阴影。	default,off,on	
 光影与反射	untested	shadow_alpha_shadow_quality	半透明阴影品质	半透明表面的阴影品质。	default,low,medium,high,ultra	

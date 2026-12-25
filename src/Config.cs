@@ -525,7 +525,9 @@ internal partial class Config {
     public string GameFolder,Data,Cache,Pipeline,Logs,Tid,Mode,OriginalMode;
     public List<Field> Fields=new List<Field>();
     // 树木与贴图防闪烁开启时覆盖并锁定的游戏选项。
-    public static readonly string[] TreeKeys={"rt_lod_light_shadows","volumetrics_raymarch_resolution_unclamped","rt_local_shadows","tree_tessellation_enabled"};
+    // 「光追局部阴影」不再锁定：0.8.1 运行目录内置了局部阴影去噪着色器替换（VODKA R13 的九采样/跨记录修复），
+    // 非默认级别可自由调整，仅在下一次启动生效。
+    public static readonly string[] TreeKeys={"rt_lod_light_shadows","volumetrics_raymarch_resolution_unclamped","tree_tessellation_enabled"};
     bool persistPrefs;
     public Field Get(string key){return Fields.First(f=>f.Key==key);}
     public static bool LockedByTrees(string key){return Array.IndexOf(TreeKeys,key)>=0;}

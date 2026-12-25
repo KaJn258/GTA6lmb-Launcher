@@ -12,6 +12,7 @@
 - **中文引擎由 v0.8.1 源码重编**：上游 0.8.1 已公开 GPL 源码，中文引擎不再停留在 0.7.0-experimental。补丁包含中文界面词条、`KAJN_RT_OFF` 关闭光追、`KAJN_AUDIO_GUARD` 音频防护、`KAJN_FSR31` 优先 FSR 3.1、`KAJN_XESS_TRACK` 统计、鼠标 LookInputBlock 小游戏右摇杆与 `KAJN_MOIRE` 自适应纹理稳定等；`KaJn/language/rebuild.py` 可按 `changes.zip` 从 `v0.8.1-source.zip` 一键重放并重编双架构引擎。
 - **Beer 原始反射（Beer RR）**：`rr_raw` 为 0.8.1 原生选项，改为常规「光影与反射」选项（默认关，PS5 Pro / 高端电脑预设开启）；同时适配 `rr_rt_blend`、`dlss_preset`、`streamline`、`dlss_nr` 等 0.8.1 新默认值，并补充 `rain_fix`、`ambient_lighting_quality`、`particle_lighting_quality`、`volumetrics_raymarch_quality` 等新键。
 - **ViceWave 3.2.5 字幕内置**：`mods/ViceWave.dll` 与 `plugins/ViceWave` 已随包内置（独立核心、简繁字幕库、显示组件），「额外内容」页提供开关（切换 `.off`），进游戏后 F1 打开设置面板、F2 帮助。上游 LMB 0.8.1 的 mods 加载器直接加载该 DLL。
+- **光追局部阴影解锁 + VODKA 局部阴影修复移植**：从 VODKA Nexus R13 的 `vodka/core/shader-replace` 取出两个局部阴影降噪程序的编译替换（`c07823591d4c66c0.compute.dxil` / `b1eb5db361c10621.compute.dxil`，分别带 SH4 的单记录九采样归一化与 SH11 的跨图集记录深度测试邻域），放入 `bin/shader-replace/` 并随 `shader_replace = auto` 自动加载。「树木与贴图防闪烁」不再强制锁定「光追局部阴影」为默认，该选项恢复可调（下次启动生效）。
 - **DLSS 5 神经渲染改用 0.8.1 原生**：上游 0.8.1 已内置原生 NGX 神经渲染（`dlss_nr` / `LARP_DLSS_NR`），本包把随附的 `nvngx_dlssnr.dll` 放到 `bin/dlss/`，启动器恢复原生「神经渲染」选项（开关、构建、强度、结构、色调、肤色、模型、网络、自动遮罩），开启时自动把超分切到 DLSS；旧 zeXPro 1.0.8 仅作回退保留。
 - **MFG Unlocker 1.7.3 内置**：`bin/mfg/MFGUnlocker.dll`（SHA-256 `AE31D1D4…DB7C`）随包，修复「文件缺失或校验失败」。
 - **TrueKeys 0.6.2 汉化版入口**：新增「额外内容 → TrueKeys 键位工具」，可一键安装到游戏目录（原 `amd_fidelityfx_loader_xbox.dll` 备份为 `_original`）、卸载恢复，以及按 `TRUEKEYS_BINDINGS_ONLY=1` 打开汉化原生键位界面；LMB 0.8.1 检测到 TrueKeys 标记会自动让出内置键鼠。
