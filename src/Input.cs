@@ -169,5 +169,111 @@ internal partial class Config {
         string path=Core.P(MfgPath);
         return File.Exists(path)&&Core.Hash(path)=="AE31D1D40AD47C017E7A61C94B40EE828475EBC544BF4A84711C70B7FA46DB7C";
     }
+    // LarpSandwich QoL `scroll_scope_zoom` lives in controls.ini (and in lmb.toml when a unified
+    // config is present). Read it back so F10 changes reach the launcher; write both on save/launch.
+    public const string ScopeZoomKey="scroll_scope_zoom";
+    static string OnOff(string raw){
+        string v=(raw??"").Trim();
+        int cut=v.IndexOfAny(new[]{';','#'});
+        if(cut>=0)v=v.Substring(0,cut).Trim();
+        v=v.Trim('"','\'').ToLowerInvariant();
+        if(v=="1"||v=="on"||v=="true"||v=="yes")return "on";
+        if(v=="0"||v=="off"||v=="false"||v=="no")return "off";
+        return "";
+    }
+    static string ReadLmbScopeZoom(string path){
+        if(!File.Exists(path))return "";
+        string section="";
+        foreach(string raw in File.ReadAllLines(path)){
+            string line=raw.TrimStart('\uFEFF').Trim();
+            if(line.Length==0||line.StartsWith("#")||line.StartsWith(";"))continue;
+            if(line.StartsWith("[")&&line.EndsWith("]")){section=line.Substring(1,line.Length-2).Trim();continue;}
+            if(!section.Equals("controls",StringComparison.OrdinalIgnoreCase))continue;
+            int eq=line.IndexOf('=');if(eq<1)continue;
+            if(line.Substring(0,eq).Trim()!=ScopeZoomKey)continue;
+            string parsed=OnOff(line.Substring(eq+1));if(parsed!="")return parsed;
+        }
+        return "";
+    }
+    static void WriteLmbScopeZoom(string path,bool on){
+        string text=File.ReadAllText(path);
+        bool crlf=text.Contains("\r\n");
+        string[] lines=text.Replace("\r\n","\n").Split('\n');
+        int header=-1,end=lines.Length;
+        for(int i=0;i<lines.Length;i++){
+            string t=lines[i].TrimStart('\uFEFF').Trim();
+            if(t.StartsWith("[")&&t.EndsWith("]")){
+                if(header>=0){end=i;break;}
+                if(t.Substring(1,t.Length-2).Trim().Equals("controls",StringComparison.OrdinalIgnoreCase))header=i;
+            }
+        }
+        string row=ScopeZoomKey+" = "+(on?"true":"false");
+        if(header<0){
+            var list=lines.ToList();
+            if(list.Count>0&&list[list.Count-1]=="")list.RemoveAt(list.Count-1);
+            if(list.Count>0&&list[list.Count-1].Trim()!="")list.Add("");
+            list.Add("[controls]");list.Add(row);list.Add("");
+            lines=list.ToArray();
+        }else{
+            int found=-1;
+            for(int i=header+1;i<end;i++){
+                string t=lines[i].Trim();
+                if(t.Length==0||t.StartsWith("#")||t.StartsWith(";"))continue;
+                int eq=t.IndexOf('=');if(eq<1)continue;
+                if(t.Substring(0,eq).Trim()!=ScopeZoomKey)continue;
+                int hash=t.IndexOf('#',eq+1);
+                string comment=hash>=0?" "+t.Substring(hash).TrimEnd():"";
+                lines[i]=row+comment;
+                found=i;break;
+            }
+            if(found<0){
+                int after=header;
+                for(int i=header+1;i<end;i++){
+                    string t=lines[i].Trim();
+                    if(t.Length>0&&!t.StartsWith("#")&&!t.StartsWith(";"))after=i;
+                }
+                var list=lines.ToList();list.Insert(after+1,row);lines=list.ToArray();
+            }
+        }
+        string output=String.Join(crlf?"\r\n":"\n",lines);
+        Core.Write(path,output);
+    }
+    static string ControlsScopeZoom(){
+        return OnOff(new Ini(Core.P("controls.ini")).Read(ScopeZoomKey,""));
+    }
+    public static string LocalScopeZoom(){
+        string ctl=ControlsScopeZoom(),toml=ReadLmbScopeZoom(Core.P("lmb.toml"));
+        if(ctl!=""&&toml!=""&&ctl!=toml){
+            try{
+                var c=new FileInfo(Core.P("controls.ini"));var t=new FileInfo(Core.P("lmb.toml"));
+                return t.LastWriteTimeUtc>c.LastWriteTimeUtc?toml:ctl;
+            }catch{return toml;}
+        }
+        return toml!=""?toml:ctl;
+    }
+    void ReadScopeZoom(){
+        if(!Sandwich("kajn_scroll_scope_zoom"))return;
+        string value=LocalScopeZoom();if(value=="")return;
+        var f=Get(ScopeZoomKey);
+        if(f.Value==value)return;
+        if(!f.Items.Contains(value))f.Items.Add(value);
+        f.Value=value;
+    }
+    public void EnsureScopeZoom(){
+        if(!Sandwich("kajn_scroll_scope_zoom"))return;
+        string want=Get(ScopeZoomKey).Value=="off"?"off":"on";
+        string ctlPath=Core.P("controls.ini");
+        string current=ControlsScopeZoom();
+        if(current!=want&&!(current==""&&want=="on")){
+            var ctl=new Ini(ctlPath);
+            ctl.Set(ScopeZoomKey,want=="on"?"1":"0");
+            ctl.Save();
+        }
+        string lmbPath=Core.P("lmb.toml");
+        if(File.Exists(lmbPath)){
+            string toml=ReadLmbScopeZoom(lmbPath);
+            if(toml!=want&&!(toml==""&&want=="on"))WriteLmbScopeZoom(lmbPath,want=="on");
+        }
+    }
 }
 }

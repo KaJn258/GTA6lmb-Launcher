@@ -70,7 +70,7 @@ internal partial class MainWindow:Window {
         var d=new Microsoft.Win32.OpenFileDialog{Filter=filter,CheckFileExists=true};return d.ShowDialog(this)==true?d.FileName:null;
     }
     static string Display(string v){
-        string raw="borderless 无边框全屏|fullscreen 独占全屏|windowed 窗口化|nis NVIDIA NIS|cas FidelityFX CAS|standard 标准 (RTX 50)|fp16 FP16 (RTX 20–40)|stick_clicks 双摇杆按下 (L3+R3)|steam_grip Steam 右背键|vibration 震动反馈|wall 阻尼墙|compact 精简|full 完整|default 默认|auto 自动|off 关闭|on 开启|high 高|ultra 超高|ultra+ 极高|medium 中|low 低|quality 质量|balanced 均衡|performance 性能|native 原生|unlimited 不限|monitor 跟随显示器|display 跟随显示器|quick 快捷侧栏|classic 完整菜单|game 游戏原生|none 无|primary 主显示器|screen edges 屏幕边缘|centered 居中|full 完整|1 level down 降低一级|2 levels down 降低两级|boost 增强|ultra quality 超高质量|ultra performance 超级性能|menu 跟随游戏菜单|cap 限制帧率|smooth 平滑|static 固定|intro 开场动画|once 仅首次|all 全部|dlss-rr DLSS 光线重建|xess XeSS|crisp 清晰|raw 原始|rr 光线重建|bypass 绕过|stripped 精简|pairs 成对|title 游戏默认|fast 高性能核心|no-lpe 禁用低功耗核心|free 自由调度|max 最高|keys 键盘鼠标|playstation PlayStation|xbox Xbox|red 红色|amber 琥珀色|magenta 品红|white 白色|weak 弱|strong 强|split 分区|map 地图|skodar Skodar|renodx RenoDX|renodrt RenoDRT|dittosr DittoSR|ditto Ditto|reinhard Reinhard";
+        string raw="borderless 无边框全屏|fullscreen 独占全屏|windowed 窗口化|nis NVIDIA NIS|cas FidelityFX CAS|standard 标准 (RTX 50)|fp16 FP16 (RTX 20–40)|stick_clicks 双摇杆按下 (L3+R3)|steam_grip Steam 右背键|vibration 震动反馈|wall 阻尼墙|compact 精简|full 完整|default 默认|auto 自动|off 关闭|on 开启|realcam RealCam 镜头惯性|dry 等响度干声直通|high 高|ultra 超高|ultra+ 极高|medium 中|low 低|quality 质量|balanced 均衡|performance 性能|native 原生|unlimited 不限|monitor 跟随显示器|display 跟随显示器|quick 快捷侧栏|classic 完整菜单|game 游戏原生|none 无|primary 主显示器|screen edges 屏幕边缘|centered 居中|full 完整|1 level down 降低一级|2 levels down 降低两级|boost 增强|ultra quality 超高质量|ultra performance 超级性能|menu 跟随游戏菜单|cap 限制帧率|smooth 平滑|static 固定|intro 开场动画|once 仅首次|all 全部|dlss-rr DLSS 光线重建|xess XeSS|crisp 清晰|raw 原始|rr 光线重建|bypass 绕过|stripped 精简|pairs 成对|title 游戏默认|fast 高性能核心|no-lpe 禁用低功耗核心|free 自由调度|max 最高|keys 键盘鼠标|playstation PlayStation|xbox Xbox|red 红色|amber 琥珀色|magenta 品红|white 白色|weak 弱|strong 强|split 分区|map 地图|skodar Skodar|renodx RenoDX|renodrt RenoDRT|dittosr DittoSR|ditto Ditto|reinhard Reinhard";
         foreach(var x in raw.Split('|'))if(x.StartsWith(v+" ",StringComparison.Ordinal))return x.Substring(v.Length+1);
         return v.Length==2&&v.EndsWith("x")?v[0]+"×":v.Contains("x")&&Char.IsDigit(v[0])?v.Replace("x"," × "):v.ToUpperInvariant();
     }
@@ -236,7 +236,11 @@ internal partial class MainWindow:Window {
         var hero=new Border{Height=200,CornerRadius=new CornerRadius(16),Background=artwork,Margin=new Thickness(0,1,0,14)};
         var gradient=new LinearGradientBrush(Color.FromArgb(242,8,22,35),Color.FromArgb(15,8,22,35),0);
         var name=Txt(Core.Name,31,fg,true);
-        play=Btn(Config.ValidGame(c.GameFolder)?"▶    开始游戏":"选择游戏目录",()=>{if(game!=null)StopGame();else if(!busy)Play();},true);
+        play=Btn(Config.ValidGame(c.GameFolder)?"▶    开始游戏":"选择游戏目录",()=>{
+            if(game!=null)StopGame();
+            else if(precompile!=null&&precompile.IsRunning)Alert("着色器预编译仍在进行。请等待完成，或到「性能与诊断」取消后再启动游戏。");
+            else if(!busy)Play();
+        },true);
         play.Padding=new Thickness(32,12,32,12);play.FontSize=16;
         helpButton=Btn("使用说明",()=>Render(13));
         var h=Column(Txt("KaJn     /     LMB   v"+Core.VersionName(Core.Root),14,teal,true),Gap(1,7),name,Gap(1,26),Row(play,Gap(13),helpButton));
@@ -320,6 +324,7 @@ internal partial class MainWindow:Window {
         }
         if(tab==11){
             HardwareOptions();
+            PrecompileOptions();
             content.Children.Add(Item("运行日志",c.Logs,Row(Link("启动日志",()=>OpenLog("launch.log")),Link("游戏日志",()=>OpenLog("play.log")),Link("打开文件夹",()=>Folder(c.Logs)))));
             if(!amd){
                 string sample;
@@ -331,9 +336,11 @@ internal partial class MainWindow:Window {
             content.Children.Add(Item("本地备份","修改设置和安装更新时自动创建。",Link("浏览备份  ›",()=>Folder(Core.P(@"KaJn\backups")))));
         }
         if(tab==7||tab==5||tab==6)Hint("部分高级选项由游戏自行控制，可能没有可见效果。建议一次只调整一项，异常时恢复默认。");
+        var fields=c.Fields.Where(f=>f.Tab==tabs[tab]).OrderBy(f=>tab==2?(f.Key=="frame_generation"?0:f.Key=="mfg_unlocker"?1:2):tab==8&&f.Section=="bind"?0:1).ToList();
+        bool unavailable=fields.Any(f=>!c.Available(f.Key));
         var find=new TextBox{Width=195,VerticalAlignment=VerticalAlignment.Center,ToolTip="输入设置名称、说明或原始配置键"};
         Section("本页设置",Row(Txt("搜索",13,muted),Gap(),find));
-        var fields=c.Fields.Where(f=>f.Tab==tabs[tab]).OrderBy(f=>tab==2?(f.Key=="frame_generation"?0:f.Key=="mfg_unlocker"?1:2):tab==8&&f.Section=="bind"?0:1).ToList();
+        if(unavailable)Hint("本页部分 LarpSandwich QoL 设置需要匹配的新中文引擎（engine.ini 含 kajn_sandwich_qol = 1）。当前引擎未提供这些能力，相关选项已禁用且不会写入游戏设置。");
         var shown=new List<Border>();
         foreach(var f in fields){
             FrameworkElement control;
@@ -372,6 +379,11 @@ internal partial class MainWindow:Window {
                     control=Txt(f.Key=="pipeline_wait"?"完整等待 · 防闪烁":(Config.TreeValue(f.Key)=="off"?"关闭":"默认")+" · 防闪烁",13,teal);
                 if(c.Moire=="strong"&&f.Key=="upscaler_sharpening"&&c.UseChinese)
                     control=Txt("关闭 · 抑制摩尔纹",13,teal);
+                if(!c.Available(f.Key)){
+                    control.IsEnabled=false;
+                    control.ToolTip="需要支持 LarpSandwich QoL 的新中文引擎（kajn_sandwich_qol = 1）。当前引擎不读取此项，已禁用。";
+                    ToolTipService.SetShowOnDisabled(control,true);
+                }
             }
             var item=Item(f.Label,f.Help,control);item.ToolTip=f.Key;
             shown.Add(item);content.Children.Add(item);

@@ -135,6 +135,38 @@ internal partial class Config {
     public bool Feature(string key){
         return new Ini(Core.P(@"KaJn\language\engine.ini")).Read(key,"")=="1"&&UseChinese;
     }
+    // LarpSandwich QoL capabilities are advertised by the matching Chinese engine. The root
+    // marker `kajn_sandwich_qol = 1` enables every new feature; a per-feature key can override
+    // it (1/0), and always requires the Chinese engine so the stock fallback stays untouched.
+    public bool Sandwich(string key){
+        try{
+            string file=Core.P(@"KaJn\language\engine.ini");
+            // Source-only fixtures and stock installs may lack the engine manifest or BUILD.txt.
+            // Treat them as "no capability" instead of throwing during Config construction.
+            if(!File.Exists(file)||!File.Exists(Core.BuildFile(Core.Root))||!UseChinese)return false;
+            var manifest=new Ini(file);
+            string own=manifest.Read(key,"");
+            if(own=="1")return true;
+            if(own=="0")return false;
+            return manifest.Read("kajn_sandwich_qol","")=="1";
+        }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+    }
+    public static string Capability(string key){
+        switch(key){
+            case "fov_third_on_foot":case "fov_third_vehicle":case "fov_first_on_foot":case "fov_first_vehicle":return "kajn_fov";
+            case "crowd_density":case "traffic_density":return "kajn_density";
+            case "scroll_scope_zoom":return "kajn_scroll_scope_zoom";
+            case "mouse_smooth":return "kajn_mouse_smooth";
+            case "rr_raw":return "kajn_rr_raw";
+            case "dsp_reverb":return "kajn_dsp_reverb";
+            case "wc_no_back":return "kajn_wc_no_back";
+            default:return null;
+        }
+    }
+    public bool Available(string key){
+        string capability=Capability(key);
+        return capability==null||Sandwich(capability);
+    }
     public string SafeSummary(Hardware h){
         bool fg=FsrRequested(h)&&FsrReady();
         return "1080p，基础帧率上限 "+SafeRate(h)+"，"+(fg?"FSR 2×":"游戏自带缩放，帧生成关闭")+"，暂停模组。";
@@ -216,6 +248,8 @@ internal partial class Config {
             Get("compile_threads").Value="2";Get("precompile").Value="off";
             Get("view_distance").Value="0.75";Get("grass_lod").Value="0.5";
             Get("keep_graphics_pipelines").Value="off";
+            if(Sandwich("kajn_dsp_reverb"))Get("dsp_reverb").Value="dry";
+            if(Sandwich("kajn_density")){Get("crowd_density").Value="50%";Get("traffic_density").Value="50%";}
             Opt.Set("xess_fg","off");
             foreach(string key in new[]{"bvh_quality","texture_streaming_quality","tree_quality","volumetrics_quality","lighting_quality","reflection_quality",
                 "particle_quality","decal_quality","hair_gpu_memory_budget","vehicle_max_texture_quality","ped_max_texture_quality","water_quality","shadow_grass_shadows"})Get(key).Value="low";

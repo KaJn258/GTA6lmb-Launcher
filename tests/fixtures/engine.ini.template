@@ -1,0 +1,23 @@
+# LarpSandwich QoL capability manifest template for tests and deployment.
+# Replace @VERSION@ and the four @...@ hash placeholders with the values of the deployed
+# Chinese engine pair, then write the result to KaJn\language\engine.ini. The launcher's
+# Config.Localized() also checks version and the two official hashes, so keep all of them.
+version = @VERSION@
+kajn_sandwich_qol = 1
+# Optional per-feature switches; omit to inherit kajn_sandwich_qol. Values: 1 or 0.
+# kajn_fov = 1
+# kajn_density = 1
+# kajn_scroll_scope_zoom = 1
+# kajn_mouse_smooth = 1
+# kajn_rr_raw = 1
+# kajn_dsp_reverb = 1
+# kajn_wc_no_back = 1
+# kajn_nr_live = 1
+kajn_rt_off = 1
+kajn_audio_guard = 1
+kajn_fsr31 = 1
+kajn_xess_stats = 1
+larp = @LARP@
+larp-cn = @LARP_CN@
+larp-znver5 = @LARP_ZNVER5@
+larp-znver5-cn = @LARP_ZNVER5_CN@

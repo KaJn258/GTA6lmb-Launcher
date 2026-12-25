@@ -1,58 +1,39 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace KaJn {
-// Native LMB 0.7.0 DLSS 5 neural rendering runtime manager.
-// Reuses verified RTX50.bin (standard) and RTX20_40.bin (fp16) without ReShade / zeXPro injection.
+// Verified DX12 components and the optional 20/30 series runtime.
+// Files are renamed on the same volume. An interrupted session is recovered on the next launch.
 internal static class Neural {
     const string Folder=@"KaJn\zeXPro\";
-    internal const string R50="RTX50.bin", R40="RTX20_40.bin", R2030="RTX2030.bin";
-    const string Marker="active.txt";
-    const string R50Hash="2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F";
-    const string R40Hash="A8A237A967469C455A84654932B513AB656FBAA1E0C44504B1E1BF0890F902B8";
+    const string Proxy="ReShade64.bin", Addon="zeXPro-v1.0.8.bin", R50="RTX50.bin", R40="RTX20_40.bin";
+    const string Marker="active.txt", Profile="profile.ini";
+    // Derived only from the pinned 6.8.0 proxy, with its version-query URL empty.
+    const string OfflineHash="18C7A89748C5AA4EC219276165D265D84B64CA56BF43B131A0AEBAA0BFED04A9";
+    static readonly string[] assets={Proxy,Addon,R50,R40};
+    static readonly string[] pins={
+        "0CEE63F9C9F13F3AC909C5B4903F4DBB4B719A7AB3B4F13B0DEAF83C814B94F7",
+        "948ACE3166F638E883EEDF228276A6522C21D4B8890F532A3AA5E942EA02F74F",
+        "2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F",
+        "A8A237A967469C455A84654932B513AB656FBAA1E0C44504B1E1BF0890F902B8"};
+    const string R2030="RTX2030.bin";
     const string DedicatedHash="E92CB312684E4C5F34D34DBBC7510AA83F57218C4AC101FE1B4D505E5D268F59";
-    // Legacy ReShade offline proxy hash for safe one-time cleanup when upgrading from v1.2.3.x.
-    const string LegacyOfflineProxy="18C7A89748C5AA4EC219276165D265D84B64CA56BF43B131A0AEBAA0BFED04A9";
-    const string LegacyRawProxy="0CEE63F9C9F13F3AC909C5B4903F4DBB4B719A7AB3B4F13B0DEAF83C814B94F7";
-
-    internal static bool Enabled(Config c){
-        return c.Opt.Read("dlss_nr","off")=="on";
-    }
-    internal static bool Active(Config c,Hardware h){
-        return Enabled(c)&&!c.Radeon(h)&&Card(h)!=""&&!Config.Legacy(c.Mode);
+    internal static readonly string[] Modes={"off","auto","manual","diagnose"};
+    internal static string Mode(Config c){
+        var m=c.Prefs.Read("zexpro_nr","off");
+        return Modes.Contains(m)?m:"off";
     }
     internal static string Card(Hardware h){
         if(!h.Rtx)return "";
-        var match=Regex.Match(h.Gpu,@"\bRTX\s*(20|30|40|50)\d{2}\b",RegexOptions.IgnoreCase);
+        var match=Regex.Match(h.Gpu,@"\bRTX\s*(20|30|40|50)[5-9]\d\b",RegexOptions.IgnoreCase);
         return match.Success?match.Groups[1].Value:"";
     }
-    internal static string ResolveBuild(Config c,string card){
-        string chosen=c.Opt.Read("dlss_nr_build","auto");
-        if(chosen=="fp16")return "fp16";
-        if(chosen=="standard")return "standard";
-        return card=="50"?"standard":"fp16";
-    }
-    internal static string SelectModelFile(string build,string card){
-        if(build=="standard")return R50;
-        if((card=="20"||card=="30")&&File.Exists(Private(R2030)))return R2030;
-        return R40;
-    }
-    static string ExpectedHash(string file){
-        return file==R50?R50Hash:file==R2030?DedicatedHash:R40Hash;
-    }
     static string Private(string n){return Core.P(Folder+n);}
-    // NGX core only loads nvngx_dlssnr.dll from its registered search paths. Streamline initialises
-    // NGX before the engine does, registering bin\streamline and bin\dlss; bin\dlss is therefore the
-    // one folder both NGX and the engine find the runtime in. bin\dlssnr\<build> is NOT searched by
-    // NGX (capability reports available=0 / FeatureNotFound), so it is only kept for migration.
-    internal static string NativeTarget(string build){return Core.P(@"bin\dlss\nvngx_dlssnr.dll");}
-    static string PreviousNativeTarget(string build){return Core.P(@"bin\dlssnr\"+build+@"\nvngx_dlssnr.dll");}
-    internal static bool HasModel(string build,string card){
-        string bin=SelectModelFile(build,card);
-        return File.Exists(Private(bin))||File.Exists(NativeTarget(build))||File.Exists(PreviousNativeTarget(build))||
-            File.Exists(Core.P(@"bin\dlssnr\nvngx_dlssnr.dll"))||File.Exists(Core.P(@"bin\dlss\nvngx_dlssnr.dll"));
+    static string Target(string n){
+        return Core.P(@"bin\"+(n==Proxy?"dxgi.dll":n==Addon?"zeXPro-dlss5-v1.0.8.addon64":
+            n==Profile?"ReShade.ini":@"zeXPro-dlss5nr\nvngx_dlssnr.dll"));
     }
     static void Safe(string path){
         for(string p=path;p!=null&&p.Length>=Core.Root.TrimEnd('\\').Length;p=Path.GetDirectoryName(p)){
@@ -60,94 +41,87 @@ internal static class Neural {
             catch(FileNotFoundException){}catch(DirectoryNotFoundException){}
         }
     }
-    static void Verify(string binName,string path){
+    static void Verify(string n,string path){
         Safe(path);
-        if(!File.Exists(path)||Core.Hash(path)!=ExpectedHash(binName))
-            throw new IOException("DLSS 5 神经渲染运行库缺失或校验失败，请检查安装文件："+Path.GetFileName(path));
+        if(!File.Exists(path)||Core.Hash(path)!=(n==R2030?DedicatedHash:pins[Array.IndexOf(assets,n)]))
+            throw new IOException("zeXPro 组件缺失或校验失败，请修复安装。"+Path.GetFileName(path));
+    }
+    static void CheckFree(){
+        foreach(string n in new[]{Proxy,Addon,R50,Profile}){
+            string dest=Target(n); Safe(dest);
+            if(File.Exists(dest)||Directory.Exists(dest))Conflict(dest);
+        }
+        foreach(var f in Directory.GetFiles(Core.P("bin"))){
+            if(Regex.IsMatch(Path.GetFileName(f),@"^(?:ReShade(?:64)?\.(?:dll|asi)|OptiScaler\..*|nvngx_dlssnr\.dll|d3d12\.dll|version\.dll|winmm\.dll|dinput8\.dll|.*\.addon(?:64)?)$",RegexOptions.IgnoreCase))Conflict(f);
+        }
+    }
+    static void Conflict(string path){
+        throw new IOException("检测到已有组件 "+path+"。\n请先用原工具还原，或关闭启动器里的 DLSS 5 神经渲染。原文件已保留。");
     }
     internal static void Configure(Config c,Hardware h,System.Diagnostics.ProcessStartInfo info){
-        string card=Card(h);
-        bool on=Active(c,h);
-        string build=ResolveBuild(c,card);
-        info.EnvironmentVariables["KAJN_NR"]=on?"on":"off";
-        info.EnvironmentVariables["KAJN_NR_CARD"]=card;
-        info.EnvironmentVariables["KAJN_NR_BUILD"]=on?build:"";
-        info.EnvironmentVariables["KAJN_NR_BIN"]=on?SelectModelFile(build,card):"";
-        info.EnvironmentVariables["KAJN_NR_PATH"]=on?Path.GetDirectoryName(NativeTarget(build)):"";
+        string mode=Mode(c);
+        if(c.Radeon(h)||Card(h)=="")mode="off";
+        if(mode!="off"&&Config.Legacy(c.Mode))throw new IOException("DLSS 5 需要「LMB 原生」。请切回原生或关闭神经渲染。");
+        info.EnvironmentVariables["KAJN_NR"]=mode;
+        info.EnvironmentVariables["KAJN_NR_ONLINE"]=c.Prefs.Read("nr_online","off")=="on"?"1":"0";
+        info.EnvironmentVariables["KAJN_NR_CARD"]=Card(h);
     }
-    internal static void Prepare(string mode,string build,string binName){
+    static string SectionValue(string s,string section,string key,string value){
+        var header=Regex.Match(s,@"(?im)^[ \t]*\["+Regex.Escape(section)+@"\][ \t]*\r?$");
+        if(!header.Success)return s.TrimEnd()+"\r\n["+section+"]\r\n"+key+"="+value+"\r\n";
+        int start=header.Index+header.Length;
+        var next=Regex.Match(s.Substring(start),@"(?m)^[ \t]*\[");
+        int end=next.Success?start+next.Index:s.Length;
+        var entry=new Regex(@"(?im)^[ \t]*"+Regex.Escape(key)+@"[ \t]*=[^\r\n]*");
+        var body=s.Substring(start,end-start);
+        string line=key+"="+value;
+        return s.Substring(0,start)+(entry.IsMatch(body)?entry.Replace(body,line):body.TrimEnd()+"\r\n"+line+"\r\n")+s.Substring(end);
+    }
+    static void SetProfile(string mode){
+        string file=Private(Profile);
+        Safe(file);
+        var s=Core.Text(file);
+        if(s=="")s="[INPUT]\r\nKeyOverlay=36,0,1,0\r\n[OVERLAY]\r\nLanguage=zh-CN\r\nTutorialProgress=4\r\n";
+        s=SectionValue(s,"GENERAL","NoReloadOnInit","1");
+        s=SectionValue(s,"GENERAL","SkipLoadingDisabledEffects","1");
+        s=SectionValue(s,"ADDON","AddonPath",@".\");
+        s=SectionValue(s,"Uplift","Enabled","1");
+        s=SectionValue(s,"Uplift","StartEnabled",mode=="manual"?"0":"1");
+        Core.Write(file,s.TrimStart().TrimEnd()+"\r\n");
+    }
+    internal static void Prepare(string mode,string card){
         Restore();
-        if(mode!="on")return;
-        if(build!="standard"&&build!="fp16")throw new IOException("不支持的神经渲染构建类型。");
-        if(binName!=R50&&binName!=R40&&binName!=R2030)throw new IOException("无法匹配 NVIDIA DLSS 5 运行库。");
-        string src=Private(binName),dest=NativeTarget(build),previous=PreviousNativeTarget(build);
-        Safe(src);Safe(dest);Safe(previous);
-        if(File.Exists(dest)){
-            if(Core.Hash(dest)==ExpectedHash(binName))return;
-            throw new IOException("检测到已有第三方组件 "+dest+"。\n请先移出或还原该文件，再启用内置 DLSS 5 神经渲染。");
-        }
-        if(File.Exists(src)){
-            Verify(binName,src);
-            Directory.CreateDirectory(Path.GetDirectoryName(dest));
-            Core.Write(Private(Marker),"native|"+build+"|"+binName);
-            try{File.Move(src,dest);}
-            catch{Restore();throw;}
-            return;
-        }
-        // Migrate a model placed by an older launcher into the folder NGX actually searches.
-        foreach(string installed in new[]{previous,Core.P(@"bin\dlssnr\nvngx_dlssnr.dll")}){
-            if(!File.Exists(installed))continue;
-            Verify(binName,installed);
-            Directory.CreateDirectory(Path.GetDirectoryName(dest));
-            Core.Write(Private(Marker),"native|"+build+"|"+binName);
-            try{File.Move(installed,dest);}
-            catch{Restore();throw;}
-            return;
-        }
-        throw new IOException("未找到 DLSS 5 神经渲染运行库 "+binName+"。请检查 KaJn\\zeXPro 目录或关闭神经渲染。");
+        if(mode=="off")return;
+        if(!Modes.Contains(mode)||!new[]{"20","30","40","50"}.Contains(card))throw new IOException("无法匹配 NVIDIA 运行库。");
+        string rt=card=="50"?R50:R40;
+        if((card=="20"||card=="30")&&File.Exists(Private(R2030)))rt=R2030;
+        CheckFree();
+        foreach(string n in new[]{Proxy,Addon,rt})Verify(n,Private(n));
+        SetProfile(mode);
+        Directory.CreateDirectory(Path.GetDirectoryName(Target(rt)));
+        Core.Write(Private(Marker),rt);
+        try{
+            foreach(string n in new[]{rt,Addon,Profile})File.Move(Private(n),Target(n));
+            // The script activates the proxy only after CPU detection, just before launching LMB.
+        }catch{Restore();throw;}
     }
     internal static void Restore(){
         if(!File.Exists(Private(Marker)))return;
         Safe(Private(Marker));
-        string raw=Core.Text(Private(Marker));
-        if(raw.StartsWith("native|",StringComparison.Ordinal)){
-            var parts=raw.Split('|');
-            if(parts.Length!=3||(parts[1]!="standard"&&parts[1]!="fp16")||(parts[2]!=R40&&parts[2]!=R50&&parts[2]!=R2030))
-                throw new IOException("神经渲染恢复记录无效，请检查 KaJn\\zeXPro。");
-            string from=NativeTarget(parts[1]);
-            string previous=PreviousNativeTarget(parts[1]),flatPrevious=Core.P(@"bin\dlssnr\nvngx_dlssnr.dll");
-            if(!File.Exists(from)&&File.Exists(previous))from=previous;
-            if(!File.Exists(from)&&File.Exists(flatPrevious))from=flatPrevious;
-            string to=Private(parts[2]);
+        string rt=Core.Text(Private(Marker));
+        if(rt!=R40&&rt!=R50&&rt!=R2030)throw new IOException("神经渲染恢复记录无效，请检查 KaJn\\zeXPro。");
+        foreach(string n in new[]{Proxy,Addon,rt,Profile}){
+            string from=Target(n),to=Private(n);
             Safe(from);Safe(to);
-            if(!File.Exists(to)&&File.Exists(from)){
-                Verify(parts[2],from);
-                Directory.CreateDirectory(Path.GetDirectoryName(to));
-                File.Move(from,to);
+            if(File.Exists(to)){
+                // The offline file is session-only. Never remove a third-party dxgi.dll.
+                if(n==Proxy&&File.Exists(from)&&Core.Hash(from)==OfflineHash)File.Delete(from);
+                continue;
             }
-            File.Delete(Private(Marker));
-            try{foreach(string oldDir in new[]{Core.P(@"bin\dlssnr\standard"),Core.P(@"bin\dlssnr\fp16"),Core.P(@"bin\dlssnr")})
-                if(Directory.Exists(oldDir)&&!Directory.EnumerateFileSystemEntries(oldDir).Any())Directory.Delete(oldDir);}catch{}
-            return;
+            if(!File.Exists(from))continue;
+            if(n!=Profile)Verify(n,from);
+            File.Move(from,to);
         }
-        // Recover cleanly from an interrupted legacy v1.2.3.x zeXPro session if present.
-        if(raw!=R40&&raw!=R50&&raw!=R2030)throw new IOException("神经渲染恢复记录无效，请检查 KaJn\\zeXPro。");
-        string legacyModel=Core.P(@"bin\zeXPro-dlss5nr\nvngx_dlssnr.dll"),modelHome=Private(raw);
-        Safe(legacyModel);Safe(modelHome);
-        if(!File.Exists(modelHome)&&File.Exists(legacyModel)){Verify(raw,legacyModel);File.Move(legacyModel,modelHome);}
-        string dxgi=Core.P(@"bin\dxgi.dll");Safe(dxgi);
-        if(File.Exists(dxgi)){
-            string h=Core.Hash(dxgi);
-            if(h==LegacyOfflineProxy||h==LegacyRawProxy)File.Delete(dxgi);
-        }
-        foreach(string stale in new[]{Core.P(@"bin\zeXPro-dlss5-v1.0.8.addon64"),Core.P(@"bin\zeXPro-dlss5-v1.0.7.addon64"),Core.P(@"bin\ReShade.ini")}){
-            Safe(stale);
-            if(!File.Exists(stale))continue;
-            // Preserve any customized legacy file for manual recovery.
-            string archive=Core.Backup("legacy-nr");
-            File.Move(stale,Path.Combine(archive,Path.GetFileName(stale)));
-        }
-        try{string oldDir=Core.P(@"bin\zeXPro-dlss5nr");if(Directory.Exists(oldDir)&&!Directory.EnumerateFileSystemEntries(oldDir).Any())Directory.Delete(oldDir);}catch{}
         File.Delete(Private(Marker));
     }
     internal static string Runner(string script){
@@ -188,6 +162,41 @@ if ($env:KAJN_SESSION -match '^[a-f0-9]{32}$') {
     $kStop = [Threading.EventWaitHandle]::OpenExisting('Local\KaJnStop-' + $env:KAJN_SESSION)
     $kForce = [Threading.EventWaitHandle]::OpenExisting('Local\KaJnForce-' + $env:KAJN_SESSION)
     if ($kStop.WaitOne(0)) { Write-Host 'KaJn: cancelled before launch'; exit 0 }
+}
+if ($env:KAJN_NR -in @('auto','manual','diagnose')) {
+    if (-not $kStop) { throw 'Start DLSS 5 through the launcher.' }
+    $store = Join-Path $here 'KaJn\zeXPro'
+    $proxy = Join-Path $store 'ReShade64.bin'
+    $check = [Security.Cryptography.SHA256]::Create()
+    $kProxyBytes = [IO.File]::ReadAllBytes($proxy)
+    try { $digest = [BitConverter]::ToString($check.ComputeHash($kProxyBytes)).Replace('-','') }
+    finally { $check.Dispose() }
+    if (-not [IO.File]::Exists((Join-Path $store 'active.txt')) -or
+        $digest -ne '"+pins[0]+@"') {throw 'ReShade validation failed.'}
+    $kDxgi = Join-Path $bin 'dxgi.dll'
+    if ($env:KAJN_NR_ONLINE -eq '1') {
+        [IO.File]::Move($proxy,$kDxgi)
+        Write-Host 'KaJn NR: original ReShade update check'
+    } else {
+        # The original proxy stays in private storage. Only omit its synchronous version query.
+        $kUrl = 'https://api.github.com/repos/crosire/reshade/tags'
+        $kOffset = 4392624
+        if ([Text.Encoding]::Unicode.GetString($kProxyBytes,$kOffset,2*$kUrl.Length) -cne $kUrl) { throw 'ReShade URL verification failed.' }
+        [Array]::Clear($kProxyBytes,$kOffset,2*$kUrl.Length)
+        $check = [Security.Cryptography.SHA256]::Create()
+        try { $kOffline = [BitConverter]::ToString($check.ComputeHash($kProxyBytes)).Replace('-','') }
+        finally { $check.Dispose() }
+        if ($kOffline -ne '"+OfflineHash+@"') {throw 'ReShade offline copy verification failed.'}
+        $kTemp = Join-Path $store ('session-' + $env:KAJN_SESSION + '.tmp')
+        $kFile = [IO.File]::Open($kTemp,'CreateNew','Write','None')
+        try {
+            try { $kFile.Write($kProxyBytes,0,$kProxyBytes.Length) } finally { $kFile.Dispose() }
+            [IO.File]::Move($kTemp,$kDxgi)
+        } finally { if ([IO.File]::Exists($kTemp)) { [IO.File]::Delete($kTemp) } }
+        Write-Host 'KaJn NR: ReShade offline version check disabled for this session'
+    }
+    $kProxyBytes = $null
+    Write-Host ('KaJn NR: zeXPro 1.0.8 / DX12 proxy staged after CPU detection, mode=' + $env:KAJN_NR + ' / RTX ' + $env:KAJN_NR_CARD + ' / ' + (Get-Date -Format HH:mm:ss.fff))
 }
 if ($kStop -and $kStop.WaitOne(0)) { exit 0 }
 # Keep both log files in this process. A helper spawned by the GPU runtime

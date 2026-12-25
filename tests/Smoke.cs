@@ -38,23 +38,274 @@ internal static class Smoke {
             Check(cfg.Get("rt_gi_ultra")!=null&&cfg.Get("launcher_heatwave")!=null&&cfg.Get("rr_rt_blend")!=null,"0.7.0 options registered");
             Check(cfg.Get("resolution").Items.Contains("3840x1600")&&cfg.Get("resolution").Items.Contains("2560x1080"),"0.7.0 ultrawide resolutions registered");
             Check(Core.CompareVersion("0.7.0","0.7.0-experimental")>0&&Core.CompareVersion("0.7.0-experimental","0.6.3")>0&&Core.CompareVersion("0.7.0-experimental","0.7.0-experimental")==0,"semver prerelease comparison");
-            foreach(string key in new[]{"dlss_nr","dlss_nr_build","dlss_nr_intensity","dlss_nr_structure","dlss_nr_tone","dlss_nr_skin","dlss_nr_model","dlss_nr_network","dlss_nr_automask","sharpen_mode","display_mode","hdr_brightness","pad_first_person","pad_chord","perf_overlay","streamline"})
+            foreach(string key in new[]{"sharpen_mode","display_mode","hdr_brightness","pad_first_person","pad_chord","perf_overlay","streamline"})
                 Check(cfg.Fields.Count(f=>f.Key==key)==1,"0.7 option "+key);
-            Check(cfg.Fields.Count(f=>f.Tab=="神经渲染")==9,"NR page");
+            Check(cfg.Fields.All(f=>!f.Key.StartsWith("dlss_nr"))&&cfg.Fields.Count(f=>f.Tab=="神经渲染")==0,"native NGX NR options removed for zeXPro transport");
             Check(Neural.Card(amd)==""&&Neural.Card(nv)=="50","NR GPU detection");
-            Check(Neural.NativeTarget("standard").EndsWith(@"bin\dlss\nvngx_dlssnr.dll",StringComparison.OrdinalIgnoreCase)&&
-                  Neural.NativeTarget("fp16").EndsWith(@"bin\dlss\nvngx_dlssnr.dll",StringComparison.OrdinalIgnoreCase),
-                  "NR runtime uses NGX search path bin/dlss");
-            cfg.Opt.Set("dlss_nr_build","auto");
-            Check(Neural.ResolveBuild(cfg,"50")=="standard"&&new[]{"20","30","40"}.All(g=>Neural.ResolveBuild(cfg,g)=="fp16"),"NR auto selection");
-            cfg.Opt.Set("dlss_nr_build","fp16");
-            Check(Neural.ResolveBuild(cfg,"50")=="fp16","manual precision");
+            Check(Neural.Modes.SequenceEqual(new[]{"off","auto","manual","diagnose"}),"zeXPro modes available");
             VBProfileTest();
             TreeLockTest();
             VersionLayoutTest();
+            SandwichCatalogTest();
+            SandwichGatingTest();
+            ScopeZoomTest();
+            LaunchRunnerTest();
+            UltraLowTest();
+            PrecompileTest();
             Console.WriteLine("PASS "+count);
             return 0;
         } catch(Exception error) { Console.Error.WriteLine(error);return 1; }
+    }
+    static string RepoPath(params string[] parts){
+        string path=Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(Smoke).Assembly.Location),".."));
+        foreach(string part in parts)path=Path.Combine(path,part);
+        return path;
+    }
+    sealed class SandwichFixture : IDisposable {
+        public readonly string Root;
+        readonly string oldRoot;
+        public SandwichFixture(string name,bool localized=true,bool capability=true,string extra=null){
+            oldRoot=Core.Root;
+            Root=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"kajn-sandwich-"+name+"-"+Guid.NewGuid().ToString("N")));
+            Core.Root=Root;
+            Directory.CreateDirectory(Path.Combine(Root,"bin","presets","launcher"));
+            Directory.CreateDirectory(Path.Combine(Root,"KaJn","language"));
+            Directory.CreateDirectory(Path.Combine(Root,"data","7952987A"));
+            Directory.CreateDirectory(Path.Combine(Root,"logs"));
+            File.WriteAllText(Path.Combine(Root,"bin","BUILD.txt"),"version=0.7.0-hotfix1\r\n");
+            File.WriteAllText(Path.Combine(Root,"bin","larp.exe"),"larp");
+            File.WriteAllText(Path.Combine(Root,"bin","larp-cn.exe"),"larp-cn");
+            File.WriteAllText(Path.Combine(Root,"bin","larp-znver5.exe"),"larp-znver5");
+            File.WriteAllText(Path.Combine(Root,"bin","larp-znver5-cn.exe"),"larp-znver5-cn");
+            File.WriteAllText(Path.Combine(Root,"bin","launch.ps1"),File.ReadAllText(RepoPath("tests","fixtures","launch-skeleton.ps1")));
+            File.WriteAllText(Path.Combine(Root,"bin","presets","launcher","Low-End (6 GB).ini"),"");
+            File.WriteAllText(Path.Combine(Root,"GTA6.exe"),"");
+            File.WriteAllText(Path.Combine(Root,"game-dir.txt"),Root);
+            WriteEngine(localized,capability,extra);
+        }
+        public void WriteEngine(bool localized,bool capability,string extra=null){
+            string text=File.ReadAllText(RepoPath("tests","fixtures","engine.ini.template"));
+            text=text.Replace("@VERSION@","0.7.0-hotfix1")
+                .Replace("@LARP@",Core.Hash(Core.P("bin/larp.exe")))
+                .Replace("@LARP_CN@",Core.Hash(Core.P("bin/larp-cn.exe")))
+                .Replace("@LARP_ZNVER5@",Core.Hash(Core.P("bin/larp-znver5.exe")))
+                .Replace("@LARP_ZNVER5_CN@",Core.Hash(Core.P("bin/larp-znver5-cn.exe")));
+            var lines=text.Replace("\r\n","\n").Split('\n').Where(line=>{
+                if(!capability&&line.StartsWith("kajn_sandwich_qol",StringComparison.Ordinal))return false;
+                if(!localized&&(line.StartsWith("larp-cn ",StringComparison.Ordinal)||line.StartsWith("larp-znver5-cn ",StringComparison.Ordinal)))return false;
+                return true;
+            }).ToList();
+            if(!String.IsNullOrEmpty(extra))lines.AddRange(extra.Replace("\r\n","\n").Split('\n'));
+            Core.Write(Core.P(@"KaJn\language\engine.ini"),String.Join("\r\n",lines.ToArray())+"\r\n");
+        }
+        public void Options(string text){Core.Write(Core.P("options.ini"),text);}
+        public void Controls(string text){Core.Write(Core.P("controls.ini"),text);}
+        public void Settings(string text){Core.Write(Core.P(@"data\7952987A\settings.ini"),text);}
+        public void Paths(string text){Core.Write(Core.P(@"KaJn\paths.ini"),text);}
+        public void Lmb(string text){Core.Write(Core.P("lmb.toml"),text);}
+        public void Dispose(){
+            Core.Root=oldRoot;
+            try{Directory.Delete(Root,true);}catch{}
+        }
+    }
+    static void SandwichCatalogTest(){
+        using(var f=new SandwichFixture("catalog")){
+            var c=new Config();
+            string[] fov={"default","80","85","90","95","100","105","110","115","120"};
+            foreach(string key in new[]{"fov_third_on_foot","fov_third_vehicle","fov_first_on_foot","fov_first_vehicle"}){
+                var field=c.Get(key);
+                Check(c.Fields.Count(x=>x.Key==key)==1&&field.Tab=="显示与画面"&&field.Section=="picture"&&field.Value=="default"&&field.Items.SequenceEqual(fov),"FOV catalog row "+key);
+            }
+            string[] density={"default","0%","10%","25%","40%","50%","65%","75%","85%","100%","125%","150%"};
+            foreach(string key in new[]{"crowd_density","traffic_density"}){
+                var field=c.Get(key);
+                Check(c.Fields.Count(x=>x.Key==key)==1&&field.Tab=="显示与画面"&&field.Section=="picture"&&field.Value=="default"&&field.Items.SequenceEqual(density),"density catalog row "+key);
+            }
+            Check(c.Fields.Count(x=>x.Key=="scroll_scope_zoom")==1&&c.Get("scroll_scope_zoom").Tab=="键鼠与手柄"&&c.Get("scroll_scope_zoom").Value=="on"&&c.Get("scroll_scope_zoom").Items.SequenceEqual(new[]{"on","off"}),"scroll_scope_zoom option");
+            Check(c.Fields.Count(x=>x.Key=="mouse_smooth")==1&&c.Get("mouse_smooth").Tab=="键鼠与手柄"&&c.Get("mouse_smooth").Value=="auto"&&c.Get("mouse_smooth").Items.SequenceEqual(new[]{"auto","off","realcam"}),"mouse_smooth option");
+            Check(c.Fields.Count(x=>x.Key=="rr_raw")==1&&c.Get("rr_raw").Tab=="光影与反射"&&c.Get("rr_raw").Value=="on"&&c.Get("rr_raw").Items.SequenceEqual(new[]{"on","off"}),"rr_raw option");
+            Check(c.Fields.Count(x=>x.Key=="dsp_reverb")==1&&c.Get("dsp_reverb").Tab=="性能与诊断"&&c.Get("dsp_reverb").Value=="on"&&c.Get("dsp_reverb").Items.SequenceEqual(new[]{"on","dry","off"}),"dsp_reverb option");
+            Check(c.Fields.Count(x=>x.Key=="wc_no_back")==1&&c.Get("wc_no_back").Tab=="性能与诊断"&&c.Get("wc_no_back").Value=="off"&&c.Get("wc_no_back").Items.SequenceEqual(new[]{"off","on"}),"wc_no_back option");
+            Check(c.Fields.All(x=>x.Key!="neural_rendering_scale")&&Core.ReadResource("options").IndexOf("neural_rendering_scale",StringComparison.Ordinal)<0&&Core.ReadResource("catalog").IndexOf("neural_rendering_scale",StringComparison.Ordinal)<0,"no fake neural_rendering_scale");
+            Check(c.Get("resolution").Items.Contains("3840x1600")&&c.Fields.All(x=>!x.Key.StartsWith("dlss_nr")),"existing catalog rows keep their place; native NR rows removed");
+        }
+    }
+    static void SandwichGatingTest(){
+        Check(Config.Capability("fov_third_on_foot")=="kajn_fov"&&Config.Capability("crowd_density")=="kajn_density"&&Config.Capability("scroll_scope_zoom")=="kajn_scroll_scope_zoom"&&Config.Capability("mouse_smooth")=="kajn_mouse_smooth"&&Config.Capability("rr_raw")=="kajn_rr_raw"&&Config.Capability("dsp_reverb")=="kajn_dsp_reverb"&&Config.Capability("wc_no_back")=="kajn_wc_no_back"&&Config.Capability("resolution")==null,"capability mapping");
+        string[] managed={"fov_third_on_foot","fov_third_vehicle","fov_first_on_foot","fov_first_vehicle","crowd_density","traffic_density","scroll_scope_zoom","mouse_smooth","rr_raw","dsp_reverb","wc_no_back"};
+        using(var f=new SandwichFixture("gate")){
+            var c=new Config();
+            Check(c.UseChinese&&c.Feature("kajn_sandwich_qol")&&c.Sandwich("kajn_sandwich_qol"),"root capability detected");
+            Check(new[]{"kajn_fov","kajn_density","kajn_scroll_scope_zoom","kajn_mouse_smooth","kajn_rr_raw","kajn_dsp_reverb","kajn_wc_no_back","kajn_nr_live"}.All(c.Sandwich),"granular capabilities inherit root");
+            Check(managed.All(c.Available)&&c.Available("resolution")&&c.Fields.All(x=>!x.Key.StartsWith("dlss_nr")),"new options enabled; native NR rows absent");
+        }
+        using(var f=new SandwichFixture("granular-override",true,true,"kajn_rr_raw = 0\nkajn_fov = 0\nkajn_dsp_reverb = 1\n")){
+            var c=new Config();
+            Check(c.UseChinese&&c.Sandwich("kajn_mouse_smooth")&&!c.Sandwich("kajn_rr_raw")&&!c.Sandwich("kajn_fov")&&c.Sandwich("kajn_dsp_reverb"),"granular switches override root");
+            Check(!c.Available("fov_third_on_foot")&&!c.Available("rr_raw")&&c.Available("dsp_reverb")&&c.Available("crowd_density"),"granular availability");
+        }
+        using(var f=new SandwichFixture("granular-only",true,false,"kajn_mouse_smooth = 1\n")){
+            var c=new Config();
+            Check(c.UseChinese&&!c.Feature("kajn_sandwich_qol")&&!c.Sandwich("kajn_sandwich_qol")&&c.Sandwich("kajn_mouse_smooth")&&!c.Sandwich("kajn_rr_raw"),"granular key without root");
+            Check(c.Available("mouse_smooth")&&!c.Available("rr_raw"),"granular-only availability");
+        }
+        using(var f=new SandwichFixture("old-cn",true,false)){
+            var c=new Config();
+            Check(c.UseChinese&&!c.Feature("kajn_sandwich_qol")&&!c.Sandwich("kajn_fov")&&managed.All(key=>!c.Available(key)),"old Chinese engine hides new options");
+        }
+        using(var f=new SandwichFixture("official",false,false)){
+            var c=new Config();
+            Check(!c.UseChinese&&!c.Feature("kajn_sandwich_qol")&&!c.Sandwich("kajn_nr_live")&&managed.All(key=>!c.Available(key)),"official fallback hides new options");
+        }
+        using(var f=new SandwichFixture("external-off")){
+            f.Paths("external = off\r\n");
+            var c=new Config();
+            Check(!c.UseChinese&&!c.Feature("kajn_sandwich_qol")&&!c.Sandwich("kajn_scroll_scope_zoom")&&managed.All(key=>!c.Available(key)),"external package off disables new options");
+        }
+    }
+    static void ScopeZoomTest(){
+        using(var f=new SandwichFixture("scope")){
+            f.Options("scroll_scope_zoom = on\r\n");
+            f.Controls("profile = custom\r\ninherit_bindings = 1\r\nscroll_scope_zoom = 0\r\n");
+            var c=new Config();
+            Check(c.Get("scroll_scope_zoom").Value=="off"&&c.Get("scroll_scope_zoom").Original=="on"&&c.Changed,"F10 controls.ini scroll_scope_zoom read back");
+            c.Get("scroll_scope_zoom").Value="on";
+            c.Save();
+            Check(new Ini(Core.P("controls.ini")).Read("scroll_scope_zoom")=="1"&&new Ini(Core.P("options.ini")).Read("scroll_scope_zoom")=="on"&&Config.LocalScopeZoom()=="on","scroll_scope_zoom saved to options and controls.ini");
+            f.Lmb("[meta]\r\ngame_dir = \"C:/games\"\r\n\r\n[controls]\r\nscroll_scope_zoom = false\r\n");
+            f.Controls("profile = custom\r\ninherit_bindings = 1\r\n");
+            c=new Config();
+            Check(c.Get("scroll_scope_zoom").Value=="off","lmb.toml scroll_scope_zoom read back");
+            c.Get("scroll_scope_zoom").Value="on";
+            c.Save();
+            string lmb=File.ReadAllText(Core.P("lmb.toml"));
+            Check(lmb.Contains("scroll_scope_zoom = true")&&lmb.Contains("[meta]")&&lmb.Contains("game_dir"),"lmb.toml synced and preserves other sections");
+            f.Lmb("[meta]\r\ngame_dir = \"C:/games\"\r\n");
+            f.Controls("profile = custom\r\ninherit_bindings = 1\r\nscroll_scope_zoom = 1\r\n");
+            c=new Config();
+            c.Get("scroll_scope_zoom").Value="off";
+            c.Save();
+            lmb=File.ReadAllText(Core.P("lmb.toml"));
+            Check(lmb.Contains("[controls]")&&lmb.Contains("scroll_scope_zoom = false")&&lmb.Contains("[meta]"),"lmb.toml controls section appended");
+            Check(new Ini(Core.P("controls.ini")).Read("scroll_scope_zoom")=="0","controls.ini synced off");
+        }
+        using(var f=new SandwichFixture("scope-official",false,false)){
+            f.Options("scroll_scope_zoom = off\r\n");
+            f.Controls("profile = custom\r\ninherit_bindings = 1\r\nscroll_scope_zoom = 1\r\n");
+            var c=new Config();
+            Check(c.Get("scroll_scope_zoom").Value=="off","official engine ignores controls.ini scroll_scope_zoom");
+            c.Get("scroll_scope_zoom").Value="on";
+            c.Save();
+            Check(new Ini(Core.P("controls.ini")).Read("scroll_scope_zoom")=="1"&&new Ini(Core.P("options.ini")).Read("scroll_scope_zoom")=="on"&&!File.Exists(Core.P("lmb.toml")),"official fallback keeps controls.ini/lmb.toml untouched");
+        }
+    }
+    static void LaunchRunnerTest(){
+        using(var f=new SandwichFixture("runner")){
+            f.Options("mouse_smooth = realcam\r\nrr_raw = off\r\ndsp_reverb = dry\r\nwc_no_back = on\r\nscroll_scope_zoom = off\r\n");
+            f.Controls("profile = custom\r\ninherit_bindings = 1\r\nscroll_scope_zoom = 0\r\n");
+            f.Paths("zexpro_nr = auto\r\n");
+            var hw=new Hardware{Gpu="NVIDIA GeForce RTX 5070 Ti",Vendor=0x10de,VramMiB=16384,RamMiB=32768};
+            var info=new Config().Launch(hw);
+            var v=info.EnvironmentVariables;
+            Check(v["KAJN_MOUSE_SMOOTH"]=="realcam"&&v["KAJN_RR_RAW"]=="off"&&v["KAJN_DSP"]=="dry"&&v["KAJN_WC_NO_BACK"]=="on"&&v["KAJN_SCOPE_ZOOM"]=="off","QoL switches passed via KAJN env");
+            Check(v["KAJN_NR"]=="auto"&&v["KAJN_NR_CARD"]=="50"&&v["KAJN_NR_ONLINE"]=="0","zeXPro mode passed via KAJN env");
+            string runner=File.ReadAllText(Core.P(@"bin\KaJn-run.ps1"));
+            Check(runner.Contains("LARP_MOUSE_SMOOTH = $env:KAJN_MOUSE_SMOOTH"),"runner maps LARP_MOUSE_SMOOTH");
+            Check(runner.Contains("LARP_RR_RAW = if ($env:KAJN_RR_RAW -eq 'on') { '1' } else { '0' }"),"runner maps LARP_RR_RAW");
+            Check(runner.Contains("LARP_DSP_CONVOLVE = switch ($env:KAJN_DSP) { 'dry' { 'dry' } 'off' { '0' } default { '1' } }"),"runner maps LARP_DSP_CONVOLVE");
+            Check(runner.Contains("LARP_WC_NO_BACK = if ($env:KAJN_WC_NO_BACK -eq 'on') { '1' } else { '0' }"),"runner maps LARP_WC_NO_BACK");
+            Check(runner.Contains("ReShade64.bin")&&runner.Contains("zeXPro 1.0.8 / DX12 proxy staged")&&runner.Contains("ReShade offline version check disabled for this session"),"runner stages zeXPro offline proxy");
+            Check(runner.Contains("LARP_DLSS_NR = '0'")&&!runner.Contains("LARP_DLSS_NR_BUILD = $env:KAJN_NR_BUILD"),"runner keeps native NGX NR disabled");
+            Check(runner.Contains("LARP_MENU_FG_PAUSE = '0'")&&runner.Contains("LARP_VIGNETTE")&&runner.Contains("LARP_SKIP_BINK")&&runner.Contains("KAJN_LOCALIZED")&&runner.Contains("$env:KAJN_SHARPEN_MODE"),"runner keeps existing KaJn behavior");
+            Check(runner.Contains("KaJn QoL: mouse_smooth="),"runner logs QoL switches");
+            Check(new Ini(Core.P("controls.ini")).Read("scroll_scope_zoom")=="0","Launch keeps controls.ini in sync");
+        }
+        using(var f=new SandwichFixture("runner-old-cn",true,false)){
+            f.Options("mouse_smooth = realcam\r\nrr_raw = off\r\ndsp_reverb = dry\r\nwc_no_back = on\r\nscroll_scope_zoom = off\r\n");
+            f.Controls("profile = custom\r\ninherit_bindings = 1\r\nscroll_scope_zoom = 1\r\n");
+            var hw=new Hardware{Gpu="NVIDIA GeForce RTX 5070 Ti",Vendor=0x10de,VramMiB=16384,RamMiB=32768};
+            var info=new Config().Launch(hw);
+            var v=info.EnvironmentVariables;
+            Check(v["KAJN_MOUSE_SMOOTH"]==""&&v["KAJN_RR_RAW"]==""&&v["KAJN_DSP"]==""&&v["KAJN_WC_NO_BACK"]==""&&v["KAJN_SCOPE_ZOOM"]=="","old Chinese engine receives no QoL env");
+            Check(new Ini(Core.P("controls.ini")).Read("scroll_scope_zoom")=="1","old Chinese engine controls.ini untouched");
+            string runner=File.ReadAllText(Core.P(@"bin\KaJn-run.ps1"));
+            Check(runner.Contains("LARP_MOUSE_SMOOTH")&&runner.Contains("LARP_RR_RAW")&&runner.Contains("LARP_DSP_CONVOLVE")&&runner.Contains("LARP_WC_NO_BACK"),"runner keeps guarded mappings for future engines");
+        }
+    }
+    static void UltraLowTest(){
+        using(var f=new SandwichFixture("ultra")){
+            var hw=new Hardware{Gpu="NVIDIA GeForce RTX 5070 Ti",Vendor=0x10de,VramMiB=16384,RamMiB=32768};
+            var c=new Config();
+            c.ApplyGraphics(hw,"Ultra Low",true);
+            Check(c.Get("dsp_reverb").Value=="dry"&&c.Get("crowd_density").Value=="50%"&&c.Get("traffic_density").Value=="50%","Ultra Low recommends dry DSP and half density");
+            var o=new Ini(Core.P("options.ini"));var g=new Ini(Core.P(@"data\7952987A\settings.ini"));
+            Check(o.Read("dsp_reverb")=="dry"&&g.Read("crowd_density")=="50%"&&g.Read("traffic_density")=="50%","Ultra Low writes options.ini and settings.ini");
+            Check(g.Read("fov_third_on_foot")=="default","Ultra Low leaves FOV at default");
+        }
+        using(var f=new SandwichFixture("ultra-official",false,false)){
+            var hw=new Hardware{Gpu="NVIDIA GeForce RTX 5070 Ti",Vendor=0x10de,VramMiB=16384,RamMiB=32768};
+            var c=new Config();
+            c.ApplyGraphics(hw,"Ultra Low",true);
+            Check(c.Get("dsp_reverb").Value=="on"&&c.Get("crowd_density").Value=="default"&&c.Get("traffic_density").Value=="default","official fallback leaves new Ultra Low items alone");
+            var g=new Ini(Core.P(@"data\7952987A\settings.ini"));
+            Check(!g.Has("crowd_density")&&!g.Has("traffic_density")&&!g.Has("fov_third_on_foot"),"official fallback does not write new settings keys");
+        }
+    }
+    static void PrecompileTest(){
+        string old=Core.Root,root=Path.Combine(Path.GetTempPath(),"kajn-precompile-"+Guid.NewGuid().ToString("N"));
+        try{
+            Core.Root=root;
+            Check(!Precompile.ValidCache(root),"precompile rejects cache without catalog");
+            Directory.CreateDirectory(Path.Combine(root,"pipelines"));
+            File.WriteAllText(Path.Combine(root,"pipelines","created-pipelines.bin"),"x");
+            Check(!Precompile.ValidCache(root),"precompile rejects cache without shaders");
+            Directory.CreateDirectory(Path.Combine(root,"shaders"));
+            Check(Precompile.ValidCache(root)&&!Precompile.ValidCache(Path.Combine(root,"missing")),"precompile validates cache layout");
+            Check(Precompile.BuildArgs(@"G:\cache dir\")==@"precompile --cache-dir ""G:\cache dir""","precompile command line");
+            string listed="precompile: 120 recipes listed, 120 chosen, 20 already compiled, 100 to compile, 2 without shaders\n";
+            string progress="precompile: 50/100 compiled, 40 made, 0 faulty, 12.5/s\n";
+            string final="precompile: compiled=100 made=90 skipped_warm=20 faulty_skipped=0 wall_s=8.00 rate_per_s=12.5\n";
+            var p=Precompile.ParseProgress(listed+progress);
+            Check(p.Total==100&&p.Done==50&&p.Percent==50&&Math.Abs(p.Rate-12.5)<0.001&&p.Phase=="编译管线","precompile progress parsed");
+            p=Precompile.ParseProgress(listed+progress+final);
+            Check(p.HasFinal&&p.Compiled==100&&p.SkippedWarm==20&&p.Done==120&&p.Total==120&&p.Percent==100&&Math.Abs(p.WallSeconds-8.0)<0.001,"precompile summary parsed");
+            p=Precompile.ParseProgress("");
+            Check(p.Percent==0&&p.Phase==""&&p.Done==0,"empty precompile log parsed");
+            p=Precompile.ParseProgress("precompile: 10 recipes listed, 10 chosen, 10 already compiled, 0 to compile, 0 without shaders\nprecompile: compiled=0 made=0 skipped_warm=10 faulty_skipped=0 wall_s=0.10 rate_per_s=0.0\n");
+            Check(p.HasFinal&&p.Percent==100&&p.Compiled==0&&p.SkippedWarm==10,"precompile nothing-to-do parsed");
+        }finally{
+            Core.Root=old;
+            try{Directory.Delete(root,true);}catch{}
+        }
+        using(var f=new SandwichFixture("precompile")){
+            string cache=Path.Combine(f.Root,"cache-custom");
+            Directory.CreateDirectory(Path.Combine(cache,"pipelines"));
+            File.WriteAllText(Path.Combine(cache,"pipelines","created-pipelines.bin"),"x");
+            Directory.CreateDirectory(Path.Combine(cache,"shaders"));
+            f.Paths("cache = "+cache+"\r\n");
+            var c=new Config();
+            Check(Precompile.FindCache(c)==cache&&Precompile.Engine(c)==Core.P(@"bin\larp-cn.exe"),"precompile uses configured cache and localized engine");
+            Check(Precompile.MatchesGame(c,cache),"precompile cache matches default pipeline layout");
+            Check(Precompile.BuildArgs(cache)==@"precompile --cache-dir """+cache+@"""","precompile args keep spaced paths quoted");
+            var job=new PrecompileJob(c,Path.Combine(f.Root,"bin","missing-engine.exe"),cache);
+            Check(job.LogPath==Precompile.LogPath(c)&&job.LogPath.EndsWith("precompile.log",StringComparison.OrdinalIgnoreCase),"precompile log path");
+            job.Start();
+            var watch=System.Diagnostics.Stopwatch.StartNew();
+            while(!job.Finished&&watch.ElapsedMilliseconds<8000)System.Threading.Thread.Sleep(50);
+            Check(job.Finished&&!job.Success&&!job.Cancelled&&job.ExitCode==-1&&job.Error.Length>0,"precompile job reports launch failure");
+            Check(File.Exists(job.LogPath)&&File.ReadAllText(job.LogPath).Contains("KaJn: precompile failed"),"precompile job writes log");
+            job.Dispose();
+            f.Paths("cache = "+cache+"\r\npipeline = "+cache+"\r\n");
+            c=new Config();
+            Check(!Precompile.MatchesGame(c,cache),"precompile warns when custom pipeline cache differs");
+            f.Paths("cache = "+cache+"\r\npipeline = "+Path.Combine(cache,"pipelines")+"\r\n");
+            c=new Config();
+            Check(Precompile.MatchesGame(c,cache),"precompile accepts matching custom pipelines dir");
+        }
+        using(var f=new SandwichFixture("precompile-official",false,false)){
+            var c=new Config();
+            Check(Precompile.Engine(c)==Core.P(@"bin\larp.exe"),"precompile falls back to official engine");
+        }
     }
     static void VersionLayoutTest(){
         string root=Path.Combine(Path.GetTempPath(),"kajn-ver-"+Guid.NewGuid().ToString("N"));

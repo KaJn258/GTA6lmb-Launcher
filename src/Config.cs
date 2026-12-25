@@ -196,6 +196,10 @@ internal static class Core {
     }
     public static string Runner(string source) {
         // Keep upstream scripts intact. Patch the launch copy only at known integration points.
+        // The injected blocks follow the script's own newline style so a CRLF or LF checkout of
+        // either file still passes the downstream process/log interface checks.
+        string nl=source.Contains("\r\n")?"\r\n":"\n";
+        Func<string,string> lines=text=>(nl=="\n"?text.Replace("\r\n","\n"):text.Replace("\r\n","\n").Replace("\n",nl));
         string[] anchors={"$gameIniPath = Get-GameSettingsPath $dataRoot","$env:LARP_DATA_DIR = Join-Path $dataRoot 'data'",
             "$logs = Join-Path $here 'logs'","Set-EnvIni (Join-Path $here 'env.ini') $environmentOverrides"};
         foreach(var a in anchors)if(source.IndexOf(a,StringComparison.Ordinal)<0)
@@ -203,23 +207,23 @@ internal static class Core {
         // Extend just the generated runner. Keep the distribution script byte-for-byte unchanged.
         const string nrBuild="dlss_nr_build   = @('standard', '^(standard|fp16)$', 'standard or fp16')";
         if(source.Contains(nrBuild)){
-            source=source.Replace(nrBuild,@"dlss_nr_build   = @('auto', '^(auto|standard|fp16)$', 'auto, standard or fp16')
+            source=source.Replace(nrBuild,lines(@"dlss_nr_build   = @('auto', '^(auto|standard|fp16)$', 'auto, standard or fp16')
     sharpen_mode    = @('nis', '^(nis|cas)$', 'nis or cas')
     hdr_brightness  = @('1.00', '^(0\.[5-9][0-9]?|1(\.[0-9]+)?|2(\.0+)?)$', '0.50 to 2.00')
     pad_first_person = @('stick_clicks', '^(off|stick_clicks|steam_grip)$', 'off, stick_clicks or steam_grip')
     pad_chord       = @('on', '^(on|off)$', 'on or off')
-    perf_overlay    = @('default', '^(default|off|compact|full)$', 'default, off, compact or full')");
+    perf_overlay    = @('default', '^(default|off|compact|full)$', 'default, off, compact or full')"));
         }
         // The Chinese launcher owns the prompt, including the decision to skip it.
         const string heap="if ($presetCacheDir -and -not $tool -and -not $onLinux) {";
-        if(source.Contains(heap))source=source.Replace(heap,@"if ($env:KAJN_HEAP_UI -eq '1') {
+        if(source.Contains(heap))source=source.Replace(heap,lines(@"if ($env:KAJN_HEAP_UI -eq '1') {
     Write-Host ('KaJn shader heap: handled in launcher / ' + (Split-Path -Leaf $exe))
-} else"+heap);
+} else")+heap);
         else if(source.Contains("Set-ShaderHeap -Yes"))throw new IOException("新版着色器堆接口有变化，请先更新启动器。");
         // Install the policy before the upstream backend choice, after env.ini and GPU detection.
         const string beforeFg="Set-FrameGenerationEnvironment $opt $gameIniPath $bin $primaryGpuName";
         if(!source.Contains(beforeFg))throw new IOException("当前启动脚本缺少帧生成接口，请检查版本或恢复兼容层备份。");
-        if(source.Contains(beforeFg))source=source.Replace(beforeFg,@"# KaJn MFG begin
+        if(source.Contains(beforeFg))source=source.Replace(beforeFg,lines(@"# KaJn MFG begin
 $env:LARP_MFG_UNLOCKER_DLL = $null
 $env:LARP_MFG_UNLOCKER = '0'
 $kMode = $env:KAJN_MFG
@@ -334,7 +338,20 @@ if ($env:KAJN_RT_OFF -eq '1') {
     $env:LARP_RR_RT_BLEND = 'off'
     if ($env:KAJN_AMD -ne '1' -and $kUpscale -eq 'dlss-rr') { $env:LARP_UPSCALER = 'dlss' }
 }
-if ($env:LARP_DLSS_NR -eq '1' -and $kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
+if ($env:KAJN_AMD -ne '1' -and $env:KAJN_NR -in @('auto','manual','diagnose')) {
+    if ($kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
+    if ($env:KAJN_NR -eq 'diagnose') {
+        $env:LARP_UPSCALER = 'dlss'
+        $env:LARP_FRAME_GENERATION = 'off'
+        $env:LARP_FRAME_GENERATOR = 'dlss'
+        $env:LARP_FG_BACKEND = 'native'
+        $env:LARP_MFG_UNLOCKER_DLL = $null
+        $env:LARP_MFG_UNLOCKER = '0'
+        $env:LARP_XESS_FG = 'off'
+        $env:LARP_FRAME_WARP = 'off'
+    }
+    Write-Host ('KaJn NR: mode=' + $env:KAJN_NR + ' / FG=' + $env:LARP_FRAME_GENERATION + ' / MFG=' + $env:LARP_MFG_UNLOCKER)
+}
 Write-Host ('KaJn v1.2.5.0: AMD policy=' + $env:KAJN_AMD + ' / safe=' + $env:KAJN_AMD_SAFE + ' / RT off=' + $env:KAJN_RT_OFF)
 if ($env:KAJN_XESS_TRACK -eq '1') {
     if ($env:KAJN_XESS_BALANCE -eq '1') {
@@ -357,7 +374,7 @@ if (-not $kXessOn -and $kChosenGen -in @('fsr', 'mvfg', 'ditto', 'skodar')) {
     $env:LARP_FG_BACKEND = 'native'
 }
 Write-Host ('KaJn frame generator: ' + $kChosenGen + ' / backend=' + $(if ($env:LARP_FG_BACKEND) { $env:LARP_FG_BACKEND } else { 'auto' }) + ' / XeSS FG=' + $(if ($kXessOn) { $env:LARP_XESS_FG } else { 'off' }))
-"+beforeFg);
+")+beforeFg);
         return Neural.Runner(source).Replace("$exe = $pickedCpu.Exe",@"$exe = $pickedCpu.Exe
     if ($env:KAJN_LOCALIZED -eq '1') {
         $candidate = $exe -replace '\.exe$', '-cn.exe'
@@ -376,13 +393,17 @@ if ($env:KAJN_PAD_CHORD -in @('on','off')) { $env:LARP_OVERLAY_PAD_CHORD = if ($
 if ($env:KAJN_PERF_HUD -in @('off','compact','full')) {
     $env:LARP_PERF_OVERLAY = switch ($env:KAJN_PERF_HUD) { 'compact' { 'mini' } 'full' { 'medium' } default { 'off' } }
 }
+# The zeXPro transport is independent of the native NGX DLSS 5 path.
+# Always switch the native path off so a previously saved native option cannot run alongside ReShade.
 $env:LARP_DLSS_NR = '0'
-if ($env:KAJN_NR -eq 'on' -and $env:KAJN_AMD -ne '1' -and $env:KAJN_PROXY -ne '1') {
-    $env:LARP_DLSS_NR = '1'
-    $env:LARP_DLSS_NR_BUILD = $env:KAJN_NR_BUILD
-    $env:LARP_DLSS_NR_PATH = $env:KAJN_NR_PATH
-    if ($env:KAJN_UPSCALE -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
-    Write-Host ('KaJn native NR: ' + $env:LARP_DLSS_NR_BUILD + ' / ' + $env:LARP_DLSS_NR_PATH)
+# LarpSandwich QoL switches. The launcher leaves KAJN_* empty when the current engine does not
+# advertise the capability, so the stock engine and older Chinese builds keep their defaults.
+if ($env:KAJN_MOUSE_SMOOTH -in @('auto','off','realcam')) { $env:LARP_MOUSE_SMOOTH = $env:KAJN_MOUSE_SMOOTH }
+if ($env:KAJN_RR_RAW -in @('on','off')) { $env:LARP_RR_RAW = if ($env:KAJN_RR_RAW -eq 'on') { '1' } else { '0' } }
+if ($env:KAJN_DSP -in @('on','dry','off')) { $env:LARP_DSP_CONVOLVE = switch ($env:KAJN_DSP) { 'dry' { 'dry' } 'off' { '0' } default { '1' } } }
+if ($env:KAJN_WC_NO_BACK -in @('on','off')) { $env:LARP_WC_NO_BACK = if ($env:KAJN_WC_NO_BACK -eq 'on') { '1' } else { '0' } }
+if ($env:KAJN_MOUSE_SMOOTH -or $env:KAJN_RR_RAW -or $env:KAJN_DSP -or $env:KAJN_WC_NO_BACK -or $env:KAJN_SCOPE_ZOOM) {
+    Write-Host ('KaJn QoL: mouse_smooth=' + $env:KAJN_MOUSE_SMOOTH + ' / rr_raw=' + $env:KAJN_RR_RAW + ' / dsp=' + $env:KAJN_DSP + ' / wc_no_back=' + $env:KAJN_WC_NO_BACK + ' / scope_zoom=' + $env:KAJN_SCOPE_ZOOM)
 }
 $env:LARP_LANGUAGE = 'zh-CN'
 $env:LARP_BINDINGS_INI = Join-Path $here 'bindings.ini'
@@ -583,6 +604,7 @@ internal partial class Config {
             Fields.Add(new Field(new[]{a[0],"option",a[1],a[2],a[4],a[3]},v));
         }
         ReadInput();
+        ReadScopeZoom();
         if(Trees)foreach(string key in TreeKeys)Get(key).Value=TreeValue(key);
     }
     public void Preset(string name){
@@ -671,7 +693,8 @@ internal partial class Config {
         bool switchFg=Mode!=OriginalMode || ProxyMismatch() || (legacy && mult!="off" && (Get("frame_generation").Original!=mult||Get("frame_generator").Value!="dlss"));
         if(switchFg&&File.Exists(proxy)&&Core.Hash(proxy)!=Core.Proxy)throw new IOException("发现其他 version.dll，已停止切换以免覆盖。");
         var backup=Core.Backup("settings");
-        var files=new List<string>{Opt.PathName,Game.PathName,Style.PathName};
+        var files=new List<string>{Opt.PathName,Game.PathName,Style.PathName,Core.P("controls.ini")};
+        if(File.Exists(Core.P("lmb.toml")))files.Add(Core.P("lmb.toml"));
 
         if(switchFg)files.AddRange(new[]{proxy,Core.P(@"bin\dlssg_sm86.ini"),Core.P(@"fg-switch\state.json"),Core.P("env.ini")});
         foreach(var path in files)Core.SaveCopy(path,backup);
@@ -702,6 +725,9 @@ internal partial class Config {
                     }else Opt.Set(f.Key,f.Value);
                 }
                 else {
+                    // The stock engine does not know these keys; keep the file clean until a
+                    // matching Chinese engine advertises the capability.
+                    if(!Available(f.Key))continue;
                     if(f.Key=="resolution")Opt.Set("resolution",f.Value);
                     if(f.Key=="nvapi_cvv")Opt.Set("nvapi_cvv",f.Value=="on"?"on":"off");
                     if(f.Key=="vram_limit"||f.Key=="frame_rate")Opt.Set(f.Key,"menu");
@@ -714,6 +740,7 @@ internal partial class Config {
             if(switchFg)Game.Set("frame_generation",mult,"picture");
             Game.Set("language","zh-CN","untested");
             Opt.Set("launcher_language","zh-CN");
+            EnsureScopeZoom();
             Game.Save();Opt.Save();Style.Save();if(changedKeys.Count>0)SaveBindings(changedKeys);
             if(savePrefs){Prefs.Save();persistPrefs=false;}
             AcceptChanges();
@@ -734,6 +761,7 @@ internal partial class Config {
         if(amd&&Legacy(Mode))throw new IOException("请先在「超分与帧生成」切回 LMB 原生。");
         if(WantsRayOff(h)&&RayMode=="off"&&!RaySupported)throw new IOException("无法关闭光线追踪。请在「检查更新」启用匹配的外置中文引擎，或将光追改回自动。");
         foreach(string p in new[]{Data,Logs,Cache,Pipeline})if(p!="")Directory.CreateDirectory(p);
+        EnsureScopeZoom();
         Core.Write(Core.P(@"bin\KaJn-run.ps1"),Core.Runner(File.ReadAllText(Core.P(@"bin\launch.ps1"))),true);
         var info=Core.Script(@"bin\KaJn-run.ps1","-NoAutoPreset"+(Opt.Read("_console")=="s"?" -SeriesS":""));
         var vars=info.EnvironmentVariables;
@@ -771,6 +799,11 @@ internal partial class Config {
         vars["KAJN_PAD_FP"]=Get("pad_first_person").Value;
         vars["KAJN_PAD_CHORD"]=Get("pad_chord").Value;
         vars["KAJN_PERF_HUD"]=Get("perf_overlay").Value;
+        vars["KAJN_MOUSE_SMOOTH"]=Sandwich("kajn_mouse_smooth")?Get("mouse_smooth").Value:"";
+        vars["KAJN_RR_RAW"]=Sandwich("kajn_rr_raw")?Get("rr_raw").Value:"";
+        vars["KAJN_DSP"]=Sandwich("kajn_dsp_reverb")?Get("dsp_reverb").Value:"";
+        vars["KAJN_WC_NO_BACK"]=Sandwich("kajn_wc_no_back")?Get("wc_no_back").Value:"";
+        vars["KAJN_SCOPE_ZOOM"]=Sandwich("kajn_scroll_scope_zoom")?Get("scroll_scope_zoom").Value:"";
         vars["KAJN_HEAP_UI"]="1";
         if(Cache!="")vars["LARP_CACHE_DIR"]=Cache;
         vars["LARP_LANGUAGE"]="zh-CN";

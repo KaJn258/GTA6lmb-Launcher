@@ -1,9 +1,11 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace KaJn {
 internal partial class MainWindow {
@@ -57,6 +59,8 @@ internal partial class MainWindow {
         if(c.Radeon(hardware)&&c.FsrMode=="on")note+="\n你已单独指定 FSR 2×，该选项优先于画质预设。";
         if(recommended&&!ultra&&hardware.GB<=8)note+="\n将使用 1080p。"+(hardware.GB<=6?"6 GB 及以下限制到 30 帧并关闭帧生成。":"");
         if(hardware.Low&&!ultra)note+="\n系统内存低于 16 GB，可能出现内存不足。";
+        if(ultra&&c.Sandwich("kajn_dsp_reverb"))note+="\n同时推荐卷积混响「干声直通」，可减轻混响拖尾与处理负担。";
+        if(ultra&&c.Sandwich("kajn_density"))note+="\n同时将行人密度与车流密度降到 50%。";
         if(!Yes("应用「"+Config.Label(name)+"」并备份当前设置？\n\n"+note))return;
         Save();
         try{c.ApplyGraphics(hardware,name,recommended);}
@@ -203,6 +207,132 @@ internal partial class MainWindow {
         controls.HorizontalAlignment=HorizontalAlignment.Right;
         var stack=Column(top,Gap(1,7),Txt(hardware.Summary,13,muted),Gap(1,18),Box(details),detail,Gap(1,14),skip,Gap(1,19),controls);
         return new Border{Padding=new Thickness(24),Background=C(bg),Child=stack};
+    }
+    // ---- Shader cache precompile (bonus maintenance tool) ----
+    PrecompileJob precompile;
+    TextBlock precompileState,precompileDetail;
+    Button precompileStart,precompileCancel;
+    DispatcherTimer precompileTimer;
+    static string PrecompileSpan(TimeSpan span){
+        int minutes=(int)span.TotalMinutes;
+        return minutes.ToString("00",CultureInfo.InvariantCulture)+":"+span.Seconds.ToString("00",CultureInfo.InvariantCulture);
+    }
+    void PrecompileOptions(){
+        Section("着色器缓存维护");
+        string cache=Precompile.FindCache(c),engine=Precompile.Engine(c);
+        bool running=precompile!=null&&precompile.IsRunning;
+        precompileState=Txt("",13,muted);
+        precompileDetail=Txt("",13,muted);precompileDetail.LineHeight=21;
+        precompileStart=Btn("开始预编译",()=>Try(StartPrecompile),true);
+        precompileCancel=Btn("取消预编译",()=>Try(CancelPrecompile));
+        precompileStart.IsEnabled=!running&&cache!=""&&engine!=""&&!busy;
+        precompileCancel.IsEnabled=running;
+        var buttons=Row(precompileStart,Gap(),precompileCancel,Gap(),
+            Link("查看日志",()=>OpenLog("precompile.log")),Link("选择缓存目录",()=>Try(ChoosePrecompileCache)));
+        content.Children.Add(Box(Column(Row(Txt("预编译着色器缓存",15,fg,true),Gap(10),precompileState),Gap(1,6),precompileDetail,Gap(1,10),buttons)));
+        UpdatePrecompileUi();
+        if(running){EnsurePrecompileTimer();precompileTimer.Start();}
+        Hint("在后台把缓存目录中尚未编译的管线提前编译好，已完成的缓存全部保留；本次游玩首次进入新区域时卡顿更少。预编译会占用显卡与处理器，运行期间不能启动游戏；取消会结束引擎及全部编译子进程。缓存目录需要包含 pipelines\\created-pipelines.bin 与 shaders。");
+    }
+    void UpdatePrecompileUi(){
+        if(precompileState==null||precompileDetail==null)return;
+        string log=Precompile.LogPath(c);
+        var job=precompile;
+        string shownCache=job!=null?job.CacheDir:Precompile.FindCache(c);
+        string note=PrecompileCacheNote(c,shownCache);
+        string tail=note==""?"":"\n"+note;
+        if(job==null){
+            string cache=Precompile.FindCache(c),engine=Precompile.Engine(c);
+            precompileState.Text="尚未运行";precompileState.Foreground=C(muted);
+            precompileDetail.Text=cache==""?
+                "未找到有效缓存（需要 pipelines\\created-pipelines.bin 与 shaders）。\n请先运行一次游戏生成管线清单，或点击「选择缓存目录」指定已有的缓存。"+ "\n日志："+log:
+                "缓存目录："+cache+"\n引擎："+(engine==""?"未找到":Path.GetFileName(engine))+"\n日志："+log+tail;
+            return;
+        }
+        job.Refresh();
+        var p=job.Progress??PrecompileProgress.Empty;
+        if(job.IsRunning){
+            precompileState.Text="正在预编译…";precompileState.Foreground=C(teal);
+            string progress=p.Total>0?
+                "进度 "+p.Done+"/"+p.Total+"（"+p.Percent+"%） · "+p.Rate.ToString("0.0",CultureInfo.InvariantCulture)+" 条/秒 · 已用 "+PrecompileSpan(job.Elapsed):
+                "正在准备编译（读取管线清单与着色器）… · 已用 "+PrecompileSpan(job.Elapsed);
+            precompileDetail.Text="缓存目录："+job.CacheDir+"\n引擎："+Path.GetFileName(job.EnginePath)+"\n"+progress+"\n日志："+job.LogPath+tail;
+            return;
+        }
+        if(job.Cancelled){
+            precompileState.Text="已取消";precompileState.Foreground=C("#FFC581");
+            precompileDetail.Text="已取消；已编译的管线保留在缓存中，可稍后重新运行。\n缓存目录："+job.CacheDir+"\n日志："+job.LogPath+tail;
+            return;
+        }
+        if(job.Success){
+            precompileState.Text="已完成";precompileState.Foreground=C(teal);
+            string summary;
+            if(p.HasFinal){
+                summary=p.Compiled==0&&p.SkippedWarm>0?
+                    "没有需要编译的管线（已跳过 "+p.SkippedWarm+" 条已编译） · 用时 "+p.WallSeconds.ToString("0.0",CultureInfo.InvariantCulture)+" 秒":
+                    "编译 "+p.Compiled+" 条 · "+p.Rate.ToString("0.0",CultureInfo.InvariantCulture)+" 条/秒 · 用时 "+p.WallSeconds.ToString("0.0",CultureInfo.InvariantCulture)+" 秒";
+            }else summary="引擎已正常退出";
+            precompileDetail.Text=summary+"；缓存保留在 "+job.CacheDir+"\n日志："+job.LogPath+tail;
+            return;
+        }
+        precompileState.Text="失败";precompileState.Foreground=C("#FF8A8A");
+        string reason=job.Error!=""?"引擎未能启动："+job.Error:"退出码 "+job.ExitCode;
+        precompileDetail.Text="预编译失败（"+reason+"）。"+(p.LastLine!=""?"\n最后输出："+p.LastLine:"")+"\n日志："+job.LogPath+tail;
+    }
+    static string PrecompileCacheNote(Config c,string cache){
+        if(String.IsNullOrEmpty(cache)||Precompile.MatchesGame(c,cache))return "";
+        string game=Precompile.GameCache(c);
+        return "注意：当前「存档与目录」的缓存配置与本目录不一致（游戏使用："+(String.IsNullOrEmpty(game)?"无法确定":game)+"）；本次预编译不会加速该配置下的游戏。";
+    }
+    void EnsurePrecompileTimer(){
+        if(precompileTimer!=null)return;
+        precompileTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(500)};
+        precompileTimer.Tick+=(s,e)=>{
+            if(precompile==null){precompileTimer.Stop();return;}
+            precompile.Refresh();
+            UpdatePrecompileUi();
+            if(!precompile.IsRunning){
+                precompileTimer.Stop();
+                if(busy)busy=false;
+                if(precompileStart!=null)precompileStart.IsEnabled=Precompile.FindCache(c)!=""&&Precompile.Engine(c)!="";
+                if(precompileCancel!=null)precompileCancel.IsEnabled=false;
+                Status(precompile.Cancelled?"预编译已取消，已编译缓存保留":precompile.Success?"着色器缓存预编译完成":"着色器缓存预编译失败，请查看日志");
+            }
+        };
+    }
+    void StartPrecompile(){
+        if(precompile!=null&&precompile.IsRunning){Alert("着色器预编译仍在进行。");return;}
+        if(busy){Alert("正在执行其他操作，请稍候。");return;}
+        if(game!=null||Precompile.RunningGame()){Alert("游戏正在运行或正在启动。请先退出游戏，再预编译着色器缓存。");return;}
+        string cache=Precompile.FindCache(c);
+        if(cache==""){Alert("未找到有效的着色器缓存目录。\n\n需要目录下同时存在 pipelines\\created-pipelines.bin 与 shaders。\n请先运行一次游戏，或点击「选择缓存目录」指定缓存。");return;}
+        string engine=Precompile.Engine(c);
+        if(engine==""){Alert("未找到可用的 LMB 引擎（bin\\larp*.exe），请检查安装文件。");return;}
+        if(!Precompile.MatchesGame(c,cache)&&!Yes("当前预编译目录与游戏实际使用的缓存不一致。\n\n游戏缓存："+Precompile.GameCache(c)+"\n预编译目录："+cache+"\n\n预编译不会加速当前配置下的游戏。仍要继续吗？"))return;
+        var job=new PrecompileJob(c,engine,cache);
+        precompile=job;busy=true;
+        job.Start();
+        EnsurePrecompileTimer();precompileTimer.Start();
+        Status("正在后台预编译着色器缓存…");
+        Render(tab,true);
+    }
+    void CancelPrecompile(){
+        if(precompile==null||!precompile.IsRunning)return;
+        PrecompileJob job=precompile;
+        Task.Run(()=>job.Cancel());
+        Status("正在取消预编译…");
+        EnsurePrecompileTimer();precompileTimer.Start();
+        UpdatePrecompileUi();
+    }
+    void ChoosePrecompileCache(){
+        if(precompile!=null&&precompile.IsRunning){Alert("预编译进行中，请先取消或等待完成。");return;}
+        string start=Precompile.FindCache(c);
+        string dir=PickDir(start==""?c.AutoCache():start);
+        if(dir==null)return;
+        if(!Precompile.ValidCache(dir)){Alert("该目录不是有效的着色器缓存。\n\n需要同时存在 pipelines\\created-pipelines.bin 与 shaders 目录：\n"+dir);return;}
+        c.Prefs.Set("precompile_cache",dir);c.Prefs.Save();
+        Status("已保存预编译缓存目录");
+        Render(tab,true);
     }
 }
 }
