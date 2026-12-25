@@ -131,6 +131,7 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 - **MFG Unlocker**：`bin\mfg\MFGUnlocker.dll` 已随包并在「超分与帧生成」页显示「已安装并校验」。
 - **ViceWave 字幕**：`mods\ViceWave.dll` + `plugins\ViceWave\` 已内置并默认启用；在「额外内容」页的「ViceWave 罪城声浪 3.2.5 内置字幕」开关可切换（停用会把 DLL 改名为 `.off`）。进入可操作场景后等几秒、保持游戏窗口在前台，按 F1 打开设置面板，再按 F1 保存退出，F2 切换帮助。与 TrueKeys 同开时先看各自冲突提示；诊断日志位于 `%LOCALAPPDATA%\VWCoreProbe`。
 ## v1.3.0.0（LMB 0.8.1）与 TrueKeys
+- **旧代理模式**：选择「CUDA XeSS · 旧代理」等旧帧生成代理时，启动器自动跳过旧 zeXPro 神经渲染；若看到「DLSS 5 需要『LMB 原生』」提示，更新启动器后不再出现（与 `dlss_nr` 无关）。
 
 - **引擎与缓存**：本版整合包基于 LMB 0.8.1，官方与中文引擎分别为 0.8.1 官方二进制与同源码重编版。0.8.0 起着色器编译器更换，缓存纪元变为 `v080-a`，旧 0.7.x 缓存不能复用；首次启动游戏会重建一次缓存。可在「性能与诊断」预编译着色器（`larp.exe precompile --cache-dir <目录>`）。
 - **Beer 原始反射**：`rr_raw` 已从旧 QoL 能力位改为 0.8.1 原生选项（光影与反射页），默认关闭；PS5 Pro / 高端电脑预设按上游默认开启，需要 DLSS 光线重建并重启生效。

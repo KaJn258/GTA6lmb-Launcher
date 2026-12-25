@@ -61,7 +61,9 @@ internal static class Neural {
     internal static void Configure(Config c,Hardware h,System.Diagnostics.ProcessStartInfo info){
         string mode=Mode(c);
         if(c.Radeon(h)||Card(h)=="")mode="off";
-        if(mode!="off"&&Config.Legacy(c.Mode))throw new IOException("DLSS 5 需要「LMB 原生」。请切回原生或关闭神经渲染。");
+        // Legacy frame-generation proxy modes (CUDA XeSS / old DLSS proxies) cannot run the old zeXPro neural rendering.
+        // Skip that optional renderer automatically instead of blocking the launch with a misleading "DLSS 5" error.
+        if(mode!="off"&&Config.Legacy(c.Mode))mode="off";
         info.EnvironmentVariables["KAJN_NR"]=mode;
         info.EnvironmentVariables["KAJN_NR_ONLINE"]=c.Prefs.Read("nr_online","off")=="on"?"1":"0";
         info.EnvironmentVariables["KAJN_NR_CARD"]=Card(h);

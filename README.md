@@ -14,6 +14,7 @@
 - **ViceWave 3.2.5 字幕内置**：`mods/ViceWave.dll` 与 `plugins/ViceWave` 已随包内置（独立核心、简繁字幕库、显示组件），「额外内容」页提供开关（切换 `.off`），进游戏后 F1 打开设置面板、F2 帮助。上游 LMB 0.8.1 的 mods 加载器直接加载该 DLL。
 - **DLSS 5 神经渲染改用 0.8.1 原生**：上游 0.8.1 已内置原生 NGX 神经渲染（`dlss_nr` / `LARP_DLSS_NR`），本包把随附的 `nvngx_dlssnr.dll` 放到 `bin/dlss/`，启动器恢复原生「神经渲染」选项（开关、构建、强度、结构、色调、肤色、模型、网络、自动遮罩），开启时自动把超分切到 DLSS；旧 zeXPro 1.0.8 仅作回退保留。
 - **MFG Unlocker 1.7.3 内置**：`bin/mfg/MFGUnlocker.dll`（SHA-256 `AE31D1D4…DB7C`）随包，修复「文件缺失或校验失败」。
+- **旧代理模式启动弹窗修复**：切到 CUDA XeSS / 旧 DLSS 代理模式（`Config.Legacy`）时自动跳过旧 zeXPro 神经渲染并把 `zexpro_nr` 置 `off`，不再弹出误导性的「DLSS 5 需要 LMB 原生」提示（该文案本指旧 zeXPro，与新 `dlss_nr` 无关）。
 - **TrueKeys 0.6.2 汉化版入口**：新增「额外内容 → TrueKeys 键位工具」，可一键安装到游戏目录（原 `amd_fidelityfx_loader_xbox.dll` 备份为 `_original`）、卸载恢复，以及按 `TRUEKEYS_BINDINGS_ONLY=1` 打开汉化原生键位界面；LMB 0.8.1 检测到 TrueKeys 标记会自动让出内置键鼠。
 - **界面文案**：游戏内叠加层新增 0.8.1 文案的中文对照（`KaJn/language/zh-CN/panel.tsv`，绘制时按英文原文匹配翻译），旧版词条继续保留。
 

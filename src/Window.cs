@@ -305,6 +305,7 @@ internal partial class MainWindow:Window {
             content.Children.Add(Item("帧生成实现","CUDA XeSS 支持 2×、3×、4×。使用旧代理时保留 DLSS 接口（日志中的 DLSS/NGX 属正常），实际由 XeSS 模型生成，重启游戏后生效。",
                 ListBoxFor(modeLabels,Array.IndexOf(modeIds,c.Mode),i=>{
                     c.Mode=modeIds[i];if(Config.Legacy(c.Mode)){
+                        if(c.Prefs.Read("zexpro_nr","off")!="off"){c.Prefs.Set("zexpro_nr","off");c.Prefs.Save();}
                         c.Get("frame_generator").Value="dlss";c.Get("frame_warp").Value="off";
                         if(!new[]{"2x","3x","4x"}.Contains(c.Get("frame_generation").Value))c.Get("frame_generation").Value="4x";
                     }
