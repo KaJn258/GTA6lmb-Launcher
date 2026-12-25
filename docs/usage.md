@@ -130,6 +130,7 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 - **DLSS 5 神经渲染**：0.8.1 原生支持，模型在 `bin\dlss\nvngx_dlssnr.dll`；在「神经渲染」页开启 `dlss_nr` 并重启游戏，需要 DLSS 超分（选择其他超分时会自动改用 DLSS）。zeXPro 1.0.8 仅作旧引擎回退保留。
 - **MFG Unlocker**：`bin\mfg\MFGUnlocker.dll` 已随包并在「超分与帧生成」页显示「已安装并校验」。
 - **ViceWave 字幕**：`mods\ViceWave.dll` + `plugins\ViceWave\` 已内置并默认启用；在「额外内容」页的「ViceWave 罪城声浪 3.2.5 内置字幕」开关可切换（停用会把 DLL 改名为 `.off`）。进入可操作场景后等几秒、保持游戏窗口在前台，按 F1 打开设置面板，再按 F1 保存退出，F2 切换帮助。与 TrueKeys 同开时先看各自冲突提示；诊断日志位于 `%LOCALAPPDATA%\VWCoreProbe`。
+- **启动兼容**：安装 OptiScaler 后启动器会自动设置 `LARP_FG_BACKEND=ngx`（原生 NGX 帧生成路径），避免 OptiScaler 代理与 LMB 0.8.1 的 Streamline 后端冲突导致游戏卡在启动、窗口不出现；卸载 OptiScaler 即恢复原后端。若更新启动器后仍卡住，先在「额外内容」卸载 OptiScaler（或把 `bin\dxgi.dll` 改名为 `.off`）恢复进游戏，并把 `logs\play.log` 尾部反馈给作者。
 - **XeSS 帧生成（OptiScaler）**：在「额外内容 → XeSS 帧生成（OptiScaler）」点「安装到 bin 并启用」，会写入 `dxgi.dll`、`OptiScaler.ini`、`OptiScaler\`、`Licenses\`，自动停用旧 CUDA XeSS/DLSS 代理并切到 LMB 原生 + 帧生成器 `dlss`。游戏内「帧生成」保持开启（建议 4×）；进游戏按 **Insert** 呼出 OptiScaler 菜单，Frame Gen 页应显示 `ON 4x`（内置预设已填 `FGInput=upscaler`、`FGOutput=dlssg`、`FGNvngxReplacement=XeMFG XMX`）。「应用内置预设」可恢复 INI，「卸载」只删除与内置清单哈希一致的文件。
 - **Beer RR + 帧生成闪烁修复**：0.8.1 引擎已合入上游 #452 / #826（`rrraw` stamp 回读环满后不再回退 RR/每帧重置历史）。此前 MVFG、CUDA XeSS 旧代理等任何帧生成路径与 `rr_raw=on` 同开时的画面/线条闪烁应消失；若仍遇到，可先关 `rr_raw` 对比并保留 `logs/play.log`。
 ## v1.3.1.0（Xbox 脉冲扳机震动内置）

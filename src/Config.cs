@@ -808,6 +808,10 @@ internal partial class Config {
         vars["KAJN_HEAP_UI"]="1";
         if(Cache!="")vars["LARP_CACHE_DIR"]=Cache;
         vars["LARP_LANGUAGE"]="zh-CN";
+        // OptiScaler 以 DXGI 代理加载后会 Hook Streamline 的 interposer；LMB 0.8.1 的 Streamline 后端
+        // (LARP_FG_BACKEND=streamline) 在其 slInit/设备创建阶段会卡死。安装 OptiScaler 时改用原生 NGX
+        // 帧生成路径（LARP_FG_BACKEND=ngx），由 OptiScaler 接管 DLSS-G / 用 XeMFG XMX 生成帧。
+        if(OptiScaler.Installed())vars["LARP_FG_BACKEND"]="ngx";
         Neural.Configure(this,h,info);
         return info;
     }

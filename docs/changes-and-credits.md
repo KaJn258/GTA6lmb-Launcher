@@ -4,6 +4,13 @@
 
 [上游 LMB v0.8.1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.8.1) · [启动器源码](https://github.com/KaJn258/GTA6lmb-Launcher)
 
+## 0.11 v1.3.1.0 热修：OptiScaler 与 Streamline 后端冲突导致打不开游戏
+
+- **现象**：安装 OptiScaler 后（`bin\dxgi.dll`）启动游戏，`play.log` 停在 `larp_gpu::slfg: frame generation: Streamline backend asked for (LARP_FG_BACKEND=streamline)`，进程不再前进、主窗口不出现（23:13 / 23:16 / 23:40 三次运行一致；安装 OptiScaler 前 23:11 正常运行）。
+- **原因**：OptiScaler 以 DXGI 代理注入并 Hook Streamline 的 `sl.interposer.dll`（其日志 `StreamlineHooks::hookInterposer Streamline version: 2.14.16`）；LMB 0.8.1 在 `options.ini` 的 `streamline = on`（PS5 Pro 预设）时走 `LARP_FG_BACKEND=streamline`，在设备创建阶段初始化 Streamline 卡死。OptiScaler 的帧生成替换面向 NGX/DLSSG 路径。
+- **修复**：`Config.Launch` 在检测到 `OptiScaler.Installed()` 时向启动进程注入 `LARP_FG_BACKEND=ngx`（`launch.ps1` 的 `Set-FrameGenerationEnvironment` 会保留已设置的 `LARP_FG_BACKEND`），改走原生 NGX 帧生成，不再初始化会与 OptiScaler 冲突的 Streamline；未安装/卸载 OptiScaler 时不注入，行为保持不变。仅改启动器，无需改 `options.ini`，卸载 OptiScaler 即恢复原后端。
+- **即时恢复**：若仍打不开，可在「额外内容」页点 OptiScaler「卸载」（或临时把 `bin\dxgi.dll` 改名为 `dxgi.dll.off`）先正常进游戏，再反馈日志。
+
 ## 0.10 v1.3.1.0 内置 ImpulseTriggersVI 0.3.0（Xbox 脉冲扳机震动）
 
 - **新增内置模组**：来自官方 `ImpulseTriggersVI-v0.3.0.zip`，`mods\ImpulseTriggersVI.dll`（406,016 B，SHA-256 `28BA1069A10FF04E616456BDC8A97B00D193E5B91FF1F768436F72FC35403D4F`）与默认 `mods\ImpulseTriggersVI.ini`（909 B）随包启用；`LICENSE`、`THIRD_PARTY_NOTICES.md`、`README.md` 放于 `KaJn\licenses\impulsetriggersvi`。保留 larp 原版 `SDL_RumbleGamepad` 握把震动，并经 GameInput 叠加左右扳机马达（刹车/ABS、牵引力、漂移、换挡、撞击/落地；未就绪时保持被动安全回退）。
