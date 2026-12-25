@@ -1,10 +1,17 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.3.0.0 · Windows x64 · C# / WPF**
+**KaJn · v1.3.1.0 · Windows x64 · C# / WPF**
 
 这是一个面向 [larp-more-better v0.8.1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.8.1) 的社区启动器。官方通用与 Zen 5 引擎来自上游 0.8.1；中文适配引擎由同一份 0.8.1 源码应用 KaJn 中文/兼容补丁后重新编译，继续保留桌面中文界面、画质预设、键位、存档、缓存路径、预编译和模组管理，并内置 TrueKeys 0.6.2 汉化版组件入口。更改会自动保存。
 
-当前源码版本为 **v1.3.0.0（LMB 0.8.1 基线，本地构建）**。v1.2.5.0 的完整安装包与跨版本增量更新说明仍见 [发布操作说明](docs/release-1.2.5.0.md)；v1.3.0.0 运行目录由上游 `LarpMoreBetter-0.8.1.zip` 与 `packaging/frontier-launcher` 组装，并替换为本版启动器与中文引擎。
+当前源码版本为 **v1.3.1.0（LMB 0.8.1 基线，本地构建）**。v1.2.5.0 的完整安装包与跨版本增量更新说明仍见 [发布操作说明](docs/release-1.2.5.0.md)；v1.3.0.0 运行目录由上游 `LarpMoreBetter-0.8.1.zip` 与 `packaging/frontier-launcher` 组装，并替换为本版启动器与中文引擎。
+
+### v1.3.1.0 的改动（内置 Xbox 脉冲扳机震动）
+
+- **ImpulseTriggersVI 0.3.0 直接内置**：`mods\ImpulseTriggersVI.dll`（SHA-256 `28BA1069…3D4F`）与默认 `mods\ImpulseTriggersVI.ini` 随包启用，许可与说明放在 `KaJn\licenses\impulsetriggersvi`（GPL-3.0-or-later，含 MinHook / gta6master / DriveLab 声明）。
+- **开关位置**：启动器「键鼠与手柄」页新增「**Xbox 脉冲扳机震动**」开关，启用/停用以 `mods\ImpulseTriggersVI.dll` ↔ `.dll.off` 重命名实现并校验哈希，重启游戏生效；`ImpulseTriggersVI.dll` 纳入内置模组，不出现在外部模组列表。
+- **效果**：保留 larp 原版握把震动，通过 GameInput 叠加左右扳机马达：左扳机轻刹底震 + 15 Hz ABS 点刹，右扳机起步牵引力、漂移、升挡、引擎损伤，撞击/落地双扳机脉冲；真实车轮滑移读取失败自动回退车身速度算法。仅支持游戏 1.0.2.1；需 `GameInputSvc` 服务运行；推荐 USB 或官方 Xbox 无线适配器（蓝牙通常不暴露扳机马达）。日志 `mods\ImpulseTriggersVI.log`，配置 `mods\ImpulseTriggersVI.ini` 保存后约 1 秒热重载。
+- 其余内容与 v1.3.0.0 相同（引擎 #452/#826 Beer RR + 帧生成闪烁修复、内置 OptiScaler v10.0.0-pre1 XeSS 帧生成、ViceWave 3.2.5、TrueKeys、原生 DLSS5、MFG Unlocker 等）。
 
 ### v1.3.0.0 的改动（跟随上游 LMB 0.8.1）
 

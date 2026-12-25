@@ -84,7 +84,7 @@ namespace Mousse {
   }
   static bool Plugin(string name){return Match(name,@"\.(dll|asi)$");}
   static bool Proxy(string name){return Match(Path.GetFileName(name),@"^(xinput[^.]*|dxgi|winmm|d3d1[12]|dinput8|version|dsound|vcruntime.*|msvcp.*|SDL3|nvngx.*|sl\..*)\.dll$");}
-  static bool Builtin(string n){return Match(n,@"^(MenyooDX12\.dll|worldsmith(_core)?\.(asi|dll)|gtaplustoggle\.(asi|dll)|vicewave\.dll)$");}
+  static bool Builtin(string n){return Match(n,@"^(MenyooDX12\.dll|worldsmith(_core)?\.(asi|dll)|gtaplustoggle\.(asi|dll)|vicewave\.dll|impulsetriggersvi\.dll)$");}
   const string ViceWaveDll="ViceWave.dll", ViceWavePin="6AB550557BE24CFEF2970D87A24EC9C68224D0D8AB3AE82F444ADEC83FB935B5";
   public static bool ViceWavePresent(){var a=Full(Home,ViceWaveDll);return File.Exists(a)||File.Exists(a+".off");}
   public static bool ViceWaveOn(){return File.Exists(Full(Home,ViceWaveDll));}
@@ -94,6 +94,16 @@ namespace Mousse {
    Need(Digest(File.ReadAllBytes(src))==ViceWavePin,"ViceWave 插件文件校验不符，已停止切换。");
    Need(File.Exists(Full(Root,@"plugins\ViceWave\program.json")),"缺少 plugins\\ViceWave 字幕资源，请重新解压完整发布包。");
    if(on)Need(!Other(ViceWaveDll),"其他模组目录中已有 ViceWave.dll，请先移走重复文件。");
+   File.Move(src,dst);
+  }
+  const string ImpulseDll="ImpulseTriggersVI.dll", ImpulsePin="28BA1069A10FF04E616456BDC8A97B00D193E5B91FF1F768436F72FC35403D4F";
+  public static bool ImpulseTriggersPresent(){var a=Full(Home,ImpulseDll);return File.Exists(a)||File.Exists(a+".off");}
+  public static bool ImpulseTriggersOn(){return File.Exists(Full(Home,ImpulseDll));}
+  public static void SetImpulseTriggers(bool on){
+   Ready();string a=Full(Home,ImpulseDll),b=a+".off";string src=on?b:a,dst=on?a:b;
+   Need(File.Exists(src),"未找到内置 Xbox 脉冲扳机震动插件，请检查安全软件隔离记录或重新解压完整发布包。");
+   Need(Digest(File.ReadAllBytes(src))==ImpulsePin,"Xbox 脉冲扳机震动插件文件校验不符，已停止切换。");
+   if(on)Need(!Other(ImpulseDll),"其他模组目录中已有 ImpulseTriggersVI.dll，请先移走重复文件。");
    File.Move(src,dst);
   }
   static string[] Group(string key){

@@ -4,6 +4,12 @@
 
 [上游 LMB v0.8.1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.8.1) · [启动器源码](https://github.com/KaJn258/GTA6lmb-Launcher)
 
+## 0.10 v1.3.1.0 内置 ImpulseTriggersVI 0.3.0（Xbox 脉冲扳机震动）
+
+- **新增内置模组**：来自官方 `ImpulseTriggersVI-v0.3.0.zip`，`mods\ImpulseTriggersVI.dll`（406,016 B，SHA-256 `28BA1069A10FF04E616456BDC8A97B00D193E5B91FF1F768436F72FC35403D4F`）与默认 `mods\ImpulseTriggersVI.ini`（909 B）随包启用；`LICENSE`、`THIRD_PARTY_NOTICES.md`、`README.md` 放于 `KaJn\licenses\impulsetriggersvi`。保留 larp 原版 `SDL_RumbleGamepad` 握把震动，并经 GameInput 叠加左右扳机马达（刹车/ABS、牵引力、漂移、换挡、撞击/落地；未就绪时保持被动安全回退）。
+- **启动器**：「键鼠与手柄」页新增「Xbox 脉冲扳机震动」开关；`Library.ImpulseTriggersPresent/On/SetImpulseTriggers` 通过 `mods\ImpulseTriggersVI.dll` ↔ `.dll.off` 切换并校验哈希；`Library.Builtin` 纳入 `impulsetriggersvi.dll`，外部模组列表不重复显示。版本号升至 v1.3.1.0（`Config.Name`、窗口页脚、程序集版本、Runner 标识）。
+- **限制**：仅支持游戏构建 1.0.2.1；需 Windows `GameInputSvc` 服务；Xbox One / Series 手柄 USB 或官方无线适配器（蓝牙通常不暴露扳机马达）；Steam Input / DS4Windows 等虚拟手柄软件可能抢占。日志 `mods\ImpulseTriggersVI.log`，配置 `mods\ImpulseTriggersVI.ini` 保存后约 1 秒热重载；无游戏内 HUD。GPL-3.0-or-later；第三方 MinHook（BSD-2-Clause）、gta6master（MIT）、DriveLab（MIT）声明随附。
+
 ## 0.9 v1.3.0.0 跟随 LMB 0.8.1（中文引擎重编 + TrueKeys + Beer RR）
 
 - **旧代理模式启动弹窗修复**：`Neural.Configure` 在 `Config.Legacy(Mode)`（CUDA XeSS/旧代理）时不再因遗留 `zexpro_nr=auto` 抛出「DLSS 5 需要「LMB 原生」」，改为自动关闭旧 zeXPro 神经渲染继续启动；模式下拉切到旧代理时同步把 `zexpro_nr` 写回 `off`。该弹窗实际来自旧 zeXPro，与新 `dlss_nr` 无关。

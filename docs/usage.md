@@ -132,6 +132,13 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 - **ViceWave 字幕**：`mods\ViceWave.dll` + `plugins\ViceWave\` 已内置并默认启用；在「额外内容」页的「ViceWave 罪城声浪 3.2.5 内置字幕」开关可切换（停用会把 DLL 改名为 `.off`）。进入可操作场景后等几秒、保持游戏窗口在前台，按 F1 打开设置面板，再按 F1 保存退出，F2 切换帮助。与 TrueKeys 同开时先看各自冲突提示；诊断日志位于 `%LOCALAPPDATA%\VWCoreProbe`。
 - **XeSS 帧生成（OptiScaler）**：在「额外内容 → XeSS 帧生成（OptiScaler）」点「安装到 bin 并启用」，会写入 `dxgi.dll`、`OptiScaler.ini`、`OptiScaler\`、`Licenses\`，自动停用旧 CUDA XeSS/DLSS 代理并切到 LMB 原生 + 帧生成器 `dlss`。游戏内「帧生成」保持开启（建议 4×）；进游戏按 **Insert** 呼出 OptiScaler 菜单，Frame Gen 页应显示 `ON 4x`（内置预设已填 `FGInput=upscaler`、`FGOutput=dlssg`、`FGNvngxReplacement=XeMFG XMX`）。「应用内置预设」可恢复 INI，「卸载」只删除与内置清单哈希一致的文件。
 - **Beer RR + 帧生成闪烁修复**：0.8.1 引擎已合入上游 #452 / #826（`rrraw` stamp 回读环满后不再回退 RR/每帧重置历史）。此前 MVFG、CUDA XeSS 旧代理等任何帧生成路径与 `rr_raw=on` 同开时的画面/线条闪烁应消失；若仍遇到，可先关 `rr_raw` 对比并保留 `logs/play.log`。
+## v1.3.1.0（Xbox 脉冲扳机震动内置）
+
+- **Xbox 脉冲扳机震动**：位于「键鼠与手柄」页顶部，开关名为「Xbox 脉冲扳机震动」。默认启用（`mods\ImpulseTriggersVI.dll` + `mods\ImpulseTriggersVI.ini` 随包内置）；关闭会改名为 `mods\ImpulseTriggersVI.dll.off`，重启游戏生效，可随时打开。
+  - 手柄与连接：支持带扳机马达的 Xbox One / Series 手柄；推荐 USB 直连或官方 Xbox 无线适配器（蓝牙通常不暴露脉冲扳机）；Xbox 360 无扳机马达不支持。需要 Windows `GameInputSvc` 服务运行；尽量关闭 Steam Input / DS4Windows / reWASD 等虚拟手柄软件。
+  - 仅支持游戏构建 **1.0.2.1**；其他版本插件会自动保持被动（不 Hook、不写震动，原版震动不变）。
+  - 调校与日志：`mods\ImpulseTriggersVI.ini` 保存后约 1 秒热重载（`master_gain`、`mix_mode=overlay/native/replace/off`、`slip_source=wheel/body`、`test_mode=1` 可做四马达自检）；日志在 `mods\ImpulseTriggersVI.log`。许可证与第三方声明在 `KaJn\licenses\impulsetriggersvi`。
+
 ## v1.3.0.0（LMB 0.8.1）与 TrueKeys
 - **旧代理模式**：选择「CUDA XeSS · 旧代理」等旧帧生成代理时，启动器自动跳过旧 zeXPro 神经渲染；若看到「DLSS 5 需要『LMB 原生』」提示，更新启动器后不再出现（与 `dlss_nr` 无关）。
 

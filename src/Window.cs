@@ -16,11 +16,11 @@ using System.Windows.Shell;
 using System.Reflection;
 using Mousse;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyTitle("GTA6lmb启动器v1.3.0.0")]
-[assembly: AssemblyProduct("GTA6lmb启动器v1.3.0.0")]
+[assembly: AssemblyTitle("GTA6lmb启动器v1.3.1.0")]
+[assembly: AssemblyProduct("GTA6lmb启动器v1.3.1.0")]
 [assembly: AssemblyCompany("KaJn")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 [assembly: AssemblyCopyright("KaJn")]
 namespace KaJn {
 internal partial class MainWindow:Window {
@@ -132,7 +132,7 @@ internal partial class MainWindow:Window {
         var emblem=Box(Txt(" VI ",22,"#09262D",true),teal,5,10);emblem.Margin=new Thickness(0);
         var brand=Row(emblem,Gap(11),Column(Txt("GTA6lmb",21,fg,true),version));
         brand.Margin=new Thickness(21,22,0,23);DockPanel.SetDock(brand,Dock.Top);left.Children.Add(brand);
-        var foot=Column(identity,Gap(1,6),Txt("v1.3.0.0   /   KaJn",12,muted));
+        var foot=Column(identity,Gap(1,6),Txt("v1.3.1.0   /   KaJn",12,muted));
         foot.Margin=new Thickness(22,9,6,18);DockPanel.SetDock(foot,Dock.Bottom);left.Children.Add(foot);
         menu.Margin=new Thickness(12,0,7,0);
         left.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
@@ -280,6 +280,15 @@ internal partial class MainWindow:Window {
         if(safe&&(tab==1||tab==2))Hint("AMD 兼容模式使用 "+c.SafeSummary(hardware)+"可在「光影与反射」关闭兼容模式。");
         if(tab==1)VisualOptions();
         if(tab==8){
+            bool itThere=Library.ImpulseTriggersPresent(),itOn=itThere&&Library.ImpulseTriggersOn();
+            var itToggle=Toggle(itOn,()=>{
+                try{Library.SetImpulseTriggers(!itOn);Render(8,true);Status(!itOn?"Xbox 脉冲扳机震动已启用，重启游戏后生效。":"Xbox 脉冲扳机震动已停用，重启游戏后生效。");}
+                catch(Exception ex){Alert(ex.GetBaseException().Message);}
+            });
+            itToggle.IsEnabled=itThere;
+            content.Children.Add(Item("Xbox 脉冲扳机震动",
+                itThere?(itOn?"已启用：保留游戏原有握把震动，并用 Xbox 手柄左右扳机马达补上刹车 / ABS、牵引力、漂移、换挡与撞击脉冲；仅支持游戏 1.0.2.1，建议 USB 或官方无线适配器连接（蓝牙通常无扳机马达）。":"已停用：文件保留在 mods\\ImpulseTriggersVI.dll.off，可随时重新启用。"):"未找到内置插件（mods\\ImpulseTriggersVI.dll）。请重新解压完整发布包。",itToggle));
+            Hint("Xbox 脉冲扳机震动来自 ImpulseTriggersVI 0.3.0（GPL-3.0-or-later，许可与说明见 KaJn\\licenses\\impulsetriggersvi）：需 GameInputSvc 服务运行，Steam Input / DS4Windows 等虚拟手柄软件可能冲突；配置 mods\\ImpulseTriggersVI.ini 保存后约 1 秒热重载，日志 mods\\ImpulseTriggersVI.log。开关后重启游戏生效。");
             string origin=Config.InputOrigin();
             var vb=Btn("VB",()=>InputPreset("VB"),origin=="VB");
             vb.ToolTip="VIctory Bogdy · 驾驶镜头回正，鼠标灵敏度 0.135，Q / E 偏航，Shift / Ctrl 俯仰。";
