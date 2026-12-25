@@ -135,7 +135,7 @@ internal partial class MainWindow {
         var pick=ListBoxFor(new[]{"关闭","均衡","加强"},Array.IndexOf(modes,c.Moire),i=>SetVisual("moire",modes[i]));
         pick.IsEnabled=cn;
         content.Children.Add(Item("抑制摩尔纹",cn?"均衡会减轻栅栏、路面等细密纹理的闪动。加强还会关闭超分锐化，远景可能稍软。仅在纹理偏移为自动或默认时调整采样。":"需要匹配的外置中文引擎。请在「检查更新」中启用或重新适配。",pick));
-        content.Children.Add(Item("树木与贴图防闪烁","开启后，将「光追远景灯光」「体积全分辨率」恢复默认、关闭「树木曲面细分」，并锁定这些选项（「光追局部阴影」不再锁定）；同时等待剔除和阴影管线，使用保守的资源同步。关闭开关会恢复开启前的取值。首次编译可能短暂停顿。",Toggle(c.Trees,()=>SetTrees(!c.Trees))));
+        content.Children.Add(Item("树木与贴图防闪烁","开启后，将「光追远景灯光」「体积全分辨率」「光追局部阴影」恢复默认、关闭「树木曲面细分」，并锁定这些选项；同时等待剔除和阴影管线，使用保守的资源同步。关闭开关会恢复开启前的取值。首次编译可能短暂停顿。",Toggle(c.Trees,()=>SetTrees(!c.Trees))));
         string bias=c.Get("texture_bias").Value;
         if(cn&&c.Moire!="off"&&bias!="default"&&bias!="auto")
             content.Children.Add(Item("已使用手动纹理偏移", "当前为 "+bias+"，优先使用你的数值。恢复自动后才会启用动态调整。",Btn("恢复自动",()=>{c.Get("texture_bias").Value="auto";AutoSave(true);})));

@@ -39,7 +39,7 @@ HDR 调校|hdr_brightness|HDR 整体亮度倍率|1.00,0.50,0.60,0.70,0.80,0.85,0
 性能与诊断|cpu_cores|处理器调度|fast,no-lpe,free,title|优先高性能核心、禁用低功耗核心、自由调度或遵循游戏安排。混合架构可试禁用低功耗核心或自由调度。
 性能与诊断|precompile|启动前预编译|off,on|提前编译着色器可减少游玩时的首次编译卡顿，会延长启动时间。
 性能与诊断|compile_threads|编译线程|default,low,medium,high,max,2,4,6,8,12,16,24,32|更多线程可缩短编译时间，同时增加峰值内存和处理器占用。
-性能与诊断|shader_replace|外部着色器|auto,on,off|存在替换文件时加载 bin\shader-replace。本包内置 0.8.1 局部阴影降噪替换（来自 VODKA R13：更多邻域采样/跨图集记录），其余着色器仍走原生翻译。
+性能与诊断|shader_replace|外部着色器|auto,on,off|自动在存在替换文件时加载。默认使用原生着色器翻译。
 性能与诊断|pipeline_wait|管线编译等待|full,4,8,12,16,24,32|完整等待画面更稳定。限时按毫秒计，可能短暂缺少物体。
 性能与诊断|wave_lanes|波前宽度|default,32,64|仅在排查着色器兼容问题时更改，通常由显卡自动决定。
 性能与诊断|system_checks|启动环境检查|on,off|启动前检查硬件与系统环境，建议保留。
