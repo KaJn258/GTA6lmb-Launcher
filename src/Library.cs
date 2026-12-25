@@ -85,7 +85,7 @@ namespace Mousse {
   static bool Plugin(string name){return Match(name,@"\.(dll|asi)$");}
   static bool Proxy(string name){return Match(Path.GetFileName(name),@"^(xinput[^.]*|dxgi|winmm|d3d1[12]|dinput8|version|dsound|vcruntime.*|msvcp.*|SDL3|nvngx.*|sl\..*)\.dll$");}
   static bool Builtin(string n){return Match(n,@"^(MenyooDX12\.dll|worldsmith(_core)?\.(asi|dll)|gtaplustoggle\.(asi|dll)|vicewave\.dll)$");}
-  const string ViceWaveDll="ViceWave.dll", ViceWavePin="B19BEF0D5BA61B5907E24780BAB9C5DE1F7D594D91EA4A42A8232BB3FDFF08AC";
+  const string ViceWaveDll="ViceWave.dll", ViceWavePin="6AB550557BE24CFEF2970D87A24EC9C68224D0D8AB3AE82F444ADEC83FB935B5";
   public static bool ViceWavePresent(){var a=Full(Home,ViceWaveDll);return File.Exists(a)||File.Exists(a+".off");}
   public static bool ViceWaveOn(){return File.Exists(Full(Home,ViceWaveDll));}
   public static void SetViceWave(bool on){
