@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using Mousse;
 
 namespace KaJn {
 internal static class Smoke {
@@ -52,9 +53,52 @@ internal static class Smoke {
             LaunchRunnerTest();
             UltraLowTest();
             PrecompileTest();
+            BundledModsTest();
             Console.WriteLine("PASS "+count);
             return 0;
         } catch(Exception error) { Console.Error.WriteLine(error);return 1; }
+    }
+    static string HexSha(byte[] b){using(var s=System.Security.Cryptography.SHA256.Create())return BitConverter.ToString(s.ComputeHash(b)).Replace("-","");}
+    static void BundledModsTest(){
+        string root=AppDomain.CurrentDomain.BaseDirectory;
+        string store=Path.Combine(root,"KaJn","mods-store");
+        string state=Path.Combine(root,"Mousse","preinstalled");
+        bool hadStore=Directory.Exists(store);
+        string id="smoketest";
+        string payload=Path.Combine(store,id,"payload");
+        Directory.CreateDirectory(Path.Combine(payload,"mods"));
+        Directory.CreateDirectory(Path.Combine(payload,"scripts"));
+        byte[] dll=System.Text.Encoding.ASCII.GetBytes("MZ smoke plugin");
+        byte[] script=System.Text.Encoding.ASCII.GetBytes("print('hi')");
+        File.WriteAllBytes(Path.Combine(payload,"mods","SmokeMod.dll"),dll);
+        File.WriteAllBytes(Path.Combine(payload,"scripts","smoke.luau"),script);
+        File.WriteAllText(Path.Combine(store,"catalog.tsv"),"id\ttitle\tversion\tsource\tkind\tnote\n"+id+"\tSmoke Mod\t1.0\thttps://example.invalid\tnative\ttest note\n",new System.Text.UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(store,id,"files.tsv"),"mods/SmokeMod.dll\t"+HexSha(dll)+"\t"+dll.Length+"\nscripts/smoke.luau\t"+HexSha(script)+"\t"+script.Length+"\n",new System.Text.UTF8Encoding(false));
+        try{
+            var list=Library.Bundled();
+            Check(list.Length==1&&list[0].Id==id&&list[0].Files==2&&list[0].Title=="Smoke Mod","bundled catalog parsed");
+            Check(!Library.BundledOn(id),"bundled mods default off");
+            Library.SetBundled(id,true);
+            Check(Library.BundledOn(id)&&File.Exists(Path.Combine(root,"mods","SmokeMod.dll"))&&File.Exists(Path.Combine(root,"scripts","smoke.luau")),"bundled enable deploys files");
+            Check(!Library.List().Select(x=>x.ToLowerInvariant()).Contains("smokemod.dll"),"bundled enabled hidden from imported list");
+            Library.SetBundled(id,false);
+            Check(!Library.BundledOn(id)&&!File.Exists(Path.Combine(root,"mods","SmokeMod.dll"))&&!Directory.Exists(Path.Combine(root,"scripts")),"bundled disable removes files and empty dirs");
+            Directory.CreateDirectory(Path.Combine(root,"mods"));
+            File.WriteAllText(Path.Combine(root,"mods","SmokeMod.dll"),"user file");
+            bool blocked=false;try{Library.SetBundled(id,true);}catch(IOException){blocked=true;}
+            Check(blocked&&!Library.BundledOn(id)&&File.ReadAllText(Path.Combine(root,"mods","SmokeMod.dll"))=="user file","bundled enable refuses conflicting file");
+            File.Delete(Path.Combine(root,"mods","SmokeMod.dll"));
+            Library.SetBundled(id,true);
+            File.AppendAllText(Path.Combine(root,"mods","SmokeMod.dll"),"edited");
+            bool kept=false;try{Library.SetBundled(id,false);}catch(IOException){kept=true;}
+            Check(kept&&!Library.BundledOn(id)&&File.Exists(Path.Combine(root,"mods","SmokeMod.dll")),"bundled disable keeps modified file and reports");
+            File.Delete(Path.Combine(root,"mods","SmokeMod.dll"));
+            if(Directory.Exists(Path.Combine(root,"scripts"))&&Directory.GetFileSystemEntries(Path.Combine(root,"scripts")).Length==0)Directory.Delete(Path.Combine(root,"scripts"));
+        }finally{
+            try{Directory.Delete(store,true);}catch{}
+            try{if(Directory.Exists(state)&&Directory.GetFileSystemEntries(state).Length==0)Directory.Delete(state);}catch{}
+            try{if(Directory.Exists(Path.Combine(root,"Mousse"))&&Directory.GetFileSystemEntries(Path.Combine(root,"Mousse")).Length==0)Directory.Delete(Path.Combine(root,"Mousse"));}catch{}
+        }
     }
     static string RepoPath(params string[] parts){
         string path=Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(Smoke).Assembly.Location),".."));

@@ -151,3 +151,15 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 - **0.8.1 新增选项**：`rain_fix`（自由模式降雨修复）、`ambient_lighting_quality`、`particle_lighting_quality`、`volumetrics_raymarch_quality` 等已加入目录；`rt_gi_ultra`、`aniso_16`、`launcher_heatwave`、`rr_rt_blend`、`rt_experimental` 等沿用 0.7 条目并匹配 0.8.1 新默认值。
 - **TrueKeys**：在「额外内容 → TrueKeys 键位工具」点「安装到游戏目录」会把 `KaJn	ruekeys` 里的 TrueKeys 0.6.2 汉化版加载器写入游戏目录的 `amd_fidelityfx_loader_xbox.dll`（原文件保存为 `amd_fidelityfx_loader_xbox_original.dll`），并复制 `truekeys.ini` 与 `input_icons_truekeys.gfx`；点「打开键位界面」会以 `TRUEKEYS_BINDINGS_ONLY=1` 启动原生汉化界面，保存后下次启动游戏生效；「卸载」恢复原版加载器并把 `truekeys.ini` 改名为 `.disabled` 保留。LMB 0.8.1 检测到 TrueKeys 标记会自动让出内置键鼠，两者不要同时强制占用。
 - **说明**：0.7 时期的 LarpSandwich QoL 额外开关（FOV/密度/滚轮缩放/鼠标平滑/混响/跳过回拷）未移植到 0.8.1 中文引擎，启动器会按 `KaJn\language\engine.ini` 能力位自动隐藏；`rr_raw` 例外，改由上游原生提供。游戏内叠加层的新 0.8.1 文案通过 `KaJn\language\zh-CN\panel.tsv` 在绘制时按英文原文匹配翻译，启动器会注入 `KAJN_LANG` 指向该目录。
+
+## v1.3.2.0（预装 44 个模组，默认关闭）
+
+「额外内容 → 已安装模组」现分为「随包预装模组」与「手动导入的模组」两部分：
+
+- **预装列表**：来自 `tools\mod` 的 44 个 GTA6/Vodka/VISE 模组已整理进 `KaJn\mods-store\<id>\`，默认**全部关闭**，运行目录不产生任何文件。每条卡片显示版本、类型（原生 / VIper / 脚本或 VISE / 需安装脚本 / 工具）、文件数和说明。
+- **开关行为**：打开开关时启动器校验 `files.tsv` 中的 SHA-256 并把文件复制到各自运行位置（`mods\`、`scripts\`、`bin\plugins`、`tools\` 等），写入状态到 `Mousse\preinstalled\<id>.txt`；关闭时只删除未被修改且内容仍与清单一致的文件，并清理空目录。若已有同名且内容不同的文件会拒绝启用；若启用后文件被改过，停用时会保留该文件并提示。被预装模组管理的文件不会再出现在手动导入列表里。
+- **开源最新版**：已对照 GitHub 与 VIper 商店下载最新发行版：ViceNET 2.2.40、GPS HUD 1.6.0、KeepMyHUD 1.0.1、Pool+ 3.0.0、Palmshift 2.0.0、HelpMe 1.1.0、vise-skate 0.15.1、Home Sweet Home 0.4.1、Taxi Leonida 1.8.0、Vice Wars 1.1.0、StreetLaw 0.1.0、Leonida Voices 1.7.0、ViceGaragePics 0.3.2、Spotify Radio 0.3.4、Vault Sticky Bombs 2.5.0、Leonida Patrol 1.1.13、Frame Generation but Better 1.2.1、ViceJobs 0.7.4.2、iFruit Store 0.2.1、CopBlips 1.1.0、Map ESP 0.1.0、Safehouses 0.3.1、Leonida First Response 0.5.1、Dual Wield 0.2.11、Weather Fix 0.2.1、Hostage Shield 0.1.18、Dive & Shoot 0.1.21。
+- **汉化**：Safehouses 0.3.1 与 LFR 0.5.1 的最新设置页面 `viper_safehouses.ui.html` / `viper_lfr.ui.html` 已补全中文翻译；Palmshift 2.0.0 脚本内嵌了 158 条简体中文语言包（`zh`）。Taxi Leonida、ViceJobs 上游自带简中；其余模组的菜单文字编译在 DLL 内或由插件绘制，无法在不重编上游的前提下安全汉化，已保留原文/说明文档。
+- **运行时提示**：`native` 类写入 `mods\` 可由 LMB 原生加载器加载；`viper` 类需要 VIper 加载器，`vise` 类脚本需要 VISE / ViceHook 脚本运行时，`install` / `tool` 类含安装器或外部工具，启用后请阅读卡片说明或 `KaJn\mods-store\<id>\docs`。当前 LMB 运行目录未内置 VISE/VIper 运行时，脚本类模组可能需要另行安装对应运行时后才会生效。
+- **更新（1.3.1.0 → 1.3.2.0）**：启动器 Smoke 测试增至 119 项（新增 7 项预装模组目录/部署/冲突/修改保护/列表去重测试），跨版本 54 项通过。运行目录新增 `KaJn\mods-store\`（234 MB），其余引擎与配置不变。
+

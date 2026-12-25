@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -210,8 +210,20 @@ internal partial class MainWindow {
         Hint("TrueKeys 替换游戏目录的 amd_fidelityfx_loader_xbox.dll（原文件保留为 _original）。安装/卸载只改动游戏目录的加载器、truekeys.ini、truekeys.ini.disabled 与 input_icons_truekeys.gfx；建议先退出游戏。");
         Section("已安装模组",Row(Link("导入文件夹",()=>ImportMod(PickDir())),Gap(),Btn("＋  从文件导入",()=>ImportMod(PickFile("模组文件|*.dll;*.asi;*.zip;*.7z;*.rar")),true)));
         Hint("支持 DLL、ASI、ZIP、7Z 和 RAR。新导入的模组默认关闭，同包插件一起切换。仅启用可信来源的插件。");
+        var bundled=Library.Bundled();
+        if(bundled.Length>0){
+            Hint("以下 "+bundled.Length+" 个随包模组来自 tools\\mod，已预装并默认全部关闭。打开开关才会把文件写入运行目录；关闭会移除本模组写入且未被修改的文件。版本已尽量同步到 GitHub / VIper 商店最新版；标注「脚本/VISE」「VIper」「工具」的模组需要对应运行时或手动运行包内安装器，详见每条说明与 KaJn\\mods-store\\<id>\\docs。");
+            foreach(var info in bundled){
+                string id=info.Id;bool on=Library.BundledOn(id);
+                string kind=info.Kind=="native"?"原生":info.Kind=="viper"?"VIper":info.Kind=="vise"?"脚本/VISE":info.Kind=="install"?"需安装脚本":"工具";
+                var tg=Toggle(on,()=>Work("正在"+(on?"停用 ":"启用 ")+info.Title+"…",()=>Library.SetBundled(id,!on),(on?"已停用：":"已启用：")+info.Title+(on?"":"。重新启动游戏后生效")));
+                content.Children.Add(Item(info.Title+"   v"+info.Version,
+                    (on?"已启用":"已停用（默认关闭）")+"   ·   "+kind+"   ·   "+info.Files+" 个文件\n"+info.Note,tg));
+            }
+        }
         var entries=Library.List();
-        if(entries.Length==0)content.Children.Add(Box(Txt("暂无外部模组。导入后可在这里启用或停用。",14,muted)));
+        if(entries.Length==0&&bundled.Length==0)content.Children.Add(Box(Txt("暂无外部模组。导入后可在这里启用或停用。",14,muted)));
+        if(entries.Length>0)content.Children.Add(Box(Txt("手动导入的模组",13,teal)));
         foreach(var n in entries){
             bool enabled=!n.EndsWith(".off",StringComparison.OrdinalIgnoreCase);
             content.Children.Add(Item(enabled?n:n.Substring(0,n.Length-4),enabled?"已启用":"已停用",Row(Link("移出",()=>{if(Yes("将同组插件移入 Mousse 下的独立备份目录，保留配套资源。继续吗？")){Library.ArchiveMod(n);Render(9,true);}}),Gap(),Toggle(enabled,()=>{Library.Toggle(n);Render(9,true);}))));

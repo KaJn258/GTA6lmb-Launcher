@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -117,7 +117,109 @@ namespace Mousse {
   public static string[] List(){
     Full(Root,"mods");
     if(!Directory.Exists(Home))return new string[0];
-    return Directory.GetFiles(Home).Select(p=>Path.GetFileName(p)).Where(n=>Match(n,@"\.(dll|asi)(\.off)?$")&&!Builtin(Regex.Replace(n,@"(?i)\.off$",""))&&!Proxy(n)).OrderBy(n=>n).ToArray();
+    var owned=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach(string dest in StateDestinations())owned.Add(dest);
+    return Directory.GetFiles(Home).Select(p=>Path.GetFileName(p)).Where(n=>Match(n,@"\.(dll|asi)(\.off)?$")&&!Builtin(Regex.Replace(n,@"(?i)\.off$",""))&&!Proxy(n)&&!owned.Contains("mods/"+Regex.Replace(n,@"(?i)\.off$",""))).OrderBy(n=>n).ToArray();
+  }
+  public class BundledInfo{
+   public string Id,Title,Version,Source,Kind,Note; public int Files;
+  }
+  static string BundledDir(){return Path.Combine(Root,"KaJn","mods-store");}
+  static string StateDir(){return Path.Combine(Store,"preinstalled");}
+  static string StateFile(string id){return Path.Combine(StateDir(),id+".txt");}
+  static string ValidId(string id){
+    Need(!String.IsNullOrEmpty(id)&&Regex.IsMatch(id,@"^[a-z0-9]+$"),"无效的内置模组标识。");return id;
+  }
+  public static BundledInfo[] Bundled(){
+    string cat=Path.Combine(BundledDir(),"catalog.tsv");
+    if(!File.Exists(cat))return new BundledInfo[0];
+    var list=new List<BundledInfo>();
+    foreach(string line in File.ReadAllLines(cat,Encoding.UTF8)){
+      if(String.IsNullOrWhiteSpace(line)||line.StartsWith("id\t"))continue;
+      string[] c=line.Split('\t');
+      if(c.Length<6)continue;
+      var b=new BundledInfo{Id=c[0],Title=c[1],Version=c[2],Source=c[3],Kind=c[4],Note=c[5]};
+      string fl=Path.Combine(BundledDir(),b.Id,"files.tsv");
+      b.Files=File.Exists(fl)?File.ReadAllLines(fl).Count(x=>x.Length>0):0;
+      list.Add(b);
+    }
+    return list.ToArray();
+  }
+  static string[][] BundledRows(string id){
+    ValidId(id);string fl=Path.Combine(BundledDir(),id,"files.tsv");
+    Need(File.Exists(fl),"未找到内置模组清单："+id);
+    var rows=new List<string[]>();
+    foreach(string line in File.ReadAllLines(fl,Encoding.UTF8)){
+      if(String.IsNullOrWhiteSpace(line))continue;
+      string[] c=line.Split('\t');Need(c.Length>=3&&c[0].Length>0,"内置模组清单损坏："+id);
+      rows.Add(c);
+    }
+    Need(rows.Count>0,"内置模组清单为空："+id);return rows.ToArray();
+  }
+  public static bool BundledOn(string id){ValidId(id);return File.Exists(StateFile(id));}
+  static string[][] StateRows(string id){
+    string fl=StateFile(id);if(!File.Exists(fl))return new string[0][];
+    var rows=new List<string[]>();
+    foreach(string line in File.ReadAllLines(fl,Encoding.UTF8)){
+      if(String.IsNullOrWhiteSpace(line))continue;string[] c=line.Split('\t');if(c.Length>=2)rows.Add(c);
+    }
+    return rows.ToArray();
+  }
+  static IEnumerable<string> StateDestinations(){
+    var set=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    if(Directory.Exists(StateDir()))foreach(string f in Directory.GetFiles(StateDir(),"*.txt"))
+      foreach(var r in StateRows(Path.GetFileNameWithoutExtension(f)))set.Add(r[0]);
+    return set;
+  }
+  public static void SetBundled(string id,bool on){
+    Ready();ValidId(id);
+    if(on==BundledOn(id))return;
+    if(on){
+      var rows=BundledRows(id);
+      foreach(var r in rows){
+        string dest=r[0],src=Path.Combine(BundledDir(),id,"payload",dest.Replace('/',Path.DirectorySeparatorChar));
+        Need(File.Exists(src),"内置模组文件缺失："+dest+"，请重新解压完整发布包。");
+        string target=Full(Root,dest);
+        if(File.Exists(target))Need(Digest(File.ReadAllBytes(target))==r[1],"目标位置已有同名且内容不同的文件："+dest+"。请先移走它再启用。");
+      }
+      var created=new List<string>();
+      try{
+        foreach(var r in rows){
+          string dest=r[0],src=Path.Combine(BundledDir(),id,"payload",dest.Replace('/',Path.DirectorySeparatorChar));
+          string target=Full(Root,dest);
+          if(File.Exists(target))continue;
+          Directory.CreateDirectory(Path.GetDirectoryName(target));
+          byte[] data=File.ReadAllBytes(src);
+          Need(Digest(data)==r[1],"内置模组文件校验失败："+dest);
+          Write(target,data);created.Add(dest);
+        }
+        var lines=new List<string>();foreach(var r in rows)lines.Add(r[0]+"\t"+r[1]);
+        Write(StateFile(id),Encoding.UTF8.GetBytes(string.Join("\n",lines.ToArray())+"\n"));
+      }catch{
+        foreach(string dest in created){try{string p=Full(Root,dest);if(File.Exists(p))File.Delete(p);}catch{}}
+        throw;
+      }
+    }else{
+      var rows=StateRows(id);
+      var other=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+      if(Directory.Exists(StateDir()))foreach(string f in Directory.GetFiles(StateDir(),"*.txt")){
+        if(Path.GetFileNameWithoutExtension(f).Equals(id,StringComparison.OrdinalIgnoreCase))continue;
+        foreach(var r in StateRows(Path.GetFileNameWithoutExtension(f)))other.Add(r[0]);
+      }
+      var left=new List<string>();
+      foreach(var r in rows){
+        if(other.Contains(r[0]))continue;
+        string target=Full(Root,r[0]);if(!File.Exists(target))continue;
+        if(Digest(File.ReadAllBytes(target))!=r[1]){left.Add(r[0]);continue;}
+        File.Delete(target);
+        string d=Path.GetDirectoryName(target);
+        while(d!=null&&d.Length>Root.Length&&d.StartsWith(Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)&&Directory.Exists(d)&&Directory.GetFileSystemEntries(d).Length==0){
+          try{Directory.Delete(d);}catch{break;}d=Path.GetDirectoryName(d);
+        }
+      }
+      if(File.Exists(StateFile(id)))File.Delete(StateFile(id));
+      if(left.Count>0)throw new IOException("已停用，但以下文件已被修改，未自动删除："+String.Join("、",left.ToArray()));
+    }
   }
   public static void Toggle(string name){
     Ready();bool on=name.EndsWith(".off",StringComparison.OrdinalIgnoreCase);

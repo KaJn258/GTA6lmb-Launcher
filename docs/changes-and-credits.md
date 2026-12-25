@@ -4,6 +4,14 @@
 
 [上游 LMB v0.8.1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.8.1) · [启动器源码](https://github.com/KaJn258/GTA6lmb-Launcher)
 
+## 0.15 v1.3.2.0：预装 44 个社区模组并在「已安装模组」中开关（默认全部关闭）
+
+- **需求**：`tools\mod` 下的模组预先装进运行目录、默认关闭，并能在「额外内容 → 已安装模组」管理。
+- **实现**：新增 `KaJn\mods-store\`（`catalog.tsv`、每个模组的 `files.tsv`/`payload/`/`docs/`）。`Library` 新增 `Bundled()`、`BundledOn()`、`SetBundled()`：启用时按清单 SHA-256 校验并写入目标位置（`mods\`、`scripts\`、`bin\plugins`、`tools\` 等），状态记于 `Mousse\preinstalled\<id>.txt`；停用仅删除未被修改、哈希一致的文件（多模组共用文件按引用保护）并清理空目录；同名冲突拒绝启用，修改过的文件停用后保留并提示；`List()` 自动排除已启用预装模组文件。`Actions.Mods` 在原「已安装模组」区块内显示 44 张预装卡片（版本、类型、文件数、说明、开关），手动导入区保留。
+- **开源最新版**：逐项核对 GitHub 仓库与 VIper 官方商店（`store-v1.toml`），替换为最新发行版：ViceNET 2.2.40、GpsArrows 1.6.0、KeepMyHUD 1.0.1、Pool+ 3.0.0、Palmshift 2.0.0、HelpMe 1.1.0、vise-skate 0.15.1、Home Sweet Home 0.4.1、Taxi Leonida 1.8.0、Vice Wars 1.1.0、StreetLaw 0.1.0、Leonida Voices 1.7.0（NVIDIA 版）、ViceGaragePics 0.3.2、Spotify Radio 0.3.4、Vault Sticky Bombs 2.5.0、Leonida Patrol 1.1.13（社区续维护仓库）、Frame Generation but Better 1.2.1、ViceJobs 0.7.4.2、iFruit Store 0.2.1、CopBlips 1.1.0、Map ESP 0.1.0、Safehouses 0.3.1、Leonida First Response 0.5.1、Dual Wield 0.2.11、Weather Fix 0.2.1、Hostage Shield 0.1.18、Dive & Shoot 0.1.21；原 `tools\mod` 中 5 个空包（CopBlips / 更宽暂停地图 / 911 / StreetLaw / 配送图片）与 Leonida Patrol 均从开源仓库补齐。`更宽暂停地图` 上游无发行版，收录仓库最新快照作为工具包。其余无公开仓库或仓库已失效的模组保留随包版本（Street Scene 1.3.0 上游仓库 404）。
+- **汉化**：Safehouses 0.3.1、LFR 0.5.1 从上游拉取最新 `*.ui.html` 并按原文补全简体中文（保留所有 id/键名与脚本逻辑）；Palmshift 2.0.0 在 `palmshift_rt.luau` 加入 158 条 `zh` 翻译表并把语言列表扩展为 7 项（自动/意/英/西/法/德/中）；Taxi Leonida 与 ViceJobs 自带 `zh-CN`。闭源插件或编译进 DLL 的菜单无法可靠改字，保留原文并在卡片说明。
+- **验证**：启动器 recompile 通过；Smoke 119 项（新增 bundled catalog/default off/deploy/hide from list/disable cleanup/conflict refuse/modified keep）、跨版本 54 项通过；真实运行目录逐项启用/停用测试通过（测试用临时条目已清理）。
+
 ## 0.14 v1.3.1.0：DLSS 5 神经渲染画面变暗/错误修复（上游 PR #444 + #639）
 
 - **现象**：用户截图显示游戏画面整体极暗（仅 HUD 与场景轮廓微弱可见），此时 `dlss_nr = on`（model b / intensity 0.15 / standard）在第一帧 `DLSS 5 neural rendering: first frame evaluated` 后立即出现；无论是否安装 OptiScaler 均出现（23:54 带 OptiScaler 与 23:56 无 OptiScaler 两次运行日志一致，并伴随首帧附近的 `queues: a wait for a memory value was not met at a present` 警告），因此不是 OptiScaler 引起。

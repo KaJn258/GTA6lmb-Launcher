@@ -1,10 +1,10 @@
 # GTA6lmb 中文可视化启动器
 
-**KaJn · v1.3.1.0 · Windows x64 · C# / WPF**
+**KaJn · v1.3.2.0 · Windows x64 · C# / WPF**
 
 这是一个面向 [larp-more-better v0.8.1](https://github.com/larp-more-better/larp-more-better/releases/tag/v0.8.1) 的社区启动器。官方通用与 Zen 5 引擎来自上游 0.8.1；中文适配引擎由同一份 0.8.1 源码应用 KaJn 中文/兼容补丁后重新编译，继续保留桌面中文界面、画质预设、键位、存档、缓存路径、预编译和模组管理，并内置 TrueKeys 0.6.2 汉化版组件入口。更改会自动保存。
 
-当前源码版本为 **v1.3.1.0（LMB 0.8.1 基线，本地构建）**。v1.2.5.0 的完整安装包与跨版本增量更新说明仍见 [发布操作说明](docs/release-1.2.5.0.md)；v1.3.0.0 运行目录由上游 `LarpMoreBetter-0.8.1.zip` 与 `packaging/frontier-launcher` 组装，并替换为本版启动器与中文引擎。
+当前源码版本为 **v1.3.2.0（LMB 0.8.1 基线，本地构建）**。v1.2.5.0 的完整安装包与跨版本增量更新说明仍见 [发布操作说明](docs/release-1.2.5.0.md)；v1.3.0.0 运行目录由上游 `LarpMoreBetter-0.8.1.zip` 与 `packaging/frontier-launcher` 组装，并替换为本版启动器与中文引擎。
 
 ### v1.3.1.0 的改动（内置 Xbox 脉冲扳机震动）
 
@@ -150,3 +150,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test -Previ
 ## 许可
 
 项目按 [GNU GPL v3](LICENSE) 发布。上游来源、修改范围和组件归属见 [NOTICE.md](NOTICE.md)。这是独立社区项目，与游戏发行商无隶属关系。
+
+### v1.3.2.0 的改动（预装 44 个模组，默认关闭）
+
+- 新增「额外内容 → 已安装模组 → 随包预装模组」：来自 `tools\mod` 的 44 个模组预装于 `KaJn\mods-store\`，默认全部关闭，打开开关才写入运行目录，关闭时移除未修改文件；`Library.Bundled/BundledOn/SetBundled` 负责哈希校验、冲突保护与状态记录。
+- 已对照 GitHub / VIper 商店更新到最新开源版本（ViceNET 2.2.40、Palmshift 2.0.0、Leonida Voices 1.7.0、Home Sweet Home 0.4.1、Taxi Leonida 1.8.0、Spotify Radio 0.3.4、Vice Wars 1.1.0、vise-skate 0.15.1 等 27 项）；5 个原本的空包从开源仓库补齐。
+- 内置界面汉化：Safehouses / LFR 最新 UI 页面全量中文；Palmshift 2.0.0 脚本加入 158 条简体中文词条。
+- 版本号升至 v1.3.2.0；Smoke 119 + 跨版本 54 项通过。详见 `docs/usage.md` 的 v1.3.2.0 章节与 `docs/changes-and-credits.md`。
+
