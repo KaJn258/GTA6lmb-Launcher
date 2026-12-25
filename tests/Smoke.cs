@@ -40,7 +40,7 @@ internal static class Smoke {
             Check(Core.CompareVersion("0.7.0","0.7.0-experimental")>0&&Core.CompareVersion("0.7.0-experimental","0.6.3")>0&&Core.CompareVersion("0.7.0-experimental","0.7.0-experimental")==0,"semver prerelease comparison");
             foreach(string key in new[]{"sharpen_mode","display_mode","hdr_brightness","pad_first_person","pad_chord","perf_overlay","streamline"})
                 Check(cfg.Fields.Count(f=>f.Key==key)==1,"0.7 option "+key);
-            Check(cfg.Fields.All(f=>!f.Key.StartsWith("dlss_nr"))&&cfg.Fields.Count(f=>f.Tab=="神经渲染")==0,"native NGX NR options removed for zeXPro transport");
+            Check(cfg.Fields.Count(f=>f.Key=="dlss_nr")==1&&cfg.Get("dlss_nr").Value=="off"&&cfg.Get("dlss_nr").Items.SequenceEqual(new[]{"off","on"})&&cfg.Fields.Count(f=>f.Tab=="神经渲染")>=9,"native 0.8.1 NR options registered");
             Check(Neural.Card(amd)==""&&Neural.Card(nv)=="50","NR GPU detection");
             Check(Neural.Modes.SequenceEqual(new[]{"off","auto","manual","diagnose"}),"zeXPro modes available");
             VBProfileTest();
@@ -127,7 +127,7 @@ internal static class Smoke {
             Check(c.Fields.Count(x=>x.Key=="dsp_reverb")==1&&c.Get("dsp_reverb").Tab=="性能与诊断"&&c.Get("dsp_reverb").Value=="on"&&c.Get("dsp_reverb").Items.SequenceEqual(new[]{"on","dry","off"}),"dsp_reverb option");
             Check(c.Fields.Count(x=>x.Key=="wc_no_back")==1&&c.Get("wc_no_back").Tab=="性能与诊断"&&c.Get("wc_no_back").Value=="off"&&c.Get("wc_no_back").Items.SequenceEqual(new[]{"off","on"}),"wc_no_back option");
             Check(c.Fields.All(x=>x.Key!="neural_rendering_scale")&&Core.ReadResource("options").IndexOf("neural_rendering_scale",StringComparison.Ordinal)<0&&Core.ReadResource("catalog").IndexOf("neural_rendering_scale",StringComparison.Ordinal)<0,"no fake neural_rendering_scale");
-            Check(c.Get("resolution").Items.Contains("3840x1600")&&c.Fields.All(x=>!x.Key.StartsWith("dlss_nr")),"existing catalog rows keep their place; native NR rows removed");
+            Check(c.Get("resolution").Items.Contains("3840x1600")&&c.Fields.Count(x=>x.Key=="dlss_nr")==1,"existing catalog rows keep their place; native NR rows restored");
         }
     }
     static void SandwichGatingTest(){
@@ -137,7 +137,7 @@ internal static class Smoke {
             var c=new Config();
             Check(c.UseChinese&&c.Feature("kajn_sandwich_qol")&&c.Sandwich("kajn_sandwich_qol"),"root capability detected");
             Check(new[]{"kajn_fov","kajn_density","kajn_scroll_scope_zoom","kajn_mouse_smooth","kajn_rr_raw","kajn_dsp_reverb","kajn_wc_no_back","kajn_nr_live"}.All(c.Sandwich),"granular capabilities inherit root");
-            Check(managed.All(c.Available)&&c.Available("resolution")&&c.Available("rr_raw")&&c.Fields.All(x=>!x.Key.StartsWith("dlss_nr")),"new options enabled; rr_raw native; native NR rows absent");
+            Check(managed.All(c.Available)&&c.Available("resolution")&&c.Available("rr_raw")&&c.Fields.Count(x=>x.Key=="dlss_nr")==1,"new options enabled; rr_raw native; native NR rows present");
         }
         using(var f=new SandwichFixture("granular-override",true,true,"kajn_rr_raw = 0\nkajn_fov = 0\nkajn_dsp_reverb = 1\n")){
             var c=new Config();

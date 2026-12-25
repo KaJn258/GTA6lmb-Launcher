@@ -242,6 +242,7 @@ if ($env:KAJN_PROXY -ne '1' -and $env:KAJN_MFG_DLL -and
     $env:LARP_FRAME_GENERATOR = 'dlss'
     $env:LARP_XESS_FG = 'off'
 }
+if ($env:LARP_DLSS_NR -eq '1' -and $kUpscale -notin @('dlss','dlss-rr')) { $env:LARP_UPSCALER = 'dlss' }
 Write-Host ('KaJn MFG 1.7.3: ' + $env:LARP_MFG_UNLOCKER + ' / ' + $primaryGpuName + ' / ' + $kMult)
 # KaJn MFG end
 # Apply only to the child process. Keep the saved picture profile available for rollback.
@@ -393,9 +394,9 @@ if ($env:KAJN_PAD_CHORD -in @('on','off')) { $env:LARP_OVERLAY_PAD_CHORD = if ($
 if ($env:KAJN_PERF_HUD -in @('off','compact','full')) {
     $env:LARP_PERF_OVERLAY = switch ($env:KAJN_PERF_HUD) { 'compact' { 'mini' } 'full' { 'medium' } default { 'off' } }
 }
-# The zeXPro transport is independent of the native NGX DLSS 5 path.
-# Always switch the native path off so a previously saved native option cannot run alongside ReShade.
-$env:LARP_DLSS_NR = '0'
+# LMB 0.8.1 has native DLSS 5 neural rendering (options.ini dlss_nr / LARP_DLSS_NR).
+# Only switch it off while the legacy zeXPro ReShade transport is staged; otherwise launch.ps1 applies dlss_nr.
+if ($env:KAJN_NR -in @('auto','manual','diagnose')) { $env:LARP_DLSS_NR = '0' }
 # LarpSandwich QoL switches. The launcher leaves KAJN_* empty when the current engine does not
 # advertise the capability, so the stock engine and older Chinese builds keep their defaults.
 if ($env:KAJN_MOUSE_SMOOTH -in @('auto','off','realcam')) { $env:LARP_MOUSE_SMOOTH = $env:KAJN_MOUSE_SMOOTH }

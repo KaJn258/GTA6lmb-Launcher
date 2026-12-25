@@ -127,6 +127,8 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 
 「兼容层更新」仍只查询 larp-more-better 的稳定版，不会用 v0.6.3 覆盖本实验版的 hotfix 引擎。「跨版本增量更新」负责启动器与完整安装目录的文件级升级，0.7.0 的后续修复请通过 GTA6lmb-Launcher 的发布页更新。若上游启动脚本或引擎发生变化，请先检查外置中文引擎及相关功能的兼容性。启动器源码版本见 GitHub 上的 GTA6lmb-Launcher 项目。
 
+- **DLSS 5 神经渲染**：0.8.1 原生支持，模型在 `bin\dlss\nvngx_dlssnr.dll`；在「神经渲染」页开启 `dlss_nr` 并重启游戏，需要 DLSS 超分（选择其他超分时会自动改用 DLSS）。zeXPro 1.0.8 仅作旧引擎回退保留。
+- **MFG Unlocker**：`bin\mfg\MFGUnlocker.dll` 已随包并在「超分与帧生成」页显示「已安装并校验」。
 - **ViceWave 字幕**：`mods\ViceWave.dll` + `plugins\ViceWave\` 已内置并默认启用；在「额外内容」页的「ViceWave 罪城声浪 3.2.5 内置字幕」开关可切换（停用会把 DLL 改名为 `.off`）。进入可操作场景后等几秒、保持游戏窗口在前台，按 F1 打开设置面板，再按 F1 保存退出，F2 切换帮助。与 TrueKeys 同开时先看各自冲突提示；诊断日志位于 `%LOCALAPPDATA%\VWCoreProbe`。
 ## v1.3.0.0（LMB 0.8.1）与 TrueKeys
 

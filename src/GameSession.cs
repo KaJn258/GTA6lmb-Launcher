@@ -47,27 +47,17 @@ internal partial class MainWindow {
     Button play,helpButton;
     GameSession game;
     void NeuralOptions(){
-        string card=Neural.Card(hardware),mode=Neural.Mode(c);
-        bool match=card!="";
-        var picker=ListBoxFor(new[]{"关闭","自动开启","进游戏后手动开启","白屏排查 · 暂停插帧"},Array.IndexOf(Neural.Modes,mode),i=>{
-            if(i>0&&Config.Legacy(c.Mode)){
-                Alert("请先把下方「帧生成实现」切换到 LMB 原生，再开启神经渲染。");Render(tab,true);return;
-            }
-            SetVisual("zexpro_nr",Neural.Modes[i]);
-        },215);
-        picker.IsEnabled=match||mode!="off";
-        string about=!match?"当前未识别到支持的 RTX 20 / 30 / 40 / 50 系列，神经渲染已暂停。":
-          mode=="off"?"适配 RTX "+card+" 系列。使用 LMB 原生与 DLSS 超分。按 Home 打开插件，Shift + Home 打开 ReShade。":
-          Config.Legacy(c.Mode)?"请切回下方的 LMB 原生，或在右侧关闭神经渲染。":
-          mode=="manual"?"启动时只载入插件。进入可操作场景后按 Home，在插件面板开启神经渲染。保留原插帧设置。":
-          mode=="diagnose"?"启动时使用 DLSS 超分，临时停用插帧、MFG 和帧变形。切回自动开启即可恢复。":
-          "RTX "+card+" 系列 · 跳过 CPU 检测阶段，游戏启动时开启。保留 DLSS 光线重建和插帧选择。按 Home 进行调节。";
-        content.Children.Add(Item("DLSS 5 神经渲染    ·    zeXPro 1.0.8",about,picker));
-        if(mode!="off"&&match){
-            bool offline=c.Prefs.Read("nr_online","off")!="on";
-            content.Children.Add(Item("跳过 ReShade 联网检查","减少启动白屏。仅本次加载的副本跳过版本查询，保留插件原件和启动器更新功能。",Toggle(offline,()=>SetVisual("nr_online",offline?"on":"off"))));
-            Hint("仅限离线单机。若插件保护机制暂停了神经渲染，可在画面稳定后按 Home 检查状态。已有其他代理时请先还原。");
-        }
+        string card=Neural.Card(hardware);
+        bool gpu=card!=""&&!c.Radeon(hardware);
+        bool model=File.Exists(Core.P(@"bin\dlss\nvngx_dlssnr.dll"));
+        bool on=c.Get("dlss_nr")!=null&&c.Get("dlss_nr").Value=="on";
+        string about=!gpu?"当前未识别到受支持的 NVIDIA RTX 20 / 30 / 40 / 50 系列显卡，或正在使用 AMD 兼容模式。":
+            !model?"缺少 bin\\dlss\\nvngx_dlssnr.dll。请重新解压完整发布包后再开启。":
+            on?"已开启：由 LMB 0.8.1 原生 NGX 接口加载 nvngx_dlssnr.dll，对 DLSS 画面做神经重光照。需要 DLSS 超分，重启游戏生效。":
+            "默认关闭。开启后使用 LMB 0.8.1 原生 NGX 接口与随包 nvngx_dlssnr.dll 做神经重光照；强度、结构、色调、肤色、模型与遮罩可在下方调整，重启生效。";
+        content.Children.Add(Item("DLSS 5 神经渲染    ·    LMB 0.8.1 原生",about,
+            Txt(!gpu?"不可用":!model?"缺少模型":on?"已开启":"未开启",13,!gpu||!model?"#FFC581":teal)));
+        Hint("0.8.1 上游已内置 DLSS 5 神经渲染（dlss_nr / LARP_DLSS_NR），本包优先使用原生路径并内置 nvngx_dlssnr.dll，无需 ReShade 代理；旧 zeXPro 1.0.8 组件仅作回退保留。");
     }
     void GameButton(string label,string color,bool enabled){
         play.Content=label;play.Background=C(color);play.Foreground=Brushes.White;play.IsEnabled=enabled;
@@ -112,7 +102,7 @@ internal partial class MainWindow {
             foreach(UIElement item in content.Children.Cast<UIElement>().Skip(1))item.IsEnabled=false;
             scroll.ScrollToTop();
             GameButton("正在启动…","#586774",false);
-            Status(Neural.Mode(c)!="off"&&!c.Radeon(hardware)?"正在校验并准备 zeXPro 神经渲染组件…":"正在启动，首次编译着色器可能需要几分钟…");
+            Status(c.Get("dlss_nr")!=null&&c.Get("dlss_nr").Value=="on"&&File.Exists(Core.P(@"bin\dlss\nvngx_dlssnr.dll"))?"正在启动，DLSS 5 神经渲染由 LMB 0.8.1 原生接口加载…":"正在启动，首次编译着色器可能需要几分钟…");
             ArmStop(session);
             await Task.Run(()=>session.Run(info??c.Launch(hardware),log));
         }finally{
