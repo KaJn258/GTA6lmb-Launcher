@@ -15,6 +15,8 @@
 - **DLSS 5 神经渲染改用 0.8.1 原生**：上游 0.8.1 已内置原生 NGX 神经渲染（`dlss_nr` / `LARP_DLSS_NR`），本包把随附的 `nvngx_dlssnr.dll` 放到 `bin/dlss/`，启动器恢复原生「神经渲染」选项（开关、构建、强度、结构、色调、肤色、模型、网络、自动遮罩），开启时自动把超分切到 DLSS；旧 zeXPro 1.0.8 仅作回退保留。
 - **MFG Unlocker 1.7.3 内置**：`bin/mfg/MFGUnlocker.dll`（SHA-256 `AE31D1D4…DB7C`）随包，修复「文件缺失或校验失败」。
 - **旧代理模式启动弹窗修复**：切到 CUDA XeSS / 旧 DLSS 代理模式（`Config.Legacy`）时自动跳过旧 zeXPro 神经渲染并把 `zexpro_nr` 置 `off`，不再弹出误导性的「DLSS 5 需要 LMB 原生」提示（该文案本指旧 zeXPro，与新 `dlss_nr` 无关）。
+- **XeSS 帧生成改用内置 OptiScaler v10.0.0-pre1（XeMFG XMX）**：整套 OptiScaler 随包放在 `KaJn/optiscaler`（`OptiScaler.dll`、`OptiScaler.ini`、`OptiScaler/` 含 `custom/XeMFG XMX` 与 `streamline`、`Licenses/`，94 项文件有 SHA-256 清单）；「额外内容 → XeSS 帧生成（OptiScaler）」一键安装到 `bin`（`dxgi.dll` 代理 + `OptiScaler.ini` + `OptiScaler\` + `Licenses\`）、应用内置预设或卸载；安装时自动停用旧 CUDA XeSS / DLSS 代理并切回 LMB 原生、帧生成器设 `dlss`。内置预设：`FGInput=upscaler`、`FGOutput=dlssg`、`FGNvngxReplacement=XeMFG XMX`、`[DLSSG] InterpolationCount=3`（4×）。「超分与帧生成 → 帧生成实现」不再提供旧 CUDA XeSS 选项（旧代理仅保留兼容）。
+- **引擎修复（上游 #452 / #826）**：`rr_raw`（Beer RR）与帧生成同开时，`Host::present` 提前返回导致 `rrraw::present` 不运行、stamp 回读环 8 帧后满（日志 `LARP_RR_RAW_RR_FAILED ... ring is full`），Ray Reconstruction 每帧回退并重置历史，造成画面/线条闪烁；已把这两份上游修复合入 0.8.1 源码并重编全部四套引擎（官方 `larp.exe`/`larp-znver5.exe` 与中文 `larp-cn.exe`/`larp-znver5-cn.exe`），`engine.ini` 同步新哈希。MVFG、DLSS/Streamline、CUDA XeSS 旧代理等任何帧生成路径下的 Beer RR 闪烁应一并消失。
 - **TrueKeys 0.6.2 汉化版入口**：新增「额外内容 → TrueKeys 键位工具」，可一键安装到游戏目录（原 `amd_fidelityfx_loader_xbox.dll` 备份为 `_original`）、卸载恢复，以及按 `TRUEKEYS_BINDINGS_ONLY=1` 打开汉化原生键位界面；LMB 0.8.1 检测到 TrueKeys 标记会自动让出内置键鼠。
 - **界面文案**：游戏内叠加层新增 0.8.1 文案的中文对照（`KaJn/language/zh-CN/panel.tsv`，绘制时按英文原文匹配翻译），旧版词条继续保留。
 

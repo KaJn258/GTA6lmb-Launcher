@@ -302,14 +302,19 @@ internal partial class MainWindow:Window {
         }
         if(tab==3)NeuralOptions();
         if(tab==2&&!amd){
-            content.Children.Add(Item("帧生成实现","CUDA XeSS 支持 2×、3×、4×。使用旧代理时保留 DLSS 接口（日志中的 DLSS/NGX 属正常），实际由 XeSS 模型生成，重启游戏后生效。",
-                ListBoxFor(modeLabels,Array.IndexOf(modeIds,c.Mode),i=>{
-                    c.Mode=modeIds[i];if(Config.Legacy(c.Mode)){
+            var fgIds=new System.Collections.Generic.List<string>{"native","rtx50","rtx40","sm86"};
+            var fgLabels=fgIds.Select(x=>ModeTitle(x)).ToList();
+            int fgIndex=fgIds.IndexOf(c.Mode);
+            if(fgIndex<0){fgIds.Add(c.Mode);fgLabels.Add(ModeTitle(c.Mode)+"（建议改用 OptiScaler）");fgIndex=fgIds.Count-1;}
+            string optState=OptiScaler.Installed()?"OptiScaler 已安装（"+ (OptiScaler.Preset()?"内置预设":"自定义配置") +"）":"XeSS 帧生成请到「额外内容」页安装 OptiScaler";
+            content.Children.Add(Item("帧生成实现","XeSS 帧生成改用内置 OptiScaler（XeMFG XMX）+ DLSS 帧生成，在「额外内容」页一键安装。下方旧 CUDA XeSS / DLSS 代理仅作历史兼容，需停用旧代理并切回 LMB 原生后才能用 OptiScaler。",
+                Row(ListBoxFor(fgLabels.ToArray(),fgIndex,i=>{
+                    c.Mode=fgIds[i];if(Config.Legacy(c.Mode)){
                         if(c.Prefs.Read("zexpro_nr","off")!="off"){c.Prefs.Set("zexpro_nr","off");c.Prefs.Save();}
                         c.Get("frame_generator").Value="dlss";c.Get("frame_warp").Value="off";
                         if(!new[]{"2x","3x","4x"}.Contains(c.Get("frame_generation").Value))c.Get("frame_generation").Value="4x";
                     }
-                    AutoSave(true);},242)));
+                    AutoSave(true);},242),Gap(),Txt(optState,12,muted),Gap(),Link("额外内容  ›",()=>Render(9)))));
         }
         if(tab==2&&!amd){
             if(c.Mode=="cuda"){

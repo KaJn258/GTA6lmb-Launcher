@@ -160,6 +160,35 @@ internal partial class MainWindow {
         content.Children.Add(Item("ViceWave 罪城声浪 3.2.5 内置字幕",
             vwThere?(vwOn?"已启用：独立核心、简繁字幕库与显示组件已随包内置；进游戏后按 F1 打开设置面板，F2 切换帮助。":"已停用：文件保留在 mods\\ViceWave.dll.off，可随时重新启用；设置与日志保留。"):"未找到内置字幕插件（mods\\ViceWave.dll 或 plugins\\ViceWave）。",vwToggle));
         Hint("ViceWave 由内置模组加载器（mods\\ViceWave.dll）随游戏启动，资源位于 plugins\\ViceWave；关闭后不再加载，个人设置与日志保留。首次加载建议确认游戏构建 1.0.2.1。");
+        Section("XeSS 帧生成（OptiScaler）");
+        bool optReady=OptiScaler.StoreReady(),optOn=optReady&&OptiScaler.Installed(),optPreset=optOn&&OptiScaler.Preset();
+        var optActions=new System.Collections.Generic.List<UIElement>();
+        if(optReady){
+            if(!optOn){
+                optActions.Add(Btn("安装到 bin 并启用",()=>{
+                    if(!Yes("将把 OptiScaler v10.0.0-pre1（XeMFG XMX）写入 bin：dxgi.dll、OptiScaler.ini、OptiScaler\\、Licenses\\，并把帧生成器切到 DLSS、使用 LMB 原生模式；若正在用旧 CUDA XeSS / DLSS 代理会先备份停用。继续吗？"))return;
+                    Work("正在安装 OptiScaler…",()=>OptiScaler.Install(c),"OptiScaler 已安装，重启游戏后生效（游戏内按 Insert 可调出菜单）");
+                }));
+            }else{
+                if(!optPreset){
+                    optActions.Add(Btn("应用内置预设",()=>{
+                        if(!Yes("用内置预设覆盖 bin\\OptiScaler.ini？（FGInput=upscaler、FGOutput=dlssg、FGNvngxReplacement=XeMFG XMX、DLSSG 4×）"))return;
+                        Work("正在写入 OptiScaler 预设…",()=>OptiScaler.ApplyPreset(),"OptiScaler 内置预设已写入，重启游戏后生效");
+                    }));
+                    optActions.Add(Gap());
+                }
+                optActions.Add(Btn("卸载",()=>{
+                    if(!Yes("将从 bin 移除内置的 dxgi.dll、OptiScaler.ini 与 OptiScaler\\ 文件（改过的配置和自定义文件保留）。继续吗？"))return;
+                    Work("正在卸载 OptiScaler…",()=>OptiScaler.Uninstall(),"OptiScaler 已卸载，重启游戏后生效");
+                }));
+            }
+        }
+        content.Children.Add(Item("OptiScaler v10.0.0-pre1   ·   XeMFG XMX 帧生成",
+            !optReady?"组件缺失（KaJn\\optiscaler）。请重新解压完整发布包。":
+            !optOn?"尚未安装。安装后以 DXGI 代理随 larp.exe 启动：用 Intel XeSS（XeMFG XMX）替代 DLSS-G，N 卡 / A 卡 / I 卡均可用，不需要旧 CUDA XeSS 代理。":
+            "已安装："+(optPreset?"内置预设已就绪（FGInput=upscaler · FGOutput=dlssg · XeMFG XMX · 4×）":"当前为自定义 OptiScaler.ini（可应用内置预设恢复）")+"。进游戏后按 Insert 打开菜单确认 Frame Gen 为 ON 4x。",
+            optReady?(optOn&&optPreset?(UIElement)Txt("内置预设已就绪",13,teal):(UIElement)Row(optActions.ToArray())):Txt("组件缺失",13,"#FFC581")));
+        Hint("安装会把组件写入 bin：dxgi.dll（OptiScaler 代理）、OptiScaler.ini、OptiScaler\\（含 custom\\XeMFG XMX 与 streamline）与 Licenses\\，并把帧生成器设为 DLSS、关闭帧变形；游戏内保持「帧生成」开启。ReShade、RTSS 等其他注入层/叠加层可能与 OptiScaler 冲突。卸载只删除与内置清单哈希一致的文件。");
         Section("TrueKeys 键位工具");
         bool tkReady=TrueKeys.StoreReady(),tkOn=tkReady&&TrueKeys.Installed(c);
         var tkActions=new System.Collections.Generic.List<UIElement>();
