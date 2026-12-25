@@ -84,7 +84,18 @@ namespace Mousse {
   }
   static bool Plugin(string name){return Match(name,@"\.(dll|asi)$");}
   static bool Proxy(string name){return Match(Path.GetFileName(name),@"^(xinput[^.]*|dxgi|winmm|d3d1[12]|dinput8|version|dsound|vcruntime.*|msvcp.*|SDL3|nvngx.*|sl\..*)\.dll$");}
-  static bool Builtin(string n){return Match(n,@"^(MenyooDX12\.dll|worldsmith(_core)?\.(asi|dll)|gtaplustoggle\.(asi|dll))$");}
+  static bool Builtin(string n){return Match(n,@"^(MenyooDX12\.dll|worldsmith(_core)?\.(asi|dll)|gtaplustoggle\.(asi|dll)|vicewave\.dll)$");}
+  const string ViceWaveDll="ViceWave.dll", ViceWavePin="B19BEF0D5BA61B5907E24780BAB9C5DE1F7D594D91EA4A42A8232BB3FDFF08AC";
+  public static bool ViceWavePresent(){var a=Full(Home,ViceWaveDll);return File.Exists(a)||File.Exists(a+".off");}
+  public static bool ViceWaveOn(){return File.Exists(Full(Home,ViceWaveDll));}
+  public static void SetViceWave(bool on){
+   Ready();string a=Full(Home,ViceWaveDll),b=a+".off";string src=on?b:a,dst=on?a:b;
+   Need(File.Exists(src),"未找到内置 ViceWave 字幕插件，请检查安全软件隔离记录或重新解压完整发布包。");
+   Need(Digest(File.ReadAllBytes(src))==ViceWavePin,"ViceWave 插件文件校验不符，已停止切换。");
+   Need(File.Exists(Full(Root,@"plugins\ViceWave\program.json")),"缺少 plugins\\ViceWave 字幕资源，请重新解压完整发布包。");
+   if(on)Need(!Other(ViceWaveDll),"其他模组目录中已有 ViceWave.dll，请先移走重复文件。");
+   File.Move(src,dst);
+  }
   static string[] Group(string key){
     string dir=Full(Store,"packages");
     if(Directory.Exists(dir))foreach(string index in Directory.GetFiles(dir,"*.txt")){

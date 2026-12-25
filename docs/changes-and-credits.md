@@ -9,6 +9,7 @@
 - **基线升级**：上游 0.8.1 发布包（`bin/larp.exe`、`bin/larp-znver5.exe` 及运行库）替换 0.7.0-hotfix1；运行脚本、预设与 `options.ini`、`bindings.ini` 来自 0.8.1 源码 `packaging/frontier-launcher`。0.8.0 更换着色器编译器，缓存纪元为 `v080-a`，首次启动重建缓存。
 - **中文引擎**：`changes.zip` 以 0.8.1 源码为基线重放补丁：`KAJN_LANG` 外置词典、`KAJN_RT_OFF` 关闭光追（含空 BVH 遍历与着色器缓存盐）、`KAJN_AUDIO_GUARD` 浮点缓冲软拐点限幅与渐入、`KAJN_FSR31` 优先 3.1、`KAJN_XESS_TRACK` 发送间隔统计、`KAJN_MOIRE` 自适应纹理偏移、`KAJN_TREES` / `KAJN_AMD_SAFE` 运行锁、`KAJN_DISPLAY` 等显示策略、`LookInputBlock` 镜头锁定小游戏右摇杆（移植 VODKA 0.7.6 思路）。中文界面词条并入 `locales/*.json`；叠加层新增 0.8.1 文案通过 `KaJn/language/zh-CN/panel.tsv` 绘制时匹配。
 - **Beer RR（原始反射）**：0.8.1 上游已内置 `rr_raw`（Beer RR，`LARP_RR_RAW`），由 `launch.ps1` 按 `options.ini` 应用；启动器将其从旧 Sandwich 能力门控改为普通选项，默认关、预设按上游开启，并保留 `rr_rt_blend` 等开关。感谢 Beer、skodar 与上游团队。
+- **ViceWave 3.2.2 内置字幕**：从官方 `内置字幕-罪域声浪3.2.2（可在线更新版独立版）.zip` 的 `ViceWave.Manager.exe` 中按 856 项内置索引逐项解压并校验 SHA-256，取出 `mods/ViceWave.dll`（B19BEF0D…F08AC）与 `plugins/ViceWave/`（简繁字幕库、PySide 显示组件、字体、许可），预置为启用状态；启动器「额外内容」页可停用/重新启用（`.off` 切换并复校验哈希）。
 - **TrueKeys 0.6.2 汉化版**：随包放入 `KaJn/truekeys`（GPL-3.0-or-later，来源 FiveNine/truekeys 与上游汉化补丁），启动器提供安装到游戏目录、卸载与打开原生键位界面；LMB 0.8.1 检测到 TrueKeys 标记后自动让路。
 - **兼容说明**：0.8.1 代码重构较大（设置界面合并到 `larp-ingame-ui`、原生设置注册表迁移到 `larp-settings-core`），旧 `KAJN_*` Sandwich 额外特性（FOV/密度/滚轮缩放/鼠标平滑/混响/跳过回拷）未在本版引擎实现，仍按 `engine.ini` 能力位隐藏；`rr_raw` 已改由上游原生支持。
 

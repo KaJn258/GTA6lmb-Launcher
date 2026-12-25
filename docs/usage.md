@@ -127,6 +127,7 @@ KaJn · 基于 LMB v0.7.0-hotfix1（官方引擎）与 v0.7.0-experimental（中
 
 「兼容层更新」仍只查询 larp-more-better 的稳定版，不会用 v0.6.3 覆盖本实验版的 hotfix 引擎。「跨版本增量更新」负责启动器与完整安装目录的文件级升级，0.7.0 的后续修复请通过 GTA6lmb-Launcher 的发布页更新。若上游启动脚本或引擎发生变化，请先检查外置中文引擎及相关功能的兼容性。启动器源码版本见 GitHub 上的 GTA6lmb-Launcher 项目。
 
+- **ViceWave 字幕**：`mods\ViceWave.dll` + `plugins\ViceWave\` 已内置并默认启用；在「额外内容」页的「ViceWave 罪城声浪 3.2.2 内置字幕」开关可切换（停用会把 DLL 改名为 `.off`）。进入可操作场景后等几秒、保持游戏窗口在前台，按 F1 打开设置面板，再按 F1 保存退出，F2 切换帮助。与 TrueKeys 同开时先看各自冲突提示；诊断日志位于 `%LOCALAPPDATA%\VWCoreProbe`。
 ## v1.3.0.0（LMB 0.8.1）与 TrueKeys
 
 - **引擎与缓存**：本版整合包基于 LMB 0.8.1，官方与中文引擎分别为 0.8.1 官方二进制与同源码重编版。0.8.0 起着色器编译器更换，缓存纪元变为 `v080-a`，旧 0.7.x 缓存不能复用；首次启动游戏会重建一次缓存。可在「性能与诊断」预编译着色器（`larp.exe precompile --cache-dir <目录>`）。

@@ -154,6 +154,12 @@ internal partial class MainWindow {
         cols.Children.Add(a);cols.Children.Add(b);content.Children.Add(cols);
         if(mask<0)Hint("已检测到手动安装的 WorldSmith。为避免覆盖，内置开关暂不可用。");
         Hint("附加内容依赖已有游戏资源。开关控制本地 WorldSmith，不会修改账号。单机插件请在联机前关闭。");
+        bool vwOn=Library.ViceWaveOn(),vwThere=Library.ViceWavePresent();
+        var vwToggle=Toggle(vwOn,()=>{try{Library.SetViceWave(!vwOn);Render(9,true);Status(vwOn?"ViceWave 字幕已停用，下次启动生效。":"ViceWave 字幕已启用，进游戏后按 F1 打开设置面板，F2 切换帮助。");}catch(Exception ex){Alert(ex.GetBaseException().Message);}});
+        vwToggle.IsEnabled=vwThere;
+        content.Children.Add(Item("ViceWave 罪城声浪 3.2.2 内置字幕",
+            vwThere?(vwOn?"已启用：独立核心、简繁字幕库与显示组件已随包内置；进游戏后按 F1 打开设置面板，F2 切换帮助。":"已停用：文件保留在 mods\\ViceWave.dll.off，可随时重新启用。"):"未找到内置字幕插件（mods\\ViceWave.dll 或 plugins\\ViceWave）。",vwToggle));
+        Hint("ViceWave 由内置模组加载器（mods\\ViceWave.dll）随游戏启动，资源位于 plugins\\ViceWave；关闭后不再加载，个人设置与日志保留。首次加载建议确认游戏构建 1.0.2.1。");
         Section("TrueKeys 键位工具");
         bool tkReady=TrueKeys.StoreReady(),tkOn=tkReady&&TrueKeys.Installed(c);
         var tkActions=new System.Collections.Generic.List<UIElement>();
